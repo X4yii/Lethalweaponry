@@ -1,0 +1,64 @@
+item.lethalweaponry.warhammer_wood.name=Martillo de Guerra de Madera
+item.lethalweaponry.warhammer_stone.name=Martillo de Guerra de Piedra
+item.lethalweaponry.warhammer_iron.name=Martillo de Guerra de Hierro
+item.lethalweaponry.warhammer_gold.name=Martillo de Guerra de Oro
+item.lethalweaponry.warhammer_diamond.name=Martillo de Guerra de Diamante
+
+item.lethalweaponry.katana_wood.name=Katana de Madera
+item.lethalweaponry.katana_stone.name=Katana de Piedra
+item.lethalweaponry.katana_iron.name=Katana de Hierro
+item.lethalweaponry.katana_gold.name=Katana de Oro
+item.lethalweaponry.katana_diamond.name=Katana de Diamante
+
+itemGroup.lethalweaponry.hammers=Lethal Weaponry
+
+key.category.lethalweaponry=Lethal Weaponry
+key.lethalweaponry.open_config=Abrir menú de configuración
+
+gui.lethalweaponry.title=Lethal Weaponry
+gui.lethalweaponry.save_close=Guardar y Cerrar
+gui.lethalweaponry.cancel=Cancelar
+gui.lethalweaponry.changelog=Changelog
+gui.lethalweaponry.section.items=Objetos
+gui.lethalweaponry.section.server=Servidor
+gui.lethalweaponry.section.client=Cliente
+
+gui.lethalweaponry.tooltip.damage=Daño base del arma
+gui.lethalweaponry.tooltip.speed=Velocidad de ataque del arma
+gui.lethalweaponry.tooltip.durability=Usos máximos del arma
+gui.lethalweaponry.tooltip.skill_cooldown=Enfriamiento de la habilidad especial
+gui.lethalweaponry.tooltip.aoe_radius=Radio del daño en área
+gui.lethalweaponry.tooltip.aoe_damage=Daño infligido en área
+gui.lethalweaponry.tooltip.stun_duration=Tiempo de aturdimiento directo
+gui.lethalweaponry.tooltip.aoe_stun_duration=Tiempo de aturdimiento en área
+gui.lethalweaponry.tooltip.bleed_damage=Daño de sangrado por nivel
+gui.lethalweaponry.tooltip.bleed_duration=Duración base del sangrado
+gui.lethalweaponry.tooltip.bleed_tick_interval=Frecuencia del daño por sangrado
+gui.lethalweaponry.tooltip.bleed_decay=Tiempo en perder un nivel de sangrado
+gui.lethalweaponry.tooltip.blood_pact_range=Distancia máxima del pacto
+gui.lethalweaponry.tooltip.blood_pact_drain_percent=Porcentaje de daño sanado
+gui.lethalweaponry.tooltip.blood_pact_tether_break_distance=Distancia para romper el pacto
+gui.lethalweaponry.tooltip.blood_pact_max_targets=Máximo de objetivos pactados simultáneos
+gui.lethalweaponry.tooltip.blood_pact_field_radius=Radio de explosión del pacto
+gui.lethalweaponry.tooltip.blood_pact_repulsion_force=Fuerza del empuje final
+gui.lethalweaponry.tooltip.blood_pact_attraction_force=Fuerza de atracción de enemigos
+gui.lethalweaponry.tooltip.blood_pact_hit_bonus=Tiempo ganado al acertar golpes cargados
+gui.lethalweaponry.tooltip.blood_pact_damage_penalty=Penalización al recibir daño del objetivo
+gui.lethalweaponry.tooltip.blood_pact_aoe_attack_size=Tamaño del barrido de aire
+gui.lethalweaponry.tooltip.stun_duration_mult=Multiplicador global de aturdimiento
+gui.lethalweaponry.tooltip.enable_aoe=Habilita el daño en área
+gui.lethalweaponry.tooltip.enable_stun=Habilita los aturdimientos del martillo
+gui.lethalweaponry.tooltip.server_aoe_particle_sync_distance=Distancia máx para ver partículas AOE
+gui.lethalweaponry.tooltip.bleed_damage_mult=Multiplicador global de daño por sangrado
+gui.lethalweaponry.tooltip.bleed_duration_mult=Multiplicador global de duración de sangrado
+gui.lethalweaponry.tooltip.blood_pact_range_mult=Multiplicador de rango del pacto
+gui.lethalweaponry.tooltip.blood_pact_drain_mult=Multiplicador de curación del pacto
+gui.lethalweaponry.tooltip.enable_bleeding=Habilita el sangrado de katanas
+gui.lethalweaponry.tooltip.enable_blood_pact=Habilita la mecánica Pacto de Sangre
+gui.lethalweaponry.tooltip.blood_pact_base_duration=Tiempo máximo límite del pacto
+gui.lethalweaponry.tooltip.ignores_adaptation=Ignora adaptaciones de Scape and Run
+gui.lethalweaponry.tooltip.aoe_enabled=Habilita efectos visuales en área
+gui.lethalweaponry.tooltip.aoe_count_multiplier=Multiplicador de cantidad de partículas
+gui.lethalweaponry.tooltip.aoe_density_multiplier=Multiplicador de densidad de partículas
+gui.lethalweaponry.tooltip.aoe_height_multiplier=Altura del rebote de partículas
+gui.lethalweaponry.tooltip.blood_pact_enabled=Activa efectos visuales del pacto

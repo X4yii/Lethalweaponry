@@ -3,7 +3,7 @@
 Configurations are located in:
 
 ```text
-config/hammersunbound/
+config/lethalweaponry/
 ```
 
 ---
@@ -20,7 +20,7 @@ config/hammersunbound/
 
 ## `items.json`
 
-Holds properties for each material (`wood`, `stone`, `iron`, `gold`, `diamond`) for both `warhammer` and `spikehammer` types.
+Holds properties for each material (`wood`, `stone`, `iron`, `gold`, `diamond`) for both `warhammer` and `katana` types.
 
 ### `warhammer` Properties
 *   **`baseDamage`** *(float)*: Base weapon damage.
@@ -35,7 +35,7 @@ Holds properties for each material (`wood`, `stone`, `iron`, `gold`, `diamond`) 
     *   **`aoeStunDurationSeconds`** *(float)*: Secondary Stun duration.
     *   **`aoeStunAmplifier`** *(int)*: Secondary Stun potion level.
 
-### `spikehammer` Properties
+### `katana` Properties
 *   **`baseDamage`**, **`attackSpeed`**, **`durability`**, **`skillCooldownSeconds`**: Same as WarHammer.
 *   **`bleeding`**:
     *   **`maxLevels`** *(int)*: Max bleed stacks.
@@ -68,7 +68,7 @@ Global settings synchronized on the server.
 *   **`enableStun`** *(boolean, default: true)*: Toggles stun potion application.
 *   **`serverAoeParticleSyncDistance`** *(double, default: 64.0)*: Range for syncing impact particles.
 
-### `spikehammer`
+### `katana`
 *   **`bleedingDamageMultiplier`** *(float, default: 1.0)*: Multiplies tick damage.
 *   **`bleedingDurationMultiplier`** *(float, default: 1.0)*: Multiplies stack duration.
 *   **`bloodPactRangeMultiplier`** *(float, default: 1.0)*: Multiplies link and break distances.
@@ -96,5 +96,5 @@ Local configuration for client rendering.
 ### `ui`
 *   **`uiOverlayPosition`** *(int, default: 0)*: HUD Position (`0`: Bottom Left, `1`: Bottom Right, `2`: Top Left, `3`: Top Right, `4`: Hidden).
 *   **`showDevWarning`** *(boolean, default: true)*: Toggles dev popup warnings.
-*   **`showChangelogButton`** *(boolean, default: true)*: Toggles UI changelog.
+*   **`showGuideButton`** *(boolean, default: true)*: Toggles UI guide button.
 *   **`language`** *(string, default: "es")*: Preferred GUI language.

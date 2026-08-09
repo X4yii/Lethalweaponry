@@ -1,0 +1,232 @@
+[
+  {
+    "id": "lethalweaponry:warhammer_wood",
+    "ingredients": [
+      {
+        "item": "minecraft:log",
+        "count": 2
+      },
+      {
+        "item": "minecraft:planks",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:warhammer_wood"
+    }
+  },
+  {
+    "id": "lethalweaponry:warhammer_stone",
+    "ingredients": [
+      {
+        "item": "minecraft:stone",
+        "count": 2
+      },
+      {
+        "item": "minecraft:cobblestone",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:warhammer_stone"
+    }
+  },
+  {
+    "id": "lethalweaponry:warhammer_iron",
+    "ingredients": [
+      {
+        "item": "minecraft:iron_block",
+        "count": 2
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:warhammer_iron"
+    }
+  },
+  {
+    "id": "lethalweaponry:warhammer_gold",
+    "ingredients": [
+      {
+        "item": "minecraft:gold_block",
+        "count": 2
+      },
+      {
+        "item": "minecraft:gold_ingot",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:warhammer_gold"
+    }
+  },
+  {
+    "id": "lethalweaponry:warhammer_diamond",
+    "ingredients": [
+      {
+        "item": "minecraft:diamond_block",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:warhammer_diamond"
+    }
+  },
+  {
+    "id": "lethalweaponry:katana_wood",
+    "ingredients": [
+      {
+        "item": "minecraft:log",
+        "count": 2
+      },
+      {
+        "item": "minecraft:planks",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:flint",
+        "count": 4
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:katana_wood"
+    }
+  },
+  {
+    "id": "lethalweaponry:katana_stone",
+    "ingredients": [
+      {
+        "item": "minecraft:stone",
+        "count": 2
+      },
+      {
+        "item": "minecraft:cobblestone",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:flint",
+        "count": 4
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:katana_stone"
+    }
+  },
+  {
+    "id": "lethalweaponry:katana_iron",
+    "ingredients": [
+      {
+        "item": "minecraft:iron_block",
+        "count": 2
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:flint",
+        "count": 4
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:katana_iron"
+    }
+  },
+  {
+    "id": "lethalweaponry:katana_gold",
+    "ingredients": [
+      {
+        "item": "minecraft:gold_block",
+        "count": 2
+      },
+      {
+        "item": "minecraft:gold_ingot",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:flint",
+        "count": 4
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:katana_gold"
+    }
+  },
+  {
+    "id": "lethalweaponry:katana_diamond",
+    "ingredients": [
+      {
+        "item": "minecraft:diamond_block",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:flint",
+        "count": 4
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:katana_diamond"
+    }
+  }
+]

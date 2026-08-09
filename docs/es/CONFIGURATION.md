@@ -3,7 +3,7 @@
 Los archivos de configuración se encuentran en:
 
 ```text
-config/hammersunbound/
+config/lethalweaponry/
 ```
 
 ---
@@ -20,7 +20,7 @@ config/hammersunbound/
 
 ## `items.json`
 
-Contiene las propiedades de cada material (`wood`, `stone`, `iron`, `gold`, `diamond`) para los tipos `warhammer` y `spikehammer`.
+Contiene las propiedades de cada material (`wood`, `stone`, `iron`, `gold`, `diamond`) para los tipos `warhammer` y `katana`.
 
 ### Propiedades de `warhammer`
 *   **`baseDamage`** *(float)*: Daño base de ataque.
@@ -35,7 +35,7 @@ Contiene las propiedades de cada material (`wood`, `stone`, `iron`, `gold`, `dia
     *   **`aoeStunDurationSeconds`** *(float)*: Duración del aturdimiento secundario.
     *   **`aoeStunAmplifier`** *(int)*: Nivel del aturdimiento secundario.
 
-### Propiedades de `spikehammer`
+### Propiedades de `katana`
 *   **`baseDamage`**, **`attackSpeed`**, **`durability`**, **`skillCooldownSeconds`**: Mismo comportamiento que el WarHammer.
 *   **`bleeding`**:
     *   **`maxLevels`** *(int)*: Límite máximo de stacks de sangrado.
@@ -55,6 +55,7 @@ Contiene las propiedades de cada material (`wood`, `stone`, `iron`, `gold`, `dia
     *   **`hitBonusSeconds`** *(float)*: Tiempo añadido al pacto tras un golpe.
     *   **`damagePenaltySeconds`** *(float)*: Tiempo descontado del pacto al recibir daño de un pactado.
     *   **`aoeAttackSize`** *(float)*: Tamaño de la caja de colisión AABB para barrido frontal.
+    *   **`fatalityMultiplier`** *(float)*: Multiplicador de daño para el remate Fatality exitoso.
 
 ---
 
@@ -68,7 +69,7 @@ Opciones lógicas y multiplicadores sincronizados a nivel de servidor.
 *   **`enableStun`** *(boolean, defecto: true)*: Activa o desactiva el efecto de aturdimiento.
 *   **`serverAoeParticleSyncDistance`** *(double, defecto: 64.0)*: Rango de sincronización de partículas de impacto.
 
-### `spikehammer`
+### `katana`
 *   **`bleedingDamageMultiplier`** *(float, defecto: 1.0)*: Multiplica el daño por stack de sangrado.
 *   **`bleedingDurationMultiplier`** *(float, defecto: 1.0)*: Multiplica la duración de los stacks de sangrado.
 *   **`bloodPactRangeMultiplier`** *(float, defecto: 1.0)*: Multiplica el rango de enlace y ruptura.
@@ -96,5 +97,5 @@ Ajustes del lado del cliente para renderizado visual.
 ### `ui`
 *   **`uiOverlayPosition`** *(int, defecto: 0)*: Posición de HUD (`0`: Abajo Izquierda, `1`: Abajo Derecha, `2`: Arriba Izquierda, `3`: Arriba Derecha, `4`: Oculto).
 *   **`showDevWarning`** *(boolean, defecto: true)*: Habilita advertencias emergentes.
-*   **`showChangelogButton`** *(boolean, defecto: true)*: Muestra el botón de changelog en el menú.
+*   **`showGuideButton`** *(boolean, defecto: true)*: Muestra el botón de la guía en el menú.
 *   **`language`** *(string, defecto: "es")*: Idioma de las interfaces.

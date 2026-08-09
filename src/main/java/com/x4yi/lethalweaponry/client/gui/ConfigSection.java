@@ -1,0 +1,205 @@
+package com.x4yi.lethalweaponry.client.gui;
+import com.x4yi.lethalweaponry.config.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+public class ConfigSection {
+    public enum Section {
+        ITEMS("Items"),
+        SERVER("Server"),
+        CLIENT("Client");
+        private final String displayName;
+        Section(String displayName) {
+            this.displayName = displayName;
+        }
+        public String getDisplayName() {
+            return displayName;
+        }
+    }
+    public static class SubSection {
+        private final String id;
+        private final String displayName;
+        private final Section parentSection;
+        private final List<ConfigField> fields;
+        public SubSection(String id, String displayName, Section parentSection, List<ConfigField> fields) {
+            this.id = id;
+            this.displayName = displayName;
+            this.parentSection = parentSection;
+            this.fields = fields;
+        }
+        public String getId() { return id; }
+        public String getDisplayName() { return displayName; }
+        public Section getParentSection() { return parentSection; }
+        public List<ConfigField> getFields() { return fields; }
+    }
+    public static class ConfigField {
+        public enum Type { FLOAT, INT, BOOLEAN }
+        private final String key;
+        private final String label;
+        private final Type type;
+        private final float minValue;
+        private final float maxValue;
+        private String tooltip = "";
+        private Supplier<Float> floatGetter;
+        private Consumer<Float> floatSetter;
+        private Supplier<Integer> intGetter;
+        private Consumer<Integer> intSetter;
+        private Supplier<Boolean> boolGetter;
+        private Consumer<Boolean> boolSetter;
+        private Runnable resetter;
+        private ConfigField(String key, String label, Type type, float minValue, float maxValue) {
+            this.key = key;
+            this.label = label;
+            this.type = type;
+            this.minValue = minValue;
+            this.maxValue = maxValue;
+        }
+        public String getTooltip() { return tooltip; }
+        public ConfigField withTooltip(String tooltip) { this.tooltip = tooltip; return this; }
+        public static ConfigField floatField(String key, String label, float min, float max, Supplier<Float> getter, Consumer<Float> setter, Runnable resetter) {
+            ConfigField f = new ConfigField(key, label, Type.FLOAT, min, max);
+            f.floatGetter = getter;
+            f.floatSetter = setter;
+            f.resetter = resetter;
+            return f;
+        }
+        public static ConfigField intField(String key, String label, int min, int max, Supplier<Integer> getter, Consumer<Integer> setter, Runnable resetter) {
+            ConfigField f = new ConfigField(key, label, Type.INT, min, max);
+            f.intGetter = getter;
+            f.intSetter = setter;
+            f.resetter = resetter;
+            return f;
+        }
+        public static ConfigField boolField(String key, String label, Supplier<Boolean> getter, Consumer<Boolean> setter, Runnable resetter) {
+            ConfigField f = new ConfigField(key, label, Type.BOOLEAN, 0, 1);
+            f.boolGetter = getter;
+            f.boolSetter = setter;
+            f.resetter = resetter;
+            return f;
+        }
+        public String getKey() { return key; }
+        public String getLabel() { return label; }
+        public Type getType() { return type; }
+        public float getMinValue() { return minValue; }
+        public float getMaxValue() { return maxValue; }
+        public float getFloatValue() {
+            if (type == Type.INT) return getIntValue();
+            return floatGetter != null ? floatGetter.get() : 0f;
+        }
+        public void setFloatValue(float value) {
+            if (type == Type.INT) {
+                setIntValue(Math.round(value));
+            } else if (floatSetter != null) {
+                floatSetter.accept(value);
+            }
+        }
+        public int getIntValue() { return intGetter != null ? intGetter.get() : 0; }
+        public void setIntValue(int value) { if (intSetter != null) intSetter.accept(value); }
+        public boolean getBoolValue() { return boolGetter != null ? boolGetter.get() : false; }
+        public void setBoolValue(boolean value) { if (boolSetter != null) boolSetter.accept(value); }
+        public void resetToDefault() { if (resetter != null) resetter.run(); }
+    }
+    private static final Map<Section, List<SubSection>> sections = new LinkedHashMap<>();
+    public static void buildSections() {
+        sections.clear();
+        com.google.gson.JsonObject defaultWh = ConfigLoader.loadConfig("assets/lethalweaponry/config/warhammer_stats.json");
+        com.google.gson.JsonObject defaultSh = ConfigLoader.loadConfig("assets/lethalweaponry/config/katana_stats.json");
+        List<SubSection> itemSubs = new ArrayList<>();
+        String[] orderedMaterials = {"wood", "stone", "iron", "gold", "diamond"};
+        for (String material : orderedMaterials) {
+            WarHammerConfig.WarHammerMaterialEntry entry = WarHammerConfig.getMaterial(material);
+            if (entry == null) continue;
+            com.google.gson.JsonObject matJson = defaultWh != null ? defaultWh.getAsJsonObject("materials").getAsJsonObject(material) : null;
+            HammerMaterialData defData = matJson != null ? HammerMaterialData.fromJson(material, matJson) : entry.data;
+            WarHammerAbilities defAbilities = matJson != null ? WarHammerAbilities.fromJson(matJson.getAsJsonObject("abilities")) : entry.abilities;
+            List<ConfigField> fields = new ArrayList<>();
+            fields.add(ConfigField.floatField("damage", "Damage", 0, 100, () -> entry.data.baseDamage, v -> entry.data.baseDamage = v, () -> entry.data.baseDamage = defData.baseDamage).withTooltip("gui.lethalweaponry.tooltip.damage"));
+            fields.add(ConfigField.floatField("speed", "Attack Speed", 0.1f, 4.0f, () -> HammerMaterialData.toConfigAttackSpeed(entry.data.attackSpeed), v -> entry.data.attackSpeed = HammerMaterialData.fromConfigAttackSpeed(v), () -> entry.data.attackSpeed = defData.attackSpeed).withTooltip("gui.lethalweaponry.tooltip.speed"));
+            fields.add(ConfigField.intField("durability", "Durability", 1, 10000, () -> entry.data.durability, v -> entry.data.durability = v, () -> entry.data.durability = defData.durability).withTooltip("gui.lethalweaponry.tooltip.durability"));
+            fields.add(ConfigField.floatField("skillCooldown", "Skill Cooldown (s)", 0, 60, () -> HammerMaterialData.ticksToSeconds(entry.data.skillCooldown), v -> entry.data.skillCooldown = HammerMaterialData.secondsToTicks(v), () -> entry.data.skillCooldown = defData.skillCooldown).withTooltip("gui.lethalweaponry.tooltip.skill_cooldown"));
+            fields.add(ConfigField.floatField("aoeRadius", "AOE Radius", 0.5f, 10, () -> entry.abilities.aoeRadius, v -> entry.abilities.aoeRadius = v, () -> entry.abilities.aoeRadius = defAbilities.aoeRadius).withTooltip("gui.lethalweaponry.tooltip.aoe_radius"));
+            fields.add(ConfigField.floatField("aoeDamage", "AOE Damage", 0, 50, () -> entry.abilities.aoeDamage, v -> entry.abilities.aoeDamage = v, () -> entry.abilities.aoeDamage = defAbilities.aoeDamage).withTooltip("gui.lethalweaponry.tooltip.aoe_damage"));
+            fields.add(ConfigField.floatField("stunDuration", "Stun Duration (s)", 0, 20, () -> HammerMaterialData.ticksToSeconds(entry.abilities.stunDuration), v -> entry.abilities.stunDuration = HammerMaterialData.secondsToTicks(v), () -> entry.abilities.stunDuration = defAbilities.stunDuration).withTooltip("gui.lethalweaponry.tooltip.stun_duration"));
+            fields.add(ConfigField.floatField("aoeStunDuration", "AOE Stun Duration (s)", 0, 20, () -> HammerMaterialData.ticksToSeconds(entry.abilities.aoeStunDuration), v -> entry.abilities.aoeStunDuration = HammerMaterialData.secondsToTicks(v), () -> entry.abilities.aoeStunDuration = defAbilities.aoeStunDuration).withTooltip("gui.lethalweaponry.tooltip.aoe_stun_duration"));
+            itemSubs.add(new SubSection("warhammer_" + material, "WarHammer " + capitalize(material), Section.ITEMS, fields));
+        }
+        for (String material : orderedMaterials) {
+            KatanaConfig.KatanaMaterialEntry entry = KatanaConfig.getMaterial(material);
+            if (entry == null) continue;
+            com.google.gson.JsonObject matJson = defaultSh != null ? defaultSh.getAsJsonObject("materials").getAsJsonObject(material) : null;
+            HammerMaterialData defData = matJson != null ? HammerMaterialData.fromJson(material, matJson) : entry.data;
+            com.x4yi.lethalweaponry.config.BleedingConfig defBleed = matJson != null ? com.x4yi.lethalweaponry.config.BleedingConfig.fromJson(matJson.getAsJsonObject("bleeding")) : entry.bleeding;
+            com.x4yi.lethalweaponry.config.BloodPactConfig defPact = matJson != null ? com.x4yi.lethalweaponry.config.BloodPactConfig.fromJson(matJson.getAsJsonObject("bloodPact")) : entry.bloodPact;
+            List<ConfigField> fields = new ArrayList<>();
+            fields.add(ConfigField.floatField("damage", "Damage", 0, 100, () -> entry.data.baseDamage, v -> entry.data.baseDamage = v, () -> entry.data.baseDamage = defData.baseDamage).withTooltip("gui.lethalweaponry.tooltip.damage"));
+            fields.add(ConfigField.floatField("speed", "Attack Speed", 0.1f, 4.0f, () -> HammerMaterialData.toConfigAttackSpeed(entry.data.attackSpeed), v -> entry.data.attackSpeed = HammerMaterialData.fromConfigAttackSpeed(v), () -> entry.data.attackSpeed = defData.attackSpeed).withTooltip("gui.lethalweaponry.tooltip.speed"));
+            fields.add(ConfigField.intField("durability", "Durability", 1, 10000, () -> entry.data.durability, v -> entry.data.durability = v, () -> entry.data.durability = defData.durability).withTooltip("gui.lethalweaponry.tooltip.durability"));
+            fields.add(ConfigField.floatField("skillCooldown", "Skill Cooldown (s)", 0, 60, () -> HammerMaterialData.ticksToSeconds(entry.data.skillCooldown), v -> entry.data.skillCooldown = HammerMaterialData.secondsToTicks(v), () -> entry.data.skillCooldown = defData.skillCooldown).withTooltip("gui.lethalweaponry.tooltip.skill_cooldown"));
+            fields.add(ConfigField.floatField("bleedDamage", "Bleed Damage", 0, 10, () -> entry.bleeding.damagePerLevel, v -> entry.bleeding.damagePerLevel = v, () -> entry.bleeding.damagePerLevel = defBleed.damagePerLevel).withTooltip("gui.lethalweaponry.tooltip.bleed_damage"));
+            fields.add(ConfigField.floatField("bleedDuration", "Bleed Duration (s)", 0, 60, () -> HammerMaterialData.ticksToSeconds(entry.bleeding.baseDuration), v -> entry.bleeding.baseDuration = HammerMaterialData.secondsToTicks(v), () -> entry.bleeding.baseDuration = defBleed.baseDuration).withTooltip("gui.lethalweaponry.tooltip.bleed_duration"));
+            fields.add(ConfigField.floatField("bleedTickInterval", "Bleed Tick Interval (s)", 0.25f, 10, () -> HammerMaterialData.ticksToSeconds(entry.bleeding.tickInterval), v -> entry.bleeding.tickInterval = HammerMaterialData.secondsToTicks(v), () -> entry.bleeding.tickInterval = defBleed.tickInterval).withTooltip("gui.lethalweaponry.tooltip.bleed_tick_interval"));
+            fields.add(ConfigField.floatField("bleedDecay", "Bleed Decay (s)", 0, 60, () -> HammerMaterialData.ticksToSeconds(entry.bleeding.decayTicks), v -> entry.bleeding.decayTicks = HammerMaterialData.secondsToTicks(v), () -> entry.bleeding.decayTicks = defBleed.decayTicks).withTooltip("gui.lethalweaponry.tooltip.bleed_decay"));
+            fields.add(ConfigField.floatField("bloodPactRange", "Blood Pact Range", 1, 32, () -> entry.bloodPact.range, v -> entry.bloodPact.range = v, () -> entry.bloodPact.range = defPact.range).withTooltip("gui.lethalweaponry.tooltip.blood_pact_range"));
+            fields.add(ConfigField.floatField("bloodPactDrainPercent", "Pact Drain Percent", 0.0f, 1.0f, () -> entry.bloodPact.drainPercent, v -> entry.bloodPact.drainPercent = v, () -> entry.bloodPact.drainPercent = defPact.drainPercent).withTooltip("gui.lethalweaponry.tooltip.blood_pact_drain_percent"));
+            fields.add(ConfigField.floatField("bloodPactTetherBreakDistance", "Pact Break Distance", 1, 64, () -> entry.bloodPact.tetherBreakDistance, v -> entry.bloodPact.tetherBreakDistance = v, () -> entry.bloodPact.tetherBreakDistance = defPact.tetherBreakDistance).withTooltip("gui.lethalweaponry.tooltip.blood_pact_tether_break_distance"));
+            fields.add(ConfigField.intField("bloodPactMaxTargets", "Pact Max Targets", 1, 10, () -> entry.bloodPact.maxTargets, v -> entry.bloodPact.maxTargets = v, () -> entry.bloodPact.maxTargets = defPact.maxTargets).withTooltip("gui.lethalweaponry.tooltip.blood_pact_max_targets"));
+            fields.add(ConfigField.floatField("bloodPactFieldRadius", "Pact Field Radius", 1, 20, () -> entry.bloodPact.fieldRadius, v -> entry.bloodPact.fieldRadius = v, () -> entry.bloodPact.fieldRadius = defPact.fieldRadius).withTooltip("gui.lethalweaponry.tooltip.blood_pact_field_radius"));
+            fields.add(ConfigField.floatField("bloodPactRepulsionForce", "Pact Repulsion Force", 0, 5, () -> entry.bloodPact.repulsionForce, v -> entry.bloodPact.repulsionForce = v, () -> entry.bloodPact.repulsionForce = defPact.repulsionForce).withTooltip("gui.lethalweaponry.tooltip.blood_pact_repulsion_force"));
+            fields.add(ConfigField.floatField("bloodPactAttractionForce", "Pact Attraction Force", 0, 5, () -> entry.bloodPact.attractionForce, v -> entry.bloodPact.attractionForce = v, () -> entry.bloodPact.attractionForce = defPact.attractionForce).withTooltip("gui.lethalweaponry.tooltip.blood_pact_attraction_force"));
+            fields.add(ConfigField.floatField("bloodPactHitBonus", "Pact Hit Bonus (s)", 0, 10, () -> HammerMaterialData.ticksToSeconds(entry.bloodPact.hitBonusTicks), v -> entry.bloodPact.hitBonusTicks = HammerMaterialData.secondsToTicks(v), () -> entry.bloodPact.hitBonusTicks = defPact.hitBonusTicks).withTooltip("gui.lethalweaponry.tooltip.blood_pact_hit_bonus"));
+            fields.add(ConfigField.floatField("bloodPactDamagePenalty", "Pact Damage Penalty (s)", 0, 10, () -> HammerMaterialData.ticksToSeconds(entry.bloodPact.damagePenaltyTicks), v -> entry.bloodPact.damagePenaltyTicks = HammerMaterialData.secondsToTicks(v), () -> entry.bloodPact.damagePenaltyTicks = defPact.damagePenaltyTicks).withTooltip("gui.lethalweaponry.tooltip.blood_pact_damage_penalty"));
+            fields.add(ConfigField.floatField("bloodPactAoeAttackSize", "Pact AoE Attack Size", 0.1f, 10, () -> entry.bloodPact.aoeAttackSize, v -> entry.bloodPact.aoeAttackSize = v, () -> entry.bloodPact.aoeAttackSize = defPact.aoeAttackSize).withTooltip("gui.lethalweaponry.tooltip.blood_pact_aoe_attack_size"));
+            itemSubs.add(new SubSection("katana_" + material, "Katana " + capitalize(material), Section.ITEMS, fields));
+        }
+        sections.put(Section.ITEMS, itemSubs);
+        List<SubSection> serverSubs = new ArrayList<>();
+        List<ConfigField> whServerFields = new ArrayList<>();
+        whServerFields.add(ConfigField.floatField("stunDurationMult", "Stun Duration Multiplier", 0.1f, 5, () -> ServerConfig.warhammerStunDurationMultiplier, v -> ServerConfig.warhammerStunDurationMultiplier = v, () -> ServerConfig.warhammerStunDurationMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.stun_duration_mult"));
+        whServerFields.add(ConfigField.boolField("enableAOE", "Enable AOE", () -> ServerConfig.warhammerEnableAOE, v -> ServerConfig.warhammerEnableAOE = v, () -> ServerConfig.warhammerEnableAOE = true).withTooltip("gui.lethalweaponry.tooltip.enable_aoe"));
+        whServerFields.add(ConfigField.boolField("enableStun", "Enable Stun", () -> ServerConfig.warhammerEnableStun, v -> ServerConfig.warhammerEnableStun = v, () -> ServerConfig.warhammerEnableStun = true).withTooltip("gui.lethalweaponry.tooltip.enable_stun"));
+        whServerFields.add(ConfigField.floatField("serverAoeParticleSyncDistance", "AOE Particle Sync Distance", 1.0f, 256.0f, () -> (float)ServerConfig.serverAoeParticleSyncDistance, v -> ServerConfig.serverAoeParticleSyncDistance = (double)v, () -> ServerConfig.serverAoeParticleSyncDistance = 64.0).withTooltip("gui.lethalweaponry.tooltip.server_aoe_particle_sync_distance"));
+        serverSubs.add(new SubSection("server_warhammer", "WarHammer (Server)", Section.SERVER, whServerFields));
+        List<ConfigField> shServerFields = new ArrayList<>();
+        shServerFields.add(ConfigField.floatField("bleedDamageMult", "Bleed Damage Multiplier", 0.1f, 5, () -> ServerConfig.katanaBleedingDamageMultiplier, v -> ServerConfig.katanaBleedingDamageMultiplier = v, () -> ServerConfig.katanaBleedingDamageMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.bleed_damage_mult"));
+        shServerFields.add(ConfigField.floatField("bleedDurationMult", "Bleed Duration Multiplier", 0.1f, 5, () -> ServerConfig.katanaBleedingDurationMultiplier, v -> ServerConfig.katanaBleedingDurationMultiplier = v, () -> ServerConfig.katanaBleedingDurationMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.bleed_duration_mult"));
+        shServerFields.add(ConfigField.floatField("bloodPactRangeMult", "Blood Pact Range Multiplier", 0.1f, 5, () -> ServerConfig.katanaBloodPactRangeMultiplier, v -> ServerConfig.katanaBloodPactRangeMultiplier = v, () -> ServerConfig.katanaBloodPactRangeMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.blood_pact_range_mult"));
+        shServerFields.add(ConfigField.floatField("bloodPactDrainMult", "Blood Pact Drain Multiplier", 0.1f, 5, () -> ServerConfig.katanaBloodPactDrainMultiplier, v -> ServerConfig.katanaBloodPactDrainMultiplier = v, () -> ServerConfig.katanaBloodPactDrainMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.blood_pact_drain_mult"));
+        shServerFields.add(ConfigField.boolField("enableBleeding", "Enable Bleeding", () -> ServerConfig.katanaEnableBleeding, v -> ServerConfig.katanaEnableBleeding = v, () -> ServerConfig.katanaEnableBleeding = true).withTooltip("gui.lethalweaponry.tooltip.enable_bleeding"));
+        shServerFields.add(ConfigField.boolField("enableBloodPact", "Enable Blood Pact", () -> ServerConfig.katanaEnableBloodPact, v -> ServerConfig.katanaEnableBloodPact = v, () -> ServerConfig.katanaEnableBloodPact = true).withTooltip("gui.lethalweaponry.tooltip.enable_blood_pact"));
+        shServerFields.add(ConfigField.floatField("bloodPactBaseDuration", "Blood Pact Base Duration (s)", 1, 300, () -> ServerConfig.katanaBloodPactBaseDurationSeconds, v -> ServerConfig.katanaBloodPactBaseDurationSeconds = v, () -> ServerConfig.katanaBloodPactBaseDurationSeconds = 100.0f).withTooltip("gui.lethalweaponry.tooltip.blood_pact_base_duration"));
+        shServerFields.add(ConfigField.boolField("ignoresAdaptation", "Ignores SRP Adaptation", () -> ServerConfig.katanaIgnoresAdaptation, v -> ServerConfig.katanaIgnoresAdaptation = v, () -> ServerConfig.katanaIgnoresAdaptation = true).withTooltip("gui.lethalweaponry.tooltip.ignores_adaptation"));
+        serverSubs.add(new SubSection("server_katana", "Katana (Server)", Section.SERVER, shServerFields));
+        sections.put(Section.SERVER, serverSubs);
+        List<SubSection> clientSubs = new ArrayList<>();
+        List<ConfigField> aoeParticleFields = new ArrayList<>();
+        aoeParticleFields.add(ConfigField.boolField("aoeEnabled", "AOE Particles Enabled", () -> ClientConfig.aoeEnabled, v -> ClientConfig.aoeEnabled = v, () -> ClientConfig.aoeEnabled = true).withTooltip("gui.lethalweaponry.tooltip.aoe_enabled"));
+        aoeParticleFields.add(ConfigField.floatField("aoeCountMultiplier", "AOE Particle Count Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleCountMultiplier, v -> ClientConfig.aoeParticleCountMultiplier = v, () -> ClientConfig.aoeParticleCountMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_count_multiplier"));
+        aoeParticleFields.add(ConfigField.floatField("aoeDensityMultiplier", "AOE Particle Density Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleDensityMultiplier, v -> ClientConfig.aoeParticleDensityMultiplier = v, () -> ClientConfig.aoeParticleDensityMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_density_multiplier"));
+        aoeParticleFields.add(ConfigField.floatField("aoeHeightMultiplier", "AOE Particle Height Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleHeightMultiplier, v -> ClientConfig.aoeParticleHeightMultiplier = v, () -> ClientConfig.aoeParticleHeightMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_height_multiplier"));
+        clientSubs.add(new SubSection("client_aoe_particles", "AOE Particles", Section.CLIENT, aoeParticleFields));
+        List<ConfigField> combatVisualFields = new ArrayList<>();
+        combatVisualFields.add(ConfigField.boolField("bloodPactEnabled", "Blood Pact Visual", () -> ClientConfig.bloodPactEnabled, v -> ClientConfig.bloodPactEnabled = v, () -> ClientConfig.bloodPactEnabled = true).withTooltip("gui.lethalweaponry.tooltip.blood_pact_enabled"));
+        combatVisualFields.add(ConfigField.intField("bloodPactParticleCount", "Pact Particle Density", 1, 100, () -> ClientConfig.bloodPactParticleCount, v -> ClientConfig.bloodPactParticleCount = v, () -> ClientConfig.bloodPactParticleCount = 5));
+        combatVisualFields.add(ConfigField.boolField("bleedingParticles", "Bleeding Particles", () -> ClientConfig.bleedingParticleEnabled, v -> ClientConfig.bleedingParticleEnabled = v, () -> ClientConfig.bleedingParticleEnabled = true));
+        clientSubs.add(new SubSection("client_combat_visuals", "Combat Visuals", Section.CLIENT, combatVisualFields));
+        List<ConfigField> uiFields = new ArrayList<>();
+        uiFields.add(ConfigField.boolField("showGuideButton", "Main Menu Guide Button", () -> ClientConfig.showGuideButton, v -> ClientConfig.showGuideButton = v, () -> ClientConfig.showGuideButton = true));
+        uiFields.add(ConfigField.intField("uiOverlayPosition", "UI Position (0-4)", 0, 4, () -> ClientConfig.uiOverlayPosition, v -> ClientConfig.uiOverlayPosition = v, () -> ClientConfig.uiOverlayPosition = 0));
+        uiFields.add(ConfigField.boolField("showDevWarning", "Show Dev Warning Popup", () -> ClientConfig.showDevWarning, v -> ClientConfig.showDevWarning = v, () -> ClientConfig.showDevWarning = true));
+        clientSubs.add(new SubSection("client_ui", "UI", Section.CLIENT, uiFields));
+        sections.put(Section.CLIENT, clientSubs);
+    }
+    public static Map<Section, List<SubSection>> getSections() {
+        return sections;
+    }
+    public static List<SubSection> getSubSections(Section section) {
+        return sections.getOrDefault(section, new ArrayList<SubSection>());
+    }
+    private static String capitalize(String str) {
+        if (str == null || str.isEmpty()) return str;
+        return str.substring(0, 1).toUpperCase() + str.substring(1);
+    }
+}

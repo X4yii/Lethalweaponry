@@ -33,7 +33,7 @@ Donde el multiplicador depende de:
 
 ##  Mecánica de Aturdimiento (Stun)
 
-Aplicado bajo la poción `hammersunbound:stun`. Se ejecuta en el lado del servidor y del cliente:
+Aplicado bajo la poción `lethalweaponry:stun`. Se ejecuta en el lado del servidor y del cliente:
 
 ### 1. Física e IA en el Servidor
 *   **Atributo:** Aplica un modificador en `SharedMonsterAttributes.MOVEMENT_SPEED` de $-100\%$ (Valor: `-1.0D`, Operación: `2`).
@@ -93,15 +93,9 @@ $$\text{Daño Burst} = \frac{\text{accumulatedDamage}}{3.0}$$
 
 ---
 
-##  Barrido Frontal (AABB Collision)
+##  Barrido de Katana (Sweep)
 
-Cálculo de barrido de daño AoE del SpikeHammer:
-1.  **Centro de la Caja ($\vec{C}$):** Posicionado a una distancia de $1.5D$ bloques al frente de los ojos del jugador:
-
-$$\vec{C} = \vec{pos}_{\text{jugador}} + (\vec{look} \times 1.5)$$
-
-2.  **Caja AABB:** Expandida en tres dimensiones según el valor `aoeAttackSize` ($S$) del material:
-
-$$\text{AABB} = [C_x - S, \; C_y - S, \; C_z - S] \times [C_x + S, \; C_y + S, \; C_z + S]$$
-
-3.  **Filtro Anti-Spam:** El servidor descarta paquetes `PacketSpikeHammerAoE` si la diferencia entre el tiempo actual y `LastSpikeHammerAoETick` es menor a **5 ticks (0.25s)**.
+El daño del barrido secundario de la Katana está interceptado en el evento `LivingHurtEvent`.
+1.  **Condición de Barrido:** Se verifica si el daño recibido (`event.getAmount()`) por una entidad secundaria coincide con el cálculo del barrido vanilla (`1.0F + EnchantmentHelper.getSweepingDamageRatio(player) * baseDamage`).
+2.  **Modificador de Daño:** Si la condición se cumple, el daño del barrido se fuerza a ser `baseDamage * 2.0F`.
+3.  **Aplicación de Efecto:** Se ejecuta inmediatamente `applyBleeding(target)` en todos los objetivos golpeados por este daño amplificado.

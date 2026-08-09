@@ -1,8 +1,8 @@
-# Hammers Unbound — User Guide
+# LethalWeaponry — User Guide
 
 **Version:** r1.0b6 | Minecraft Forge 1.12.2
 
-Hammers Unbound adds two distinct heavy weapon types to Minecraft, each with their own combat philosophy, status effects, crafting station, and configurable parameters.
+LethalWeaponry adds two types of weapons to Minecraft, each with specific combat mechanics, status effects, a crafting station, and configurable parameters.
 
 ---
 
@@ -10,7 +10,7 @@ Hammers Unbound adds two distinct heavy weapon types to Minecraft, each with the
 
 ### The Hammer Forge
 
-Neither the WarHammer nor the SpikeHammer can be crafted at a standard Crafting Table. Both require the **Hammer Forge**, a dedicated crafting station exclusive to this mod.
+Neither the WarHammer nor the Katana can be crafted at a standard Crafting Table. Both require the **Hammer Forge**, a dedicated crafting station exclusive to this mod.
 
 **Recipe:**
 - 1 Iron Block
@@ -18,7 +18,7 @@ Neither the WarHammer nor the SpikeHammer can be crafted at a standard Crafting 
 - 1 Crafting Table (center)
 
 Interact with the Hammer Forge to open its interface. From there:
-- Use the **outer tabs** to switch between WarHammer and SpikeHammer.
+- Use the **outer tabs** to switch between WarHammer and Katana.
 - Use the **top selector** to choose the desired material (Wood, Stone, Iron, Gold, Diamond).
 - The ingredient list updates dynamically. Click **Forge** when all materials are available.
 - The interface automatically pre-selects the best material found in the inventory.
@@ -36,7 +36,7 @@ A crowd-control weapon designed to immobilize groups of enemies simultaneously.
 Scoring a **critical hit** (falling while attacking) triggers two effects:
 
 **1. Stun**
-The primary target receives the `hammersunbound:stun` effect:
+The primary target receives the `lethalweaponry:stun` effect:
 - Movement speed is reduced to zero.
 - Horizontal motion and jumping are completely blocked (gravity still applies).
 - AI pathfinding and attack targeting are cleared for mobs.
@@ -70,94 +70,67 @@ If the player is holding **Shift** when landing after a Skybreaker leap:
 
 ---
 
-## SpikeHammer
+## Katana
 
-A sustained damage weapon that builds up bleeding stacks and enables blood manipulation through the BloodPact system.
+Sustained damage sword that builds up bleeding stacks and allows entity manipulation through the BloodPact system.
 
 ### Bleeding
 
 **Application:**
-- Attacking while **sprinting** with a fully charged swing applies Level 1 Bleeding.
-- **Critical hits** always apply Bleeding regardless of sprint state.
+- **Any successful hit** (normal, critical, sprint, or sweep) immediately applies Bleeding.
 - Successive applications increase the stack level, up to the configured maximum.
 
 **Behavior:**
 - Deals periodic **magic damage** (ignores armor).
 - Higher stack levels tick **faster** but decay more rapidly.
-- Each level has its own duration and tick interval, calculated from base config values.
 
 **Visual:** Blood particle effects appear on the target with each damage tick. The bleeding level is synced to nearby players.
 
-### BloodPact (Active Skill)
+### Madness & BloodPact (Active Skill)
 
-The BloodPact is the SpikeHammer's primary skill. It creates a supernatural link between the wielder and nearby enemies.
+The BloodPact is the Katana's primary skill. It creates a supernatural link between the wielder and nearby enemies.
 
-**Activation:** **Right-Click** while aiming at an enemy within range.
+**Activation:** Automatic upon filling the Madness meter to 100.
 
 **What happens on activation:**
 - The targeted enemy and up to 2 additional nearby enemies are **linked**.
-- A timer begins counting down. Hitting linked targets extends it; being hit by them reduces it.
+- A timer (radial Blood Clock) begins counting down.
+- **Penalty:** Taking damage from a linked enemy reduces the pact duration by 10 seconds.
 
 **Passive effects while active:**
 
 | Effect | Details |
 |---|---|
 | Lifesteal | A percentage of damage dealt to linked targets is converted to healing |
-| Reach | Attack reach is permanently increased by +1.0 while active |
-| Repulsion Field | Non-linked entities within the field radius are continuously pushed away |
-| Attraction | Linked entities are pulled toward the player each tick |
-| Passive Heal | +1 HP regenerated every 2 seconds |
-| Blood Vignette | A red vignette appears on screen to indicate the active state |
+| Attribute Buffs | Movement Speed and Attack Speed increase based on Madness |
+| Particles | Blood particles orbit both the player and the enemy |
 
-### Madness Meter
+### Fatality
 
-The **Madness** bar (0–100) charges each time a linked target is hit:
-- **+10** per hit on a linked target.
-- Decays by **-5 every 2 seconds** when not attacking.
-
-Madness scales two attribute buffs proportionally:
-- Up to **+20% Movement Speed** at 100 Madness.
-- Up to **+50% Attack Speed** at 100 Madness.
-
-The current Madness value is displayed in the HUD while BloodPact is active.
+Hitting a linked enemy with perfect timing (sweet spot) during a BloodPact unleashes a devastating attack.
+- Consumes all your Madness and accumulated damage in a single massive strike.
+- Heals you for 50% of the damage dealt.
+- Instantly ends the pact and clears all particles.
 
 ### Blood Burst
 
-Damage dealt to linked targets is accumulated internally. Every **10 seconds**, a detonation occurs:
-- Each linked target takes `accumulatedDamage / 3` as magic damage.
-- The player heals for a portion of the total burst damage dealt.
-- A particle effect and explosion sound play on each affected target.
+If the pact time expires before performing a Fatality, the damage accumulated throughout combat detonates.
+- Orbiting blood particles fly toward the enemy, exploding.
+- Grants a slight heal to the player if the target dies from the explosion.
 
-The burst countdown and accumulated damage are displayed in the HUD.
+### Enhanced AoE Sweep
 
-### AoE Sweep
+While using the Katana, normal sweep attacks (cleave) deal **200% (2x)** of your base damage to all secondary targets and also applies Bleeding to them.
 
-While BloodPact is active, **Left-Click** performs a frontal sweep attack:
-- Uses an AABB collision box centered 1.5 blocks in front of the player's eyes.
-- All entities inside the box (except the primary target) take weapon damage.
-- Has an internal anti-spam cooldown of **0.25 seconds**.
+### Ping-Pong Skill (Legacy)
 
-### Ping-Pong Skill
-
-While BloodPact is active and an enemy is already linked, **Right-Click** toward a linked target launches the **Ping-Pong** sequence:
-
-**Phase 1 — Ping:**
-The target is launched in the player's look direction.
-- If the target collides with a block mid-flight, it takes impact damage and immediately enters Phase 2.
-- Otherwise, Phase 2 begins after the throw duration expires.
-
-**Phase 2 — Pong:**
-The target is pulled back rapidly toward the player.
-- A "**HIT!**" alert pulses on screen.
-- Hitting the target while it is returning during Phase 2 deals **+20% bonus damage** and immediately restarts the Ping-Pong cycle.
-- If the target reaches the player without being hit, the sequence ends.
-- If the player is struck by the returning target, the sequence is cancelled and the BloodPact timer is penalized.
+While BloodPact is active, Right-Clicking toward a linked target launches them. Hitting them as they return deals bonus damage.
 
 ---
 
 ## HUD
 
-When holding a WarHammer or SpikeHammer, a cooldown display appears on screen.
+When holding a WarHammer or Katana, a custom UI overlay appears on screen.
 
 ### Cooldown Indicators
 
@@ -171,16 +144,16 @@ Each indicator is a 24×24 icon panel showing the held weapon with a fill overla
 
 A golden border replaces the dark border when a cooldown is fully charged.
 
-### BloodPact HUD (SpikeHammer only)
+### BloodPact HUD (Katana only)
 
 While BloodPact is active, additional information appears near the cooldown panel:
-- **Locura / Madness** — current Madness level (0–100)
-- **Burst en / Burst in** — seconds remaining until the next Blood Burst
-- **Daño Acum / Acum. Damage** — total damage accumulated for the next burst
+- **Locura / Madness** — current Madness level (0–100) below the bar.
+- **Blood Clock** — Radial timer filling with blood indicating remaining duration.
+- **Ping-Pong Alert** — Pulsing "¡GOLPEA!" alert during this legacy phase.
 
 ### HUD Position
 
-The HUD position is configurable in `config/hammersunbound/client.json`:
+The HUD position is configurable in `config/lethalweaponry/client.json`:
 
 | Value | Position |
 |---|---|
@@ -205,13 +178,13 @@ Both weapon types are available in five materials, each with different base stat
 | Gold | 4 | High speed, low durability |
 | Diamond | 5 | Highest stats |
 
-All statistics (damage, attack speed, durability, skill cooldowns, bleeding values, BloodPact parameters) are fully configurable per-material in `config/hammersunbound/items.json`.
+All statistics (damage, attack speed, durability, skill cooldowns, bleeding values, BloodPact parameters) are fully configurable per-material in `config/lethalweaponry/items.json`.
 
 ---
 
 ## Configuration
 
-Configuration files are located in `config/hammersunbound/`. The in-game configuration screen is accessible from the mod list or via the **Config** button in the Changelog screen.
+Configuration files are located in `config/lethalweaponry/`. The in-game configuration screen is accessible from the mod list or via the **Config** button in the Changelog screen.
 
 ### items.json
 Weapon statistics and ability values per material. See the [Configuration Reference](CONFIGURATION.md) for the full parameter list.
@@ -230,8 +203,6 @@ Client-side visual settings:
 
 ---
 
-## Changelog & Updates
+## Changelog & In-Game Guide
 
-The **Changelog** screen is accessible from the main menu or pause menu (if enabled in config). It displays release notes fetched from GitHub, with a sidebar listing all available versions. Language can be switched between English and Spanish directly from the sidebar.
-
-When an update is available, a badge appears in the footer. Clicking it opens the mod's download page.
+The **LW Guide** screen is accessible from the main menu, providing quick reference for all weapons. The Changelog remains available in the `docs/changelogs` folder.

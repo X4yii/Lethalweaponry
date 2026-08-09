@@ -1,0 +1,129 @@
+{
+  "materials": {
+    "wood": {
+      "baseDamage": 5.0,
+      "attackSpeed": 1.4,
+      "durability": 60,
+      "bleeding": {
+        "maxLevels": 3,
+        "baseDurationSeconds": 3.0,
+        "damagePerLevel": 1.0,
+        "tickIntervalSeconds": 1.0,
+        "decaySeconds": 10.0
+      },
+      "bloodPact": {
+        "range": 8.0,
+        "drainPercent": 0.15,
+        "tetherBreakDistance": 10.0,
+        "maxTargets": 2,
+        "fieldRadius": 4.0,
+        "repulsionForce": 0.15,
+        "attractionForce": 0.01,
+        "hitBonusSeconds": 1.0,
+        "damagePenaltySeconds": 10.0,
+        "aoeAttackSize": 1.2,
+        "fatalityMultiplier": 1.2
+      }
+    },
+    "stone": {
+      "baseDamage": 7.0,
+      "attackSpeed": 1.4,
+      "durability": 132,
+      "bleeding": {
+        "maxLevels": 4,
+        "baseDurationSeconds": 4.0,
+        "damagePerLevel": 1.5,
+        "tickIntervalSeconds": 0.9,
+        "decaySeconds": 10.0
+      },
+      "bloodPact": {
+        "range": 10.0,
+        "drainPercent": 0.2,
+        "tetherBreakDistance": 10.0,
+        "maxTargets": 2,
+        "fieldRadius": 4.5,
+        "repulsionForce": 0.17,
+        "attractionForce": 0.0125,
+        "hitBonusSeconds": 1.5,
+        "damagePenaltySeconds": 10.0,
+        "aoeAttackSize": 1.3,
+        "fatalityMultiplier": 1.3
+      }
+    },
+    "iron": {
+      "baseDamage": 9.0,
+      "attackSpeed": 1.4,
+      "durability": 251,
+      "bleeding": {
+        "maxLevels": 5,
+        "baseDurationSeconds": 5.0,
+        "damagePerLevel": 2.0,
+        "tickIntervalSeconds": 0.8,
+        "decaySeconds": 10.0
+      },
+      "bloodPact": {
+        "range": 12.0,
+        "drainPercent": 0.25,
+        "tetherBreakDistance": 10.0,
+        "maxTargets": 3,
+        "fieldRadius": 5.0,
+        "repulsionForce": 0.2,
+        "attractionForce": 0.015,
+        "hitBonusSeconds": 2.0,
+        "damagePenaltySeconds": 10.0,
+        "aoeAttackSize": 1.5,
+        "fatalityMultiplier": 1.4
+      }
+    },
+    "gold": {
+      "baseDamage": 4.0,
+      "attackSpeed": 1.8,
+      "durability": 33,
+      "bleeding": {
+        "maxLevels": 3,
+        "baseDurationSeconds": 2.5,
+        "damagePerLevel": 1.2,
+        "tickIntervalSeconds": 1.0,
+        "decaySeconds": 7.5
+      },
+      "bloodPact": {
+        "range": 14.0,
+        "drainPercent": 0.3,
+        "tetherBreakDistance": 10.0,
+        "maxTargets": 4,
+        "fieldRadius": 5.5,
+        "repulsionForce": 0.22,
+        "attractionForce": 0.0175,
+        "hitBonusSeconds": 2.0,
+        "damagePenaltySeconds": 8.0,
+        "aoeAttackSize": 1.6,
+        "fatalityMultiplier": 1.5
+      }
+    },
+    "diamond": {
+      "baseDamage": 12.0,
+      "attackSpeed": 1.4,
+      "durability": 1562,
+      "bleeding": {
+        "maxLevels": 7,
+        "baseDurationSeconds": 7.0,
+        "damagePerLevel": 3.0,
+        "tickIntervalSeconds": 0.6,
+        "decaySeconds": 10.0
+      },
+      "bloodPact": {
+        "range": 16.0,
+        "drainPercent": 0.4,
+        "tetherBreakDistance": 10.0,
+        "maxTargets": 5,
+        "fieldRadius": 6.0,
+        "repulsionForce": 0.25,
+        "attractionForce": 0.02,
+        "hitBonusSeconds": 2.0,
+        "damagePenaltySeconds": 10.0,
+        "aoeAttackSize": 1.8,
+        "fatalityMultiplier": 1.8
+      }
+    }
+  }
+}

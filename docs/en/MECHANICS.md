@@ -33,7 +33,7 @@ Where the multiplier is determined by:
 
 ##  Stun Mechanics
 
-Applied via the `hammersunbound:stun` potion effect. Implemented server-side and client-side:
+Applied via the `lethalweaponry:stun` potion effect. Implemented server-side and client-side:
 
 ### 1. Server-Side Physics & AI Overrides
 *   **Attributes:** Applies a modifier on `SharedMonsterAttributes.MOVEMENT_SPEED` of $-100\%$ (Value: `-1.0D`, Operation: `2`).
@@ -130,15 +130,9 @@ $$\text{Burst Damage} = \frac{\text{accumulatedDamage}}{3.0}$$
 
 ---
 
-##  Frontal Sweep Check (AABB Collision)
+##  Katana Sweep
 
-Triggers front-swept damage calculations:
-1.  **AABB Center ($\vec{C}$):** Positioned $1.5D$ blocks in front of the player's eye coordinates:
-
-$$\vec{C} = \vec{pos}_{\text{player}} + (\vec{look} \times 1.5)$$
-
-2.  **AABB Volume:** Grows based on the configured weapon's `aoeAttackSize` ($S$):
-
-$$\text{AABB} = [C_x - S, \; C_y - S, \; C_z - S] \times [C_x + S, \; C_y + S, \; C_z + S]$$
-
-3.  **Anti-Spam Cooldown:** Server discards incoming `PacketSpikeHammerAoE` requests if the difference between current time and `LastSpikeHammerAoETick` is less than **5 ticks (0.25s)**.
+Secondary sweep damage from the Katana is intercepted in the `LivingHurtEvent`.
+1.  **Sweep Condition:** Verifies if the damage received (`event.getAmount()`) by a secondary entity matches the vanilla sweep calculation (`1.0F + EnchantmentHelper.getSweepingDamageRatio(player) * baseDamage`).
+2.  **Damage Modifier:** If the condition is met, the sweep damage is overridden to `baseDamage * 2.0F`.
+3.  **Effect Application:** Immediately executes `applyBleeding(target)` on all targets hit by this amplified sweep damage.

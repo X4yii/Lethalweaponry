@@ -1,0 +1,12 @@
+{
+  "fatality_tear": {
+    "category": "player",
+    "subtitle": "subtitles.lethalweaponry.fatality_tear",
+    "sounds": [
+      {
+        "name": "lethalweaponry:fatality_tear",
+        "stream": false
+      }
+    ]
+  }
+}

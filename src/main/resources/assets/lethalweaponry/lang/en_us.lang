@@ -1,0 +1,64 @@
+item.lethalweaponry.warhammer_wood.name=Wooden WarHammer
+item.lethalweaponry.warhammer_stone.name=Stone WarHammer
+item.lethalweaponry.warhammer_iron.name=Iron WarHammer
+item.lethalweaponry.warhammer_gold.name=Golden WarHammer
+item.lethalweaponry.warhammer_diamond.name=Diamond WarHammer
+
+item.lethalweaponry.katana_wood.name=Wooden Katana
+item.lethalweaponry.katana_stone.name=Stone Katana
+item.lethalweaponry.katana_iron.name=Iron Katana
+item.lethalweaponry.katana_gold.name=Golden Katana
+item.lethalweaponry.katana_diamond.name=Diamond Katana
+
+itemGroup.lethalweaponry.hammers=Lethal Weaponry
+
+key.category.lethalweaponry=Lethal Weaponry
+key.lethalweaponry.open_config=Open Config GUI
+
+gui.lethalweaponry.title=Lethal Weaponry
+gui.lethalweaponry.save_close=Save & Close
+gui.lethalweaponry.cancel=Cancel
+gui.lethalweaponry.changelog=Changelog
+gui.lethalweaponry.section.items=Items
+gui.lethalweaponry.section.server=Server
+gui.lethalweaponry.section.client=Client
+
+gui.lethalweaponry.tooltip.damage=Base weapon damage
+gui.lethalweaponry.tooltip.speed=Attack speed
+gui.lethalweaponry.tooltip.durability=Maximum weapon uses
+gui.lethalweaponry.tooltip.skill_cooldown=Special skill cooldown
+gui.lethalweaponry.tooltip.aoe_radius=Area of effect radius
+gui.lethalweaponry.tooltip.aoe_damage=Area of effect damage
+gui.lethalweaponry.tooltip.stun_duration=Direct stun duration
+gui.lethalweaponry.tooltip.aoe_stun_duration=AOE stun duration
+gui.lethalweaponry.tooltip.bleed_damage=Bleeding damage per level
+gui.lethalweaponry.tooltip.bleed_duration=Base bleeding duration
+gui.lethalweaponry.tooltip.bleed_tick_interval=Bleeding tick frequency
+gui.lethalweaponry.tooltip.bleed_decay=Time to lose one bleeding level
+gui.lethalweaponry.tooltip.blood_pact_range=Maximum pact distance
+gui.lethalweaponry.tooltip.blood_pact_drain_percent=Percentage of damage healed
+gui.lethalweaponry.tooltip.blood_pact_tether_break_distance=Distance to break the pact
+gui.lethalweaponry.tooltip.blood_pact_max_targets=Max simultaneous pact targets
+gui.lethalweaponry.tooltip.blood_pact_field_radius=Pact explosion radius
+gui.lethalweaponry.tooltip.blood_pact_repulsion_force=Final repulsion force
+gui.lethalweaponry.tooltip.blood_pact_attraction_force=Enemy attraction force
+gui.lethalweaponry.tooltip.blood_pact_hit_bonus=Time gained on charged hits
+gui.lethalweaponry.tooltip.blood_pact_damage_penalty=Penalty when taking damage from target
+gui.lethalweaponry.tooltip.blood_pact_aoe_attack_size=Air sweep size
+gui.lethalweaponry.tooltip.stun_duration_mult=Global stun multiplier
+gui.lethalweaponry.tooltip.enable_aoe=Enables area damage
+gui.lethalweaponry.tooltip.enable_stun=Enables hammer stuns
+gui.lethalweaponry.tooltip.server_aoe_particle_sync_distance=Max distance for AOE particles
+gui.lethalweaponry.tooltip.bleed_damage_mult=Global bleeding damage multiplier
+gui.lethalweaponry.tooltip.bleed_duration_mult=Global bleeding duration multiplier
+gui.lethalweaponry.tooltip.blood_pact_range_mult=Blood pact range multiplier
+gui.lethalweaponry.tooltip.blood_pact_drain_mult=Blood pact healing multiplier
+gui.lethalweaponry.tooltip.enable_bleeding=Enables katana bleeding
+gui.lethalweaponry.tooltip.enable_blood_pact=Enables Blood Pact mechanic
+gui.lethalweaponry.tooltip.blood_pact_base_duration=Maximum pact time limit
+gui.lethalweaponry.tooltip.ignores_adaptation=Ignores Scape and Run adaptations
+gui.lethalweaponry.tooltip.aoe_enabled=Enables area visual effects
+gui.lethalweaponry.tooltip.aoe_count_multiplier=Particle count multiplier
+gui.lethalweaponry.tooltip.aoe_density_multiplier=Particle density multiplier
+gui.lethalweaponry.tooltip.aoe_height_multiplier=Particle bounce height
+gui.lethalweaponry.tooltip.blood_pact_enabled=Enables pact visual effects

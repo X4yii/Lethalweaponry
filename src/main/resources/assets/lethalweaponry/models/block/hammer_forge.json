@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "lethalweaponry:blocks/hammer_forge_front",
+        "down": "blocks/obsidian",
+        "up": "lethalweaponry:blocks/hammer_forge_top",
+        "north": "lethalweaponry:blocks/hammer_forge_front",
+        "east": "lethalweaponry:blocks/hammer_forge_side",
+        "south": "lethalweaponry:blocks/hammer_forge_side",
+        "west": "lethalweaponry:blocks/hammer_forge_front"
+    }
+}

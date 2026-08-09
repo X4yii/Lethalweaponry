@@ -1,8 +1,8 @@
-# Hammers Unbound — Guía de Usuario
+# LethalWeaponry — Guía de Usuario
 
 **Versión:** r1.0b6 | Minecraft Forge 1.12.2
 
-Hammers Unbound añade dos tipos de armas pesadas a Minecraft, cada una con su propia filosofía de combate, efectos de estado, estación de crafteo y parámetros configurables.
+LethalWeaponry añade dos tipos de armas a Minecraft, cada una con mecánicas de combate específicas, efectos de estado, una estación de crafteo y parámetros configurables.
 
 ---
 
@@ -10,7 +10,7 @@ Hammers Unbound añade dos tipos de armas pesadas a Minecraft, cada una con su p
 
 ### La Hammer Forge
 
-Ni el WarHammer ni el SpikeHammer pueden fabricarse en una Mesa de Crafteo estándar. Ambos requieren la **Hammer Forge**, una estación de crafteo exclusiva de este mod.
+Ni el WarHammer ni la Katana pueden fabricarse en una Mesa de Crafteo estándar. Ambos requieren la **Hammer Forge**, una estación de crafteo exclusiva de este mod.
 
 **Receta:**
 - 1 Bloque de Hierro
@@ -18,7 +18,7 @@ Ni el WarHammer ni el SpikeHammer pueden fabricarse en una Mesa de Crafteo está
 - 1 Mesa de Crafteo (centro)
 
 Al interactuar con la Hammer Forge se abre su interfaz. Desde allí:
-- Las **pestañas exteriores** permiten cambiar entre WarHammer y SpikeHammer.
+- Las **pestañas exteriores** permiten cambiar entre WarHammer y Katana.
 - El **selector superior** permite elegir el material deseado (Madera, Piedra, Hierro, Oro, Diamante).
 - La lista de ingredientes se actualiza dinámicamente. Hacer clic en **Forjar** cuando todos los materiales estén disponibles.
 - La interfaz preselecciona automáticamente el mejor material encontrado en el inventario.
@@ -36,7 +36,7 @@ Arma de control de masas diseñada para inmovilizar grupos de enemigos simultán
 Asestar un **golpe crítico** (atacar mientras se cae) activa dos efectos:
 
 **1. Aturdimiento (Stun)**
-El objetivo primario recibe el efecto `hammersunbound:stun`:
+El objetivo primario recibe el efecto `lethalweaponry:stun`:
 - La velocidad de movimiento se reduce a cero.
 - El movimiento horizontal y el salto quedan completamente bloqueados (la gravedad sigue aplicando).
 - La ruta de navegación y el objetivo de ataque de los mobs se eliminan.
@@ -70,94 +70,67 @@ Si el jugador mantiene **Shift** al aterrizar tras un salto Skybreaker:
 
 ---
 
-## SpikeHammer
+## Katana
 
-Arma de daño sostenido que acumula pilas de sangrado y permite la manipulación de sangre a través del sistema BloodPact.
+Espada de daño sostenido que acumula pilas de sangrado y permite el control de entidades mediante el sistema BloodPact.
 
 ### Sangrado (Bleeding)
 
 **Aplicación:**
-- Atacar mientras se **corre** con un swing completamente cargado aplica Nivel 1 de Sangrado.
-- Los **golpes críticos** siempre aplican Sangrado independientemente del estado de sprint.
+- **Cualquier impacto exitoso** (normal, crítico, sprint o barrido) aplica Sangrado de inmediato.
 - Las aplicaciones sucesivas incrementan el nivel de pila, hasta el máximo configurado.
 
 **Comportamiento:**
 - Inflige daño periódico de tipo **mágico** (ignora la armadura).
 - Los niveles de pila más altos hacen ticks **más rápido** pero decaen más rápidamente.
-- Cada nivel tiene su propia duración e intervalo de tick, calculados desde los valores de configuración base.
 
 **Visual:** Partículas de sangre aparecen en el objetivo con cada tick de daño. El nivel de sangrado se sincroniza con los jugadores cercanos.
 
-### BloodPact (Habilidad Activa)
+### Locura y BloodPact (Habilidad Activa)
 
-El BloodPact es la habilidad principal del SpikeHammer. Crea un vínculo sobrenatural entre el portador y los enemigos cercanos.
+El BloodPact es la habilidad principal de la Katana. Crea un vínculo sobrenatural entre el portador y los enemigos cercanos.
 
-**Activación:** **Clic Derecho** apuntando a un enemigo dentro del rango.
+**Activación:** Automática al llenar el medidor de Locura (Madness) a 100.
 
 **Qué ocurre al activarlo:**
 - El enemigo objetivo y hasta 2 enemigos cercanos adicionales quedan **vinculados**.
-- Un temporizador comienza a contar hacia atrás. Golpear objetivos vinculados lo extiende; recibir golpes de ellos lo reduce.
+- Un temporizador (Reloj de Sangre circular) comienza a contar hacia atrás.
+- **Penalización:** Recibir daño de un enemigo vinculado reduce la duración del pacto en 10 segundos.
 
 **Efectos pasivos mientras está activo:**
 
 | Efecto | Detalles |
 |---|---|
 | Robo de vida | Un porcentaje del daño infligido a objetivos vinculados se convierte en curación |
-| Alcance | El alcance de ataque aumenta permanentemente en +1.0 mientras está activo |
-| Campo de Repulsión | Las entidades no vinculadas dentro del radio del campo son empujadas continuamente |
-| Atracción | Las entidades vinculadas son atraídas hacia el jugador en cada tick |
-| Curación Pasiva | +1 HP regenerado cada 2 segundos |
-| Viñeta de Sangre | Una viñeta roja aparece en pantalla para indicar el estado activo |
+| Mejoras de Atributo | Aumento en Velocidad de Movimiento y Velocidad de Ataque basado en Locura |
+| Partículas | Partículas de sangre orbitan tanto al jugador como al enemigo |
 
-### Medidor de Locura (Madness)
+### Fatality
 
-La barra de **Locura** (0–100) se carga cada vez que se golpea un objetivo vinculado:
-- **+10** por golpe en un objetivo vinculado.
-- Decae **-5 cada 2 segundos** cuando no se está atacando.
-
-La Locura escala dos potenciadores de atributos de forma proporcional:
-- Hasta **+20% de Velocidad de Movimiento** a 100 de Locura.
-- Hasta **+50% de Velocidad de Ataque** a 100 de Locura.
-
-El valor actual de Locura se muestra en el HUD mientras el BloodPact está activo.
+Golpear a un enemigo vinculado con la sincronización perfecta (sweet spot) durante un BloodPact desata un ataque devastador.
+- Consume toda tu Locura y daño acumulado en un solo impacto masivo.
+- Te cura un 50% del daño infligido.
+- Termina el pacto instantáneamente y limpia todas las partículas.
 
 ### Blood Burst
 
-El daño infligido a objetivos vinculados se acumula internamente. Cada **10 segundos** se produce una detonación:
-- Cada objetivo vinculado recibe `daño_acumulado / 3` como daño mágico.
-- El jugador se cura por una parte del daño total del burst.
-- Un efecto de partículas y sonido de explosión ocurren en cada objetivo afectado.
+Si el tiempo del pacto expira antes de realizar un Fatality, el daño acumulado a lo largo del combate detona.
+- Las partículas orbitales de sangre vuelan hacia el enemigo, explotando.
+- Otorga una ligera curación al jugador si el objetivo muere por la explosión.
 
-El contador del burst y el daño acumulado se muestran en el HUD.
+### Barrido AoE Mejorado (Sweep)
 
-### Barrido AoE
+Mientras usas la Katana, los ataques de barrido normales (cleave) infligen el **200% (2x)** de tu daño base a todos los objetivos secundarios y además les aplica Sangrado.
 
-Mientras el BloodPact está activo, el **Clic Izquierdo** ejecuta un ataque de barrido frontal:
-- Utiliza una caja de colisión AABB centrada 1.5 bloques frente a los ojos del jugador.
-- Todas las entidades dentro de la caja (excepto el objetivo principal) reciben daño del arma.
-- Tiene un enfriamiento anti-spam interno de **0.25 segundos**.
+### Habilidad Ping-Pong (Legado)
 
-### Habilidad Ping-Pong
-
-Mientras el BloodPact está activo y ya hay un enemigo vinculado, el **Clic Derecho** hacia un objetivo vinculado inicia la secuencia **Ping-Pong**:
-
-**Fase 1 — Ping:**
-El objetivo es lanzado en la dirección de visión del jugador.
-- Si el objetivo colisiona con un bloque durante el vuelo, recibe daño de impacto y entra inmediatamente en la Fase 2.
-- En caso contrario, la Fase 2 comienza al expirar la duración del lanzamiento.
-
-**Fase 2 — Pong:**
-El objetivo es atraído rápidamente de vuelta hacia el jugador.
-- Una alerta de "**¡GOLPEA!**" pulsa en pantalla.
-- Golpear al objetivo mientras regresa durante la Fase 2 inflige **+20% de daño adicional** y reinicia inmediatamente el ciclo Ping-Pong.
-- Si el objetivo alcanza al jugador sin ser golpeado, la secuencia termina.
-- Si el jugador recibe un golpe del objetivo que regresa, la secuencia se cancela y el temporizador del BloodPact es penalizado.
+Mientras el BloodPact está activo, hacer Clic Derecho hacia un objetivo vinculado lo lanza. Al regresar, puedes golpearlo para aplicar daño extra.
 
 ---
 
 ## HUD
 
-Al sostener un WarHammer o SpikeHammer, aparece una pantalla de cooldown en pantalla.
+Al sostener un WarHammer o Katana, aparece una interfaz de usuario superpuesta en pantalla.
 
 ### Indicadores de Cooldown
 
@@ -171,16 +144,16 @@ Cada indicador es un panel de ícono de 24×24 que muestra el arma sostenida con
 
 Un borde dorado reemplaza el borde oscuro cuando el cooldown está completamente cargado.
 
-### HUD del BloodPact (solo SpikeHammer)
+### HUD del BloodPact (solo Katana)
 
 Mientras el BloodPact está activo, información adicional aparece cerca del panel de cooldown:
-- **Locura** — nivel actual de Locura (0–100)
-- **Burst en** — segundos restantes hasta el próximo Blood Burst
-- **Daño Acum** — daño total acumulado para el próximo burst
+- **Locura** — nivel actual de Locura (0–100) debajo de la barra.
+- **Reloj de Sangre** — Temporizador circular (radial) llenándose con sangre indicando duración restante.
+- **Alerta de Ping-Pong** — Alert pulsante "¡GOLPEA!" durante esta fase de legado.
 
 ### Posición del HUD
 
-La posición del HUD es configurable en `config/hammersunbound/client.json`:
+La posición del HUD es configurable en `config/lethalweaponry/client.json`:
 
 | Valor | Posición |
 |---|---|
@@ -205,13 +178,13 @@ Ambos tipos de armas están disponibles en cinco materiales, cada uno con estad�
 | Oro | 4 | Alta velocidad, baja durabilidad |
 | Diamante | 5 | Estadísticas más altas |
 
-Todas las estadísticas (daño, velocidad de ataque, durabilidad, cooldowns de habilidades, valores de sangrado, parámetros del BloodPact) son completamente configurables por material en `config/hammersunbound/items.json`.
+Todas las estadísticas (daño, velocidad de ataque, durabilidad, cooldowns de habilidades, valores de sangrado, parámetros del BloodPact) son completamente configurables por material en `config/lethalweaponry/items.json`.
 
 ---
 
 ## Configuración
 
-Los archivos de configuración se encuentran en `config/hammersunbound/`. La pantalla de configuración en el juego es accesible desde la lista de mods o mediante el botón **Config** en la pantalla de Changelog.
+Los archivos de configuración se encuentran en `config/lethalweaponry/`. La pantalla de configuración en el juego es accesible desde la lista de mods o mediante el botón **Config** en la pantalla de Changelog.
 
 ### items.json
 Estadísticas de armas y valores de habilidades por material. Ver la [Referencia de Configuración](CONFIGURATION.md) para la lista completa de parámetros.
@@ -230,8 +203,8 @@ Ajustes visuales del cliente:
 
 ---
 
-## Changelog y Actualizaciones
+## Changelog y Guía en el juego
 
-La pantalla de **Changelog** es accesible desde el menú principal o el menú de pausa (si está habilitado en la config). Muestra las notas de versión obtenidas de GitHub, con una barra lateral que lista todas las versiones disponibles. El idioma puede cambiarse entre inglés y español directamente desde la barra lateral.
+La pantalla de **LW Guide** es accesible desde el menú principal. Muestra las guías de cada arma para fácil referencia. El Changelog también sigue estando disponible bajo la carpeta de `docs/changelogs`.
 
 Cuando hay una actualización disponible, aparece un badge en el pie de página. Hacer clic en él abre la página de descarga del mod.
