@@ -25,7 +25,7 @@ public class GuiSkillOverlay extends Gui {
     @SubscribeEvent
     public void onRenderOverlayPre(RenderGameOverlayEvent.Pre event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.player == null) return;
         boolean isActive = false;
         int remainingTicks = 0;
@@ -55,7 +55,7 @@ public class GuiSkillOverlay extends Gui {
         }
     }
     private void renderBloodVignette(ScaledResolution sr, float fade) {
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         int width = sr.getScaledWidth();
         int height = sr.getScaledHeight();
         GlStateManager.disableDepth();
@@ -65,7 +65,7 @@ public class GuiSkillOverlay extends Gui {
         float baseAlpha = 0.2F;
         float alpha = baseAlpha * fade;
         GlStateManager.color(1.0F, 1.0F, 1.0F, alpha * 0.3F);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(BLOOD_OVERLAY_TEX);
+        net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().getTextureManager().bindTexture(BLOOD_OVERLAY_TEX);
         net.minecraft.client.renderer.Tessellator tessellator = net.minecraft.client.renderer.Tessellator.getInstance();
         net.minecraft.client.renderer.BufferBuilder bufferbuilder = tessellator.getBuffer();
         bufferbuilder.begin(7, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX);
@@ -75,7 +75,7 @@ public class GuiSkillOverlay extends Gui {
         bufferbuilder.pos(0.0D, 0.0D, -90.0D).tex(0.0D, 0.0D).endVertex();
         tessellator.draw();
         GlStateManager.color(1.0F, 0.2F, 0.2F, alpha * 1.5F);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(VIGNETTE_TEX);
+        net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().getTextureManager().bindTexture(VIGNETTE_TEX);
         bufferbuilder.begin(7, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX);
         bufferbuilder.pos(0.0D, (double)height, -90.0D).tex(0.0D, 1.0D).endVertex();
         bufferbuilder.pos((double)width, (double)height, -90.0D).tex(1.0D, 1.0D).endVertex();
@@ -100,7 +100,7 @@ public class GuiSkillOverlay extends Gui {
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.HOTBAR) return;
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.player == null) return;
         ItemStack heldItem = mc.player.getHeldItemMainhand();
         if (heldItem.isEmpty() || !(heldItem.getItem() instanceof ItemHammer)) return;
@@ -201,7 +201,7 @@ public class GuiSkillOverlay extends Gui {
     @SubscribeEvent
     public void onRenderMadnessHUD(RenderGameOverlayEvent.Pre event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.CHAT) return;
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.player == null) return;
         if (mc.player.hasCapability(IBloodPactCapability.CAPABILITY, null)) {
             IBloodPactCapability cap = mc.player.getCapability(IBloodPactCapability.CAPABILITY, null);

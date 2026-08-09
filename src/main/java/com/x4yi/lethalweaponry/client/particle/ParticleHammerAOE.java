@@ -48,12 +48,12 @@ public class ParticleHammerAOE extends Particle {
         this.particleTextureJitterY = this.rand.nextFloat() * 3.0F;
         TextureAtlasSprite sprite = null;
         try {
-            sprite = Minecraft.getMinecraft().getBlockRendererDispatcher().getBlockModelShapes().getTexture(state);
+            sprite = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().getBlockRendererDispatcher().getBlockModelShapes().getTexture(state);
         } catch (Exception e) {
         }
         if (sprite == null) {
             try {
-                sprite = Minecraft.getMinecraft().getBlockRendererDispatcher().getBlockModelShapes().getTexture(net.minecraft.init.Blocks.STONE.getDefaultState());
+                sprite = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().getBlockRendererDispatcher().getBlockModelShapes().getTexture(net.minecraft.init.Blocks.STONE.getDefaultState());
             } catch (Exception e) {
             }
         }
@@ -66,7 +66,7 @@ public class ParticleHammerAOE extends Particle {
         }
         int colorMultiplier = -1;
         try {
-            colorMultiplier = Minecraft.getMinecraft().getBlockColors().colorMultiplier(state, world, new BlockPos(x, y, z), 0);
+            colorMultiplier = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().getBlockColors().colorMultiplier(state, world, new BlockPos(x, y, z), 0);
         } catch (Exception e) {
         }
         if (colorMultiplier != -1) {

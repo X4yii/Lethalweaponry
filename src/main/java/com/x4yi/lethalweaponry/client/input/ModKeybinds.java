@@ -19,7 +19,7 @@ public class ModKeybinds {
     @SubscribeEvent
     public static void onKeyInput(InputEvent.KeyInputEvent event) {
         if (OPEN_CONFIG.isPressed()) {
-            Minecraft mc = Minecraft.getMinecraft();
+            Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
             if (mc.currentScreen == null) {
                 mc.displayGuiScreen(new GuiConfigScreen(null));
             }

@@ -148,7 +148,7 @@ public class ClientProxy extends CommonProxy {
                         entity.width,
                         entity.height
                     );
-                net.minecraft.client.Minecraft.getMinecraft().effectRenderer.addEffect(slash);
+                net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().effectRenderer.addEffect(slash);
                 world.playSound(entity.posX, entity.posY, entity.posZ, com.x4yi.lethalweaponry.init.ModSounds.FATALITY_TEAR, net.minecraft.util.SoundCategory.PLAYERS, 2.0f, 0.8f, false);
                 world.playSound(entity.posX, entity.posY, entity.posZ, com.x4yi.lethalweaponry.init.ModSounds.FATALITY_TEAR, net.minecraft.util.SoundCategory.PLAYERS, 2.0f, 1.2f, false);
             }

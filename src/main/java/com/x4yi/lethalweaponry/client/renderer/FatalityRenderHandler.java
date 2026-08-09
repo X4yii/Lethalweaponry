@@ -28,7 +28,7 @@ public class FatalityRenderHandler {
             GlStateManager.depthFunc(514);
             GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 
-            Minecraft.getMinecraft().getTextureManager().bindTexture(BLOOD_GLINT);
+            net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().getTextureManager().bindTexture(BLOOD_GLINT);
 
             GlStateManager.matrixMode(5890);
             GlStateManager.pushMatrix();

@@ -74,8 +74,8 @@ public class PacketBloodPactSync implements IMessage {
         @Override
         public IMessage onMessage(PacketBloodPactSync message, MessageContext ctx) {
             if (ctx.side == net.minecraftforge.fml.relauncher.Side.CLIENT) {
-                Minecraft.getMinecraft().addScheduledTask(() -> {
-                    EntityPlayer player = Minecraft.getMinecraft().player;
+                net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().addScheduledTask(() -> {
+                    EntityPlayer player = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().player;
                     if (player != null && player.hasCapability(IBloodPactCapability.CAPABILITY, null)) {
                         IBloodPactCapability cap = player.getCapability(IBloodPactCapability.CAPABILITY, null);
                         if (cap != null && cap.getBloodPactEffect() != null) {

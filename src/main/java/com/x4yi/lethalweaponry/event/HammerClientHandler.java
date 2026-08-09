@@ -37,7 +37,7 @@ public class HammerClientHandler {
     @SubscribeEvent
     public void onClientConnected(net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientConnectedToServerEvent event) {
         com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToServer(new com.x4yi.lethalweaponry.network.PacketRequestSyncConfig());
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.mouseHelper != null && !(mc.mouseHelper instanceof com.x4yi.lethalweaponry.client.input.StunMouseHelper)) {
             mc.mouseHelper = new com.x4yi.lethalweaponry.client.input.StunMouseHelper(mc.mouseHelper);
         }
@@ -46,7 +46,7 @@ public class HammerClientHandler {
     public void onLivingUpdate(net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
         if (entity == null || !entity.world.isRemote) return;
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.mouseHelper != null && !(mc.mouseHelper instanceof com.x4yi.lethalweaponry.client.input.StunMouseHelper)) {
             mc.mouseHelper = new com.x4yi.lethalweaponry.client.input.StunMouseHelper(mc.mouseHelper);
         }
@@ -54,7 +54,7 @@ public class HammerClientHandler {
     @SubscribeEvent
     public void onRenderWorldLast(RenderWorldLastEvent event) {
         if (!ClientConfig.bloodPactEnabled) return;
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.world == null) return;
         if (bloodParticles.isEmpty()) return;
         float partialTicks = event.getPartialTicks();
@@ -214,7 +214,7 @@ public class HammerClientHandler {
     }
     @SubscribeEvent
     public void onRenderTick(net.minecraftforge.fml.common.gameevent.TickEvent.RenderTickEvent event) {
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.player != null) {
             if (com.x4yi.lethalweaponry.init.ModPotions.STUN != null && mc.player.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.STUN)) {
                 if (mc.mouseHelper != null) {
@@ -238,7 +238,7 @@ public class HammerClientHandler {
     @SubscribeEvent
     public void onClientTick(net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent event) {
         if (event.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) return;
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.world == null || mc.isGamePaused()) return;
         List<PacketBloodPactVisual.BloodPactVisual> visuals = PacketBloodPactVisual.getActiveVisuals(mc.world);
         for (PacketBloodPactVisual.BloodPactVisual visual : visuals) {
@@ -354,17 +354,17 @@ public class HammerClientHandler {
             if (entity instanceof net.minecraft.entity.player.EntityPlayer && entity.hasCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null)) {
                 com.x4yi.lethalweaponry.capability.IBloodPactCapability cap = entity.getCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null);
                 if (cap != null && cap.getBloodPactEffect() != null && cap.getBloodPactEffect().isActive()) {
-                    if (Minecraft.getMinecraft().gameSettings.thirdPersonView != 0) {
+                    if (net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().gameSettings.thirdPersonView != 0) {
                         if (thirdPersonDistanceField != null) {
                             try {
-                                thirdPersonDistanceField.setFloat(Minecraft.getMinecraft().entityRenderer, 15.0f);
+                                thirdPersonDistanceField.setFloat(net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().entityRenderer, 15.0f);
                             } catch (Exception e) {}
                         }
                     } else {
                         if (thirdPersonDistanceField != null) {
                             try {
-                                if (thirdPersonDistanceField.getFloat(Minecraft.getMinecraft().entityRenderer) == 15.0f) {
-                                    thirdPersonDistanceField.setFloat(Minecraft.getMinecraft().entityRenderer, 4.0f);
+                                if (thirdPersonDistanceField.getFloat(net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().entityRenderer) == 15.0f) {
+                                    thirdPersonDistanceField.setFloat(net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().entityRenderer, 4.0f);
                                 }
                             } catch (Exception e) {}
                         }
@@ -372,8 +372,8 @@ public class HammerClientHandler {
                 } else {
                     if (thirdPersonDistanceField != null) {
                         try {
-                            if (thirdPersonDistanceField.getFloat(Minecraft.getMinecraft().entityRenderer) == 15.0f) {
-                                thirdPersonDistanceField.setFloat(Minecraft.getMinecraft().entityRenderer, 4.0f);
+                            if (thirdPersonDistanceField.getFloat(net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().entityRenderer) == 15.0f) {
+                                thirdPersonDistanceField.setFloat(net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().entityRenderer, 4.0f);
                             }
                         } catch (Exception e) {}
                     }
@@ -383,24 +383,24 @@ public class HammerClientHandler {
     }
     @SubscribeEvent
     public void onLeftClickAir(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickEmpty event) {
-        if (event.getEntityPlayer() == Minecraft.getMinecraft().player) {
+        if (event.getEntityPlayer() == net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().player) {
             handleClientLeftClick(null);
         }
     }
     @SubscribeEvent
     public void onLeftClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getEntityPlayer() == Minecraft.getMinecraft().player && event.getWorld().isRemote) {
+        if (event.getEntityPlayer() == net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().player && event.getWorld().isRemote) {
             handleClientLeftClick(null);
         }
     }
     @SubscribeEvent
     public void onAttackEntity(net.minecraftforge.event.entity.player.AttackEntityEvent event) {
-        if (event.getEntityPlayer() == Minecraft.getMinecraft().player && event.getEntityPlayer().world.isRemote) {
+        if (event.getEntityPlayer() == net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().player && event.getEntityPlayer().world.isRemote) {
             handleClientLeftClick(event.getTarget());
         }
     }
     private void handleClientLeftClick(Entity target) {
-        net.minecraft.entity.player.EntityPlayer player = Minecraft.getMinecraft().player;
+        net.minecraft.entity.player.EntityPlayer player = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().player;
         if (player == null) return;
         if (player.hasCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null)) {
             com.x4yi.lethalweaponry.capability.IBloodPactCapability cap = player.getCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null);

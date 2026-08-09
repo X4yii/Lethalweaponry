@@ -11,7 +11,7 @@ public class StunMouseHelper extends MouseHelper {
     }
     @Override
     public void mouseXYChange() {
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.player != null && com.x4yi.lethalweaponry.init.ModPotions.STUN != null && mc.player.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.STUN)) {
             this.deltaX = 0;
             this.deltaY = 0;

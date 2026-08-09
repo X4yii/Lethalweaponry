@@ -49,7 +49,7 @@ public class ParticleBlood extends Particle {
     }
     @Override
     public void renderParticle(BufferBuilder buffer, Entity entityIn, float partialTicks, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ) {
-        Minecraft.getMinecraft().getTextureManager().bindTexture(TEXTURE);
+        net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().getTextureManager().bindTexture(TEXTURE);
         float ageRatio = (float) this.particleAge / (float) this.particleMaxAge;
         float scale = this.particleScale * (1.0F - ageRatio * ageRatio * 0.5F);
         float f5 = (float) (this.prevPosX + (this.posX - this.prevPosX) * (double) partialTicks - interpPosX);

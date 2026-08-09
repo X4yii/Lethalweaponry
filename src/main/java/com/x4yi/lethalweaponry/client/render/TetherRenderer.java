@@ -31,7 +31,7 @@ public class TetherRenderer {
     public void updatePhysics(Entity player, Entity target, float maxDist, int madness) {
         World world = player.world;
         time += 1.0f + (madness / 50.0f);
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         Vec3d pPos = new Vec3d(player.posX, player.posY + player.height / 2.0, player.posZ);
         if (player == mc.player && mc.gameSettings.thirdPersonView == 0) {
             Vec3d look = player.getLookVec();
@@ -114,7 +114,7 @@ public class TetherRenderer {
     }
     public void render(Entity renderView, float partialTicks, float maxDist, double interpPosX, double interpPosY, double interpPosZ) {
         if (nodes.size() < 2) return;
-        Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
         GlStateManager.enableBlend();

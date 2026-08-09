@@ -28,7 +28,7 @@ public class ParticleFatalitySlash extends Particle {
     }
     @Override
     public void renderParticle(BufferBuilder buffer, Entity entityIn, float partialTicks, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ) {
-        Minecraft.getMinecraft().getTextureManager().bindTexture(SLASH_TEXTURE);
+        net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().getTextureManager().bindTexture(SLASH_TEXTURE);
         GlStateManager.pushMatrix();
         GlStateManager.depthMask(false);
         GlStateManager.enableBlend();

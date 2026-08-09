@@ -28,8 +28,8 @@ public class PacketBleedingParticle implements IMessage {
         @Override
         public IMessage onMessage(PacketBleedingParticle message, MessageContext ctx) {
             if (ctx.side == Side.CLIENT) {
-                Minecraft.getMinecraft().addScheduledTask(() -> {
-                    Entity entity = Minecraft.getMinecraft().world.getEntityByID(message.entityId);
+                net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().addScheduledTask(() -> {
+                    Entity entity = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().world.getEntityByID(message.entityId);
                     if (entity != null) {
                         if (com.x4yi.lethalweaponry.config.ClientConfig.bleedingParticleEnabled) {
                             for (int i = 0; i < message.level; i++) {
@@ -40,7 +40,7 @@ public class PacketBleedingParticle implements IMessage {
                                 double my = entity.world.rand.nextDouble() * 0.06D;
                                 double mz = (entity.world.rand.nextDouble() - 0.5) * 0.06D;
                                 com.x4yi.lethalweaponry.client.particle.ParticleBlood particle = new com.x4yi.lethalweaponry.client.particle.ParticleBlood(entity.world, x, y, z, mx, my, mz);
-                                Minecraft.getMinecraft().effectRenderer.addEffect(particle);
+                                net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().effectRenderer.addEffect(particle);
                             }
                         }
                     }

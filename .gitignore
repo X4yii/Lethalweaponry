@@ -23,7 +23,8 @@ run/
 
 # Logs
 *.log
-log.txt
+**.py
+**.txt
 
 # Compiled classes
 *.class

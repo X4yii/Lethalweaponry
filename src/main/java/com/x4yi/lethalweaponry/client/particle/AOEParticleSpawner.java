@@ -112,7 +112,7 @@ public class AOEParticleSpawner {
                         motionX, motionY, motionZ,
                         state, (float) scale, (float) gravity, (float) friction, maxAge
                 );
-                Minecraft.getMinecraft().effectRenderer.addEffect(particle);
+                net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().effectRenderer.addEffect(particle);
             }
             }
         }
