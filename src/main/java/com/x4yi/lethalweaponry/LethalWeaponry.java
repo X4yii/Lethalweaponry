@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
-@Mod(modid = LethalWeaponry.MODID, name = "LethalWeaponry", version = LethalWeaponry.VERSION, guiFactory = "com.x4yi.lethalweaponry.client.gui.GuiFactory", dependencies = "after:srparasites")
+@Mod(modid = LethalWeaponry.MODID, name = "LethalWeaponry", version = LethalWeaponry.VERSION, guiFactory = "com.x4yi.lethalweaponry.client.gui.GuiFactory", dependencies = "required-after:x4ui;after:srparasites")
 public class LethalWeaponry {
     @Mod.Instance(LethalWeaponry.MODID)
     public static LethalWeaponry instance;

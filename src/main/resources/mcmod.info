@@ -11,6 +11,6 @@
   "credits": "X4yi (code), Qdarteer (model WarHammer)",
   "logoFile": "",
   "screenshots": [],
-  "dependencies": []
+  "dependencies": ["x4ui"]
 }
 ]
