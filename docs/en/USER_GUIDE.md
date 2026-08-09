@@ -42,6 +42,7 @@ The primary target receives the `lethalweaponry:stun` effect:
 - AI pathfinding and attack targeting are cleared for mobs.
 - Players under stun cannot move their camera.
 - The target's rotation is locked on the server to prevent visual desynchronization.
+- **Note:** The total duration of the Stun effect is reduced by 50% when applied to players.
 
 **2. Ground Slam (AoE)**
 An area-of-effect shockwave expands around the primary target:
@@ -95,7 +96,7 @@ The BloodPact is the Katana's primary skill. It creates a supernatural link betw
 **What happens on activation:**
 - The targeted enemy and up to 2 additional nearby enemies are **linked**.
 - A timer (radial Blood Clock) begins counting down.
-- **Penalty:** Taking damage from a linked enemy reduces the pact duration by 10 seconds.
+- **Penalty:** Taking damage from a linked enemy reduces the pact duration by 10 seconds (or 4 seconds if the enemy is an SRP Parasite).
 
 **Passive effects while active:**
 
@@ -120,11 +121,15 @@ If the pact time expires before performing a Fatality, the damage accumulated th
 
 ### Enhanced AoE Sweep
 
-While using the Katana, normal sweep attacks (cleave) deal **200% (2x)** of your base damage to all secondary targets and also applies Bleeding to them.
+While using the Katana, normal sweep attacks (cleave) deal **100% (1x)** of your base damage to all secondary targets and also applies Bleeding to them.
 
 ### Ping-Pong Skill (Legacy)
 
 While BloodPact is active, Right-Clicking toward a linked target launches them. Hitting them as they return deals bonus damage.
+
+### SRP Compatibility
+
+By default, all Katana damage (basic attacks, sweeps, and Bleeding) is dealt using a special absolute damage type that ignores Scape and Run Parasites adaptations. This can be disabled in the Server Configuration.
 
 ---
 
@@ -184,7 +189,7 @@ All statistics (damage, attack speed, durability, skill cooldowns, bleeding valu
 
 ## Configuration
 
-Configuration files are located in `config/lethalweaponry/`. The in-game configuration screen is accessible from the mod list or via the **Config** button in the Changelog screen.
+Configuration files are located in `config/lethalweaponry/`. The in-game configuration screen is accessible from the mod list or via the **Config** button in the Changelog screen. Hovering over any setting will display a short tooltip with additional information.
 
 ### items.json
 Weapon statistics and ability values per material. See the [Configuration Reference](CONFIGURATION.md) for the full parameter list.
@@ -192,6 +197,7 @@ Weapon statistics and ability values per material. See the [Configuration Refere
 ### server.json
 Global server-side toggles and multipliers:
 - Enable/disable Stun, AOE, Bleeding, and BloodPact independently.
+- Toggle Katana's native SRP adaptation bypass.
 - Global multipliers for damage, duration, range, and lifesteal.
 
 ### client.json

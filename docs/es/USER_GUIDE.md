@@ -42,6 +42,7 @@ El objetivo primario recibe el efecto `lethalweaponry:stun`:
 - La ruta de navegación y el objetivo de ataque de los mobs se eliminan.
 - Los jugadores bajo el efecto de aturdimiento no pueden mover la cámara.
 - La rotación del objetivo queda bloqueada en el servidor para evitar desincronización visual.
+- **Nota:** La duración total del efecto de Aturdimiento se reduce en un 50% al aplicarse a jugadores.
 
 **2. Ground Slam (Área de Efecto)**
 Una onda de choque se expande desde el objetivo primario:
@@ -95,7 +96,7 @@ El BloodPact es la habilidad principal de la Katana. Crea un vínculo sobrenatur
 **Qué ocurre al activarlo:**
 - El enemigo objetivo y hasta 2 enemigos cercanos adicionales quedan **vinculados**.
 - Un temporizador (Reloj de Sangre circular) comienza a contar hacia atrás.
-- **Penalización:** Recibir daño de un enemigo vinculado reduce la duración del pacto en 10 segundos.
+- **Penalización:** Recibir daño de un enemigo vinculado reduce la duración del pacto en 10 segundos (o 4 segundos si es un parásito de Scape and Run).
 
 **Efectos pasivos mientras está activo:**
 
@@ -120,11 +121,15 @@ Si el tiempo del pacto expira antes de realizar un Fatality, el daño acumulado 
 
 ### Barrido AoE Mejorado (Sweep)
 
-Mientras usas la Katana, los ataques de barrido normales (cleave) infligen el **200% (2x)** de tu daño base a todos los objetivos secundarios y además les aplica Sangrado.
+Mientras usas la Katana, los ataques de barrido normales (cleave) infligen el **100% (1x)** de tu daño base a todos los objetivos secundarios y además les aplica Sangrado.
 
 ### Habilidad Ping-Pong (Legado)
 
 Mientras el BloodPact está activo, hacer Clic Derecho hacia un objetivo vinculado lo lanza. Al regresar, puedes golpearlo para aplicar daño extra.
+
+### Compatibilidad con SRP
+
+Por defecto, todo el daño de la Katana (ataques básicos, barridos y Sangrado) se aplica usando un tipo especial de daño absoluto que ignora las adaptaciones de Scape and Run Parasites. Esto puede deshabilitarse en la Configuración del Servidor.
 
 ---
 
@@ -184,7 +189,7 @@ Todas las estadísticas (daño, velocidad de ataque, durabilidad, cooldowns de h
 
 ## Configuración
 
-Los archivos de configuración se encuentran en `config/lethalweaponry/`. La pantalla de configuración en el juego es accesible desde la lista de mods o mediante el botón **Config** en la pantalla de Changelog.
+Los archivos de configuración se encuentran en `config/lethalweaponry/`. La pantalla de configuración en el juego es accesible desde la lista de mods o mediante el botón **Config** en la pantalla de Changelog. Pasar el ratón por encima de cualquier opción mostrará una descripción corta (tooltip) con información adicional.
 
 ### items.json
 Estadísticas de armas y valores de habilidades por material. Ver la [Referencia de Configuración](CONFIGURATION.md) para la lista completa de parámetros.
@@ -192,6 +197,7 @@ Estadísticas de armas y valores de habilidades por material. Ver la [Referencia
 ### server.json
 Toggles globales del servidor y multiplicadores:
 - Habilitar/deshabilitar Aturdimiento, AoE, Sangrado y BloodPact de forma independiente.
+- Activar o desactivar la omisión de adaptación SRP nativa de la Katana.
 - Multiplicadores globales para daño, duración, rango y robo de vida.
 
 ### client.json
