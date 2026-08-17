@@ -1,5 +1,6 @@
-# LethalWeaponry (formerly Hammers Unbound)
+# LethalWeaponry
 
+[ES]
 LethalWeaponry es un mod para Minecraft Forge 1.12.2 que agrega cuatro tipos de armas:
 
 - **WarHammer**: Arma pesada enfocada en aturdimiento (stun), daño en área (Ground Slam) y saltos ofensivos (Skybreaker).
@@ -49,3 +50,56 @@ LethalWeaponry es un mod para Minecraft Forge 1.12.2 que agrega cuatro tipos de 
 ## Estado del proyecto
 
 LethalWeaponry está en desarrollo activo. Intenta conservar compatibilidad con configuraciones previas, pero se recomienda revisar el Changelog ante cada actualización.
+[/ES]
+
+[EN]
+LethalWeaponry is a mod for Minecraft Forge 1.12.2 that adds four types of specialized weapons:
+
+- **WarHammer**: A heavy weapon focused on stunning targets, dealing area-of-effect (AoE) damage (Ground Slam), and offensive leaping (Skybreaker).
+- **Katana**: A fast sword focused on stacking Bleeding effects and manipulating entities through the BloodPact system.
+- **Scythe**: An execution and slicing scythe focused on gathering Essence, launching frontal slash waves (Scythe Slash), and performing instant-execution dashes (E-Dash).
+- **Chain Blade**: Throwable chain-linked blades designed for simultaneous melee and ranged combat using true Dual Wielding.
+
+## Main Features
+
+- 20 new weapons:
+  - Wooden, Stone, Iron, Golden, and Diamond WarHammer.
+  - Wooden, Stone, Iron, Golden, and Diamond Katana.
+  - Wooden, Stone, Iron, Golden, and Diamond Scythe.
+  - Wooden, Stone, Iron, Golden, and Diamond Chain Blade.
+- **WarHammer**:
+  - Applies Stun to the primary target.
+  - Deals AoE damage around the impact point (Ground Slam).
+  - Native fall damage cancellation using the Sneak Slam.
+  - Offensive leap ability (Skybreaker).
+- **Katana**:
+  - Stackable Bleeding applied on any successful attack.
+  - Active BloodPact by Right-Clicking on an enemy.
+  - "Madness" system that powers up the Fatality finisher.
+  - "Fatality" attacks and periodic "Blood Burst" explosions.
+  - Circular HUD clock and orbiting visual particles.
+  - Native compatibility with SRP (Scape and Run Parasites) via configurable absolute damage.
+- **Scythe**:
+  - Frontal slash wave (`EntityScytheSlash`) with AoE damage on every fully charged attack.
+  - Absorbs Essence Orbs (`EntityEssenceOrb`) dropped by defeated enemies, and inflicts slowness on hit.
+  - Active E-Dash skill with instant execution for weakened enemies (HP <= 35%).
+  - Reduced knockback to keep victims clustered together.
+- **Chain Blade**:
+  - Throws projectiles attached to 3D physical chains (Tether).
+  - True Dual Wielding: throw the offhand blade with right-click without interrupting the mainhand.
+  - Custom cooldown indicators around the crosshair.
+  - Dynamic 3D handle model when the weapon is flying in the air.
+- Custom in-game configuration GUI (`items.json`, `server.json`, `client.json`).
+- Flawless server-client synchronization for configs, HUD, and particles.
+- Full JEI integration for the **Lethal Forge**.
+
+## Documentation
+
+- **In-Game Guide**: Access the in-game guide directly from the Main Menu ("LW Guide" Button).
+- [Development Index](docs/INDEX.md)
+- Changelogs: Check the `docs/changelogs/` folder.
+
+## Project Status
+
+LethalWeaponry is under active development. While we try to maintain backward compatibility with previous configurations, it is highly recommended to check the Changelog before each update.
+[/EN]
