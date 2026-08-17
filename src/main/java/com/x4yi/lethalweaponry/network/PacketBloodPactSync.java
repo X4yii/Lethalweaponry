@@ -13,23 +13,19 @@ public class PacketBloodPactSync implements IMessage {
     private int madness;
     private int burstTimer;
     private float accumulatedDamage;
-    private int pingPongPhase;
-    private int pingPongTargetId;
     private int burstImpactTimer;
     private int maxDurationTicks;
     public PacketBloodPactSync() {}
     public PacketBloodPactSync(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage) {
-        this(active, targetEntityIds, remainingTicks, madness, burstTimer, accumulatedDamage, 0, -1, 0, remainingTicks);
+        this(active, targetEntityIds, remainingTicks, madness, burstTimer, accumulatedDamage, 0, remainingTicks);
     }
-    public PacketBloodPactSync(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage, int pingPongPhase, int pingPongTargetId, int burstImpactTimer, int maxDurationTicks) {
+    public PacketBloodPactSync(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage, int burstImpactTimer, int maxDurationTicks) {
         this.active = active;
         this.targetEntityIds = targetEntityIds;
         this.remainingTicks = remainingTicks;
         this.madness = madness;
         this.burstTimer = burstTimer;
         this.accumulatedDamage = accumulatedDamage;
-        this.pingPongPhase = pingPongPhase;
-        this.pingPongTargetId = pingPongTargetId;
         this.burstImpactTimer = burstImpactTimer;
         this.maxDurationTicks = maxDurationTicks;
     }
@@ -45,8 +41,6 @@ public class PacketBloodPactSync implements IMessage {
         madness = buf.readInt();
         burstTimer = buf.readInt();
         accumulatedDamage = buf.readFloat();
-        pingPongPhase = buf.readInt();
-        pingPongTargetId = buf.readInt();
         burstImpactTimer = buf.readInt();
         maxDurationTicks = buf.readInt();
     }
@@ -65,8 +59,6 @@ public class PacketBloodPactSync implements IMessage {
         buf.writeInt(madness);
         buf.writeInt(burstTimer);
         buf.writeFloat(accumulatedDamage);
-        buf.writeInt(pingPongPhase);
-        buf.writeInt(pingPongTargetId);
         buf.writeInt(burstImpactTimer);
         buf.writeInt(maxDurationTicks);
     }
@@ -86,8 +78,6 @@ public class PacketBloodPactSync implements IMessage {
                                     message.madness,
                                     message.burstTimer,
                                     message.accumulatedDamage,
-                                    message.pingPongPhase,
-                                    message.pingPongTargetId,
                                     message.burstImpactTimer,
                                     message.maxDurationTicks
                             );

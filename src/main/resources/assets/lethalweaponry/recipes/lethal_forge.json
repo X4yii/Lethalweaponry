@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " I ",
+        "OLO",
+        "OCO"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_block"
+        },
+        "O": {
+            "item": "minecraft:obsidian"
+        },
+        "L": {
+            "item": "minecraft:lava_bucket"
+        },
+        "C": {
+            "item": "minecraft:crafting_table"
+        }
+    },
+    "result": {
+        "item": "lethalweaponry:lethal_forge"
+    }
+}

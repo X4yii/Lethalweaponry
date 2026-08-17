@@ -26,6 +26,8 @@ public class ConfigManager {
         ConfigUpdater.updateConfigs(configDir, com.x4yi.lethalweaponry.LethalWeaponry.VERSION);
         WarHammerConfig.load();
         KatanaConfig.load();
+        ScytheConfig.load();
+        ChainBladeConfig.load();
         ServerConfig.load();
         ClientConfig.load();
     }
@@ -45,6 +47,14 @@ public class ConfigManager {
         JsonObject katana = ConfigLoader.loadConfig("assets/lethalweaponry/config/katana_stats.json");
         if (katana != null) {
             items.add("katana", katana);
+        }
+        JsonObject scythe = ConfigLoader.loadConfig("assets/lethalweaponry/config/scythe_stats.json");
+        if (scythe != null) {
+            items.add("scythe", scythe);
+        }
+        JsonObject chainblade = ConfigLoader.loadConfig("assets/lethalweaponry/config/chainblade_stats.json");
+        if (chainblade != null) {
+            items.add("chainblade", chainblade);
         }
         saveJson(itemsFile, items);
     }
@@ -96,8 +106,22 @@ public class ConfigManager {
     public static void reload() {
         WarHammerConfig.load();
         KatanaConfig.load();
+        ScytheConfig.load();
+        ChainBladeConfig.load();
         ServerConfig.load();
         ClientConfig.load();
+    }
+    public static void resetAll() {
+        if (serverFile != null && serverFile.exists()) {
+            serverFile.delete();
+        }
+        if (clientFile != null && clientFile.exists()) {
+            clientFile.delete();
+        }
+        if (itemsFile != null && itemsFile.exists()) {
+            itemsFile.delete();
+        }
+        reload();
     }
     public static JsonObject loadItems() {
         if (itemsFile != null && !itemsFile.exists()) {
@@ -182,6 +206,23 @@ public class ConfigManager {
         }
         katanaJson.add("materials", katanaMats);
         items.add("katana", katanaJson);
+
+        JsonObject scytheJson = new JsonObject();
+        JsonObject scytheMats = new JsonObject();
+        for (java.util.Map.Entry<String, ScytheConfig.ScytheMaterialEntry> entry : ScytheConfig.getAllMaterials().entrySet()) {
+            scytheMats.add(entry.getKey(), entry.getValue().toJson());
+        }
+        scytheJson.add("materials", scytheMats);
+        items.add("scythe", scytheJson);
+
+        JsonObject cbJson = new JsonObject();
+        JsonObject cbMats = new JsonObject();
+        for (java.util.Map.Entry<String, ChainBladeConfig.ChainBladeMaterialEntry> entry : ChainBladeConfig.getAllMaterials().entrySet()) {
+            cbMats.add(entry.getKey(), entry.getValue().toJson());
+        }
+        cbJson.add("materials", cbMats);
+        items.add("chainblade", cbJson);
+
         saveJson(itemsFile, items);
         // Server and Client: fully delegated to each config
         saveJson(serverFile, ServerConfig.toJson());

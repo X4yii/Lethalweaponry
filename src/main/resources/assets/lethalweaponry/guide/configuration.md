@@ -3,82 +3,70 @@
 
 ## HUD Overview
 
-When holding a WarHammer or Katana, a cooldown display appears on screen.
+When holding a WarHammer, Katana, Scythe, or Chain Blade, a specialized cooldown HUD appears on screen.
 
-Each indicator is a 24x24 icon panel showing the held weapon with a fill overlay:
+### Standard Weapon Cooldowns
 - **(no label)** (Dark): Vanilla attack cooldown (standard Minecraft)
 - **P** (Red): Ground Slam / critical skill cooldown
 - **S** (Blue): Skybreaker leap cooldown
 
-A golden border replaces the dark border when a cooldown is fully charged.
+### Chain Blade Crosshair Cooldowns
+Dual-wielding Chain Blades displays animated meters directly adjacent to your center crosshair for instant hand-by-hand feedback.
 
 ### BloodPact HUD (Katana only)
+- **Locura / Madness** — Current Madness level (0-100)
+- **Blood Clock** — Radial timer indicating remaining pact duration
 
-While BloodPact is active, additional information appears near the cooldown panel:
-- **Locura / Madness** — current Madness level (0-100)
-- **Burst en / Burst in** — seconds remaining until the next Blood Burst
-- **Dano Acum / Acum. Damage** — total damage accumulated for the next burst
+## Materials & Crafting
 
-## Materials
-
-Both weapon types are available in five materials, each with different base statistics:
+All 4 weapon types are crafted exclusively in the **Lethal Forge** across 5 material tiers:
 - **Wood** (Tier 1): Lowest stats, fastest to obtain
-- **Stone** (Tier 2): Basic stats
+- **Stone** (Tier 2): Basic tier
 - **Iron** (Tier 3): Standard tier
 - **Gold** (Tier 4): High speed, low durability
-- **Diamond** (Tier 5): Highest stats
-
-All statistics (damage, attack speed, durability, skill cooldowns, bleeding values, BloodPact parameters) are fully configurable per-material.
+- **Diamond** (Tier 5): Highest statistics
 
 ## Configuration Menu
 
 The in-game configuration screen is accessible from the mod list or via the **Config** button in the Changelog screen.
 
-- **Items:** Weapon statistics and ability values per material.
-- **Server:** Global server-side toggles (enable/disable abilities, SRP compatibility) and global multipliers for damage, duration, range, and lifesteal.
-- **Client:** Client-side visual settings, including particle toggles, HUD overlay position, UI language selection, and developer warning popup toggle.
-
-Hovering over any setting will display a short tooltip with additional information.
+- **Items:** Weapon statistics and ability values per material (`items.json`).
+- **Server:** Global server-side toggles (enable/disable abilities, SRP compatibility) and global multipliers (`server.json`).
+- **Client:** Client-side visual settings, including particle toggles, HUD overlay position, UI language selection, and developer warning popup toggle (`client.json`).
 [/EN]
 [ES]
-# Configuracion & HUD
+# Configuración & HUD
 
 ## Resumen del HUD
 
-Al sostener un WarHammer o Katana, aparece una pantalla de cooldown en pantalla.
+Al sostener un WarHammer, Katana, Scythe o Chain Blade, aparece una interfaz superpuesta en pantalla.
 
-Cada indicador es un panel de icono de 24x24 que muestra el arma sostenida con una superposicion de relleno:
-- **(sin etiqueta)** (Oscuro): Cooldown de ataque vanilla (Minecraft estandar)
-- **P** (Rojo): Cooldown del Ground Slam / habilidad critica
+### Cooldowns de Armas Estándar
+- **(sin etiqueta)** (Oscuro): Cooldown de ataque vanilla (Minecraft estándar)
+- **P** (Rojo): Cooldown del Ground Slam / habilidad crítica
 - **S** (Azul): Cooldown del salto Skybreaker
 
-Un borde dorado reemplaza el borde oscuro cuando el cooldown esta completamente cargado.
+### Cooldowns de Cruceta (Chain Blades)
+Al empuñar Cuchillas de Cadena, se muestran indicadores animados directamente a los lados de la cruceta central para monitorear ambas manos.
 
 ### HUD del BloodPact (solo Katana)
+- **Locura** — Nivel actual de Locura (0-100)
+- **Reloj de Sangre** — Temporizador circular radial con la duración restante del pacto
 
-Mientras el BloodPact esta activo, informacion adicional aparece cerca del panel de cooldown:
-- **Locura** — nivel actual de Locura (0-100)
-- **Burst en** — segundos restantes hasta el proximo Blood Burst
-- **Dano Acum** — dano total acumulado para el proximo burst
+## Materiales y Forja
 
-## Materiales
-
-Ambos tipos de armas estan disponibles en cinco materiales, cada uno con estadisticas base diferentes:
-- **Madera** (Nivel 1): Estadisticas mas bajas, mas facil de obtener
-- **Piedra** (Nivel 2): Estadisticas basicas
-- **Hierro** (Nivel 3): Nivel estandar
+Los 4 tipos de armas se forjan exclusivamente en la **Lethal Forge** en 5 niveles de materiales:
+- **Madera** (Nivel 1): Estadísticas más bajas, más fácil de obtener
+- **Piedra** (Nivel 2): Nivel básico
+- **Hierro** (Nivel 3): Nivel estándar
 - **Oro** (Nivel 4): Alta velocidad, baja durabilidad
-- **Diamante** (Nivel 5): Estadisticas mas altas
+- **Diamante** (Nivel 5): Estadísticas más altas
 
-Todas las estadisticas (dano, velocidad de ataque, durabilidad, cooldowns de habilidades, valores de sangrado, parametros del BloodPact) son completamente configurables por material.
+## Menú de Configuración
 
-## Menu de Configuracion
+La pantalla de configuración en el juego es accesible desde la lista de mods o mediante el botón **Config** en la pantalla de Changelog.
 
-La pantalla de configuracion en el juego es accesible desde la lista de mods o mediante el boton **Config** en la pantalla de Changelog.
-
-- **Items:** Estadisticas de armas y valores de habilidades por material.
-- **Servidor:** Toggles globales del servidor (habilitar/deshabilitar habilidades, compatibilidad SRP) y multiplicadores globales para dano, duracion, rango y robo de vida.
-- **Cliente:** Ajustes visuales del cliente, incluyendo toggles de particulas, posicion del HUD, seleccion de idioma de la interfaz, y toggle del popup de aviso de desarrollador.
-
-Pasar el raton por encima de cualquier opcion mostrara una descripcion corta (tooltip) con informacion adicional.
+- **Items:** Estadísticas de armas y valores de habilidades por material (`items.json`).
+- **Servidor:** Toggles globales del servidor (habilitar/deshabilitar habilidades, compatibilidad SRP) y multiplicadores globales (`server.json`).
+- **Cliente:** Ajustes visuales del cliente, incluyendo partículas, posición del HUD, idioma de la interfaz y alertas (`client.json`).
 [/ES]

@@ -1,214 +1,170 @@
 # LethalWeaponry — User Guide
 
-**Version:** r1.0b6 | Minecraft Forge 1.12.2
+**Version:** r1.0b7 | Minecraft Forge 1.12.2
 
-LethalWeaponry adds two types of weapons to Minecraft, each with specific combat mechanics, status effects, a crafting station, and configurable parameters.
+LethalWeaponry adds four specialized weapon types to Minecraft, each featuring unique combat mechanics, custom status effects, a dedicated forging station, and fully customizable configuration parameters.
 
 ---
 
 ## Getting Started
 
-### The Hammer Forge
+### The Lethal Forge
 
-Neither the WarHammer nor the Katana can be crafted at a standard Crafting Table. Both require the **Hammer Forge**, a dedicated crafting station exclusive to this mod.
+None of the weapons in this mod can be crafted in a vanilla Crafting Table. All require the **Lethal Forge**, the mod's dedicated forging station.
 
-**Recipe:**
-- 1 Iron Block
-- 2 Iron Ingots
-- 1 Crafting Table (center)
+**Block Properties:**
+- **Hardness:** 15.0F | **Explosion Resistance:** 1200.0F
+- **Harvest Tool:** Iron Pickaxe or better (`HarvestLevel: 2`).
+- **Sound:** Stone (`SoundType.STONE`).
+- **3D Hitbox:** Dynamic physical collision and crosshair targeting (RayTrace) matching the exact JSON geometry and pillars of the 3D model.
 
-Interact with the Hammer Forge to open its interface. From there:
-- Use the **outer tabs** to switch between WarHammer and Katana.
-- Use the **top selector** to choose the desired material (Wood, Stone, Iron, Gold, Diamond).
-- The ingredient list updates dynamically. Click **Forge** when all materials are available.
-- The interface automatically pre-selects the best material found in the inventory.
+**Crafting Table Recipe:**
+- **Top Row:** `[Empty]` `[1 Iron Block]` `[Empty]`
+- **Middle Row:** `[1 Obsidian]` `[1 Lava Bucket]` `[1 Obsidian]`
+- **Bottom Row:** `[1 Obsidian]` `[1 Crafting Table]` `[1 Obsidian]`
 
-**JEI Integration:** All Hammer Forge recipes are visible in Just Enough Items under the Hammer Forge category.
+Interacting with the Lethal Forge opens its custom crafting interface:
+- Side tabs allow switching between WarHammer, Katana, Scythe, and Chain Blade.
+- The top material selector allows choosing the desired tier (Wood, Stone, Iron, Gold, Diamond).
+- Ingredient counts update dynamically. Click **Forge** once all required items are in your inventory.
+- The interface automatically selects the best available tier found in your inventory.
+
+**JEI Integration:** All Lethal Forge recipes are registered in Just Enough Items under the **Lethal Forge** category.
 
 ---
 
 ## WarHammer
 
-A crowd-control weapon designed to immobilize groups of enemies simultaneously.
+Heavy crowd-control weapon designed to stun and deal area-of-effect damage.
 
 ### Critical Hit — Stun + Ground Slam
 
-Scoring a **critical hit** (falling while attacking) triggers two effects:
+Landing a **critical hit** (attacking while falling) triggers two distinct effects:
 
 **1. Stun**
 The primary target receives the `lethalweaponry:stun` effect:
-- Movement speed is reduced to zero.
-- Horizontal motion and jumping are completely blocked (gravity still applies).
-- AI pathfinding and attack targeting are cleared for mobs.
-- Players under stun cannot move their camera.
-- The target's rotation is locked on the server to prevent visual desynchronization.
-- **Note:** The total duration of the Stun effect is reduced by 50% when applied to players.
+- Movement speed drops to zero.
+- Horizontal movement and jumping are completely blocked (gravity still applies).
+- Mob AI navigation paths and attack targets are cleared.
+- Player targets cannot move their camera.
+- Rotation is locked server-side to prevent network desynchronization.
+- **Note:** Total Stun duration is halved when applied to players.
 
 **2. Ground Slam (AoE)**
-An area-of-effect shockwave expands around the primary target:
-- All entities within the configured radius take damage.
-- Secondary targets also receive a shorter Stun effect.
-- Block-breaking particles are spawned based on the block beneath the impact point.
-- The radius, damage, and stun durations scale with fall distance if the player was airborne.
+A shockwave expands outward from the primary target:
+- All secondary entities within the configured radius take damage and receive a minor stun.
+- Ground block debris particles appear based on the block type beneath the impact point.
+- Damage, radius, and stun durations scale with fall distance.
+
+### Native Fall Cancellation (Sneak Slam)
+Holding **Shift (Sneak)** upon landing from any fall while wielding a WarHammer:
+- **Completely negates all fall damage**.
+- Automatically unleashes a Ground Slam centered on your position, scaling in strength with fall distance.
 
 ### Skybreaker (Active Skill)
 
-The **Skybreaker** is the WarHammer's active ability. It launches the player upward, then allows a powered landing.
-
-**Activation:** Hold **Shift** + **Right-Click** while looking **upward** (camera pitched more than 45° up).
+**Activation:** Hold **Shift** + **Right-Click** while looking **upward** (camera pitched >45° up).
 
 **Effect:**
-- The player is launched approximately 15 blocks upward with directional momentum from the look vector.
-- Fall damage from this launch is **automatically cancelled**.
-- While airborne with the immunity active, the player is immune to knockback.
+- Launches the player approximately 15 blocks into the air.
+- Fall damage from this leap is **automatically negated**.
+- While airborne, the player is immune to knockback.
+- Holding **Shift** upon landing unleashes a massive Ground Slam.
 
-**Landing — Ground Slam:**
-If the player is holding **Shift** when landing after a Skybreaker leap:
-- A Ground Slam is triggered centered on the **player** (not a target).
-- The slam radius, damage, and stun scale with the distance fallen.
-
-**Cooldown:** Tracked per-material in the item's NBT. Displayed in the HUD as the **"S" bar**.
+**Cooldown:** Tracked per material tier. Displayed in the HUD as the **"S" bar**.
 
 ---
 
 ## Katana
 
-Sustained damage sword that builds up bleeding stacks and allows entity manipulation through the BloodPact system.
+High-speed sword focusing on Bleeding stacks and entity control via BloodPact.
 
 ### Bleeding
 
-**Application:**
-- **Any successful hit** (normal, critical, sprint, or sweep) immediately applies Bleeding.
-- Successive applications increase the stack level, up to the configured maximum.
+**Application:** Any successful hit (normal, critical, sprint, or sweep) immediately applies Bleeding. Successive hits increment the stack level up to the maximum cap.
 
 **Behavior:**
-- Deals periodic **magic damage** (ignores armor).
-- Higher stack levels tick **faster** but decay more rapidly.
-
-**Visual:** Blood particle effects appear on the target with each damage tick. The bleeding level is synced to nearby players.
+- Inflicts periodic **magic damage** (bypasses armor).
+- Higher stack levels tick faster but decay more rapidly.
+- Displays blood particle splashes on the victim.
 
 ### Madness & BloodPact (Active Skill)
 
-The BloodPact is the Katana's primary skill. It creates a supernatural link between the wielder and nearby enemies.
+**Activation:** **Right-Click** on an enemy with the Katana.
 
-**Activation:** Automatic upon filling the Madness meter to 100.
-
-**What happens on activation:**
-- The targeted enemy and up to 2 additional nearby enemies are **linked**.
-- A timer (radial Blood Clock) begins counting down.
-- **Penalty:** Taking damage from a linked enemy reduces the pact duration by 10 seconds (or 4 seconds if the enemy is an SRP Parasite).
-
-**Passive effects while active:**
-
-| Effect | Details |
-|---|---|
-| Lifesteal | A percentage of damage dealt to linked targets is converted to healing |
-| Attribute Buffs | Movement Speed and Attack Speed increase based on Madness |
-| Particles | Blood particles orbit both the player and the enemy |
-
-### Fatality
-
-Hitting a linked enemy with perfect timing (sweet spot) during a BloodPact unleashes a devastating attack.
-- Consumes all your Madness and accumulated damage in a single massive strike.
-- Heals you for 50% of the damage dealt.
-- Instantly ends the pact and clears all particles.
-
-### Blood Burst
-
-If the pact time expires before performing a Fatality, the damage accumulated throughout combat detonates.
-- Orbiting blood particles fly toward the enemy, exploding.
-- Grants a slight heal to the player if the target dies from the explosion.
+**Effects:**
+- The target enemy and up to 2 nearby entities become linked.
+- A radial Blood Clock timer begins counting down.
+- **Lifesteal:** Converts a portion of damage dealt to linked targets into health.
+- **Stat Boosts:** Increases movement and attack speed based on Madness.
+- **Fatality:** Striking a linked enemy detonates accumulated damage in a devastating finishing blow, healing the player for 50% of the damage dealt.
+- **Blood Burst:** Periodic blood explosions if the pact expires without a Fatality.
 
 ### Enhanced AoE Sweep
-
-While using the Katana, normal sweep attacks (cleave) deal **100% (1x)** of your base damage to all secondary targets and also applies Bleeding to them.
-
-### Ping-Pong Skill (Legacy)
-
-While BloodPact is active, Right-Clicking toward a linked target launches them. Hitting them as they return deals bonus damage.
+Sweep attacks deal full 100% (1x) base damage to secondary targets and apply Bleeding to all targets struck.
 
 ### SRP Compatibility
-
-By default, all Katana damage (basic attacks, sweeps, and Bleeding) is dealt using a special absolute damage type that ignores Scape and Run Parasites adaptations. This can be disabled in the Server Configuration.
-
----
-
-## HUD
-
-When holding a WarHammer or Katana, a custom UI overlay appears on screen.
-
-### Cooldown Indicators
-
-Each indicator is a 24×24 icon panel showing the held weapon with a fill overlay:
-
-| Indicator | Color | Meaning |
-|---|---|---|
-| (no label) | Dark | Vanilla attack cooldown (standard Minecraft) |
-| **P** | Red | Ground Slam / critical skill cooldown |
-| **S** | Blue | Skybreaker leap cooldown |
-
-A golden border replaces the dark border when a cooldown is fully charged.
-
-### BloodPact HUD (Katana only)
-
-While BloodPact is active, additional information appears near the cooldown panel:
-- **Locura / Madness** — current Madness level (0–100) below the bar.
-- **Blood Clock** — Radial timer filling with blood indicating remaining duration.
-- **Ping-Pong Alert** — Pulsing "¡GOLPEA!" alert during this legacy phase.
-
-### HUD Position
-
-The HUD position is configurable in `config/lethalweaponry/client.json`:
-
-| Value | Position |
-|---|---|
-| `0` | Bottom Right |
-| `1` | Bottom Center (above hotbar) |
-| `2` | Bottom Left |
-| `3` | Top Right |
-| `4` | Top Left |
-| `5` | Hidden |
+Katana damage inherently bypasses Scape and Run Parasites adaptations by default (configurable in `server.json`).
 
 ---
 
-## Materials
+## Scythe
 
-Both weapon types are available in five materials, each with different base statistics:
+High-speed execution weapon powered by the Essence system and forward slash projectiles.
 
-| Material | Tier | Notes |
-|---|---|---|
-| Wood | 1 | Lowest stats, fastest to obtain |
-| Stone | 2 | — |
-| Iron | 3 | Standard tier |
-| Gold | 4 | High speed, low durability |
-| Diamond | 5 | Highest stats |
+### Scythe Slash (Cleave Wave)
+- **Mechanic:** Attacking with full attack cooldown (`>= 0.9F`) launches a horizontal cutting wave projectile (`EntityScytheSlash`) forward.
+- **Area of Effect:** Slices all entities within a 4-block wide forward arc, dealing full weapon attack damage.
 
-All statistics (damage, attack speed, durability, skill cooldowns, bleeding values, BloodPact parameters) are fully configurable per-material in `config/lethalweaponry/items.json`.
+### Essence & Slowness
+- **Slowness:** Every hit applies Slowness to the target based on material stats (`slownessDurationTicks`, `slownessLevel`).
+- **Essence Orbs (`EntityEssenceOrb`):** Slaying an enemy spawns floating Essence Orbs that gravitate toward you, charging the Scythe's Essence meter (`maxEssence`).
+- **Reduced Knockback:** Scythes feature reduced knockback (`knockbackMultiplier`) to keep victims clustered in your slicing path.
 
----
-
-## Configuration
-
-Configuration files are located in `config/lethalweaponry/`. The in-game configuration screen is accessible from the mod list or via the **Config** button in the Changelog screen. Hovering over any setting will display a short tooltip with additional information.
-
-### items.json
-Weapon statistics and ability values per material. See the [Configuration Reference](CONFIGURATION.md) for the full parameter list.
-
-### server.json
-Global server-side toggles and multipliers:
-- Enable/disable Stun, AOE, Bleeding, and BloodPact independently.
-- Toggle Katana's native SRP adaptation bypass.
-- Global multipliers for damage, duration, range, and lifesteal.
-
-### client.json
-Client-side visual settings:
-- Particle toggles and density multipliers for AOE, bleeding, and BloodPact visuals.
-- HUD overlay position.
-- UI language selection (`en` / `es`).
-- Developer warning popup toggle.
+### E-Dash & Instant Execution (Active Skill)
+**Activation:** Hold **Shift** + **Right-Click** with full Essence (`maxEssence`).
+- **Impulse:** Dashes the player forward at high speed, consuming all accumulated Essence.
+- **Execution Threshold:** Any enemy caught in the dash with HP at or below the threshold (`executeThreshold`, e.g. 35% HP) is **instantly executed**, taking absolute damage that bypasses armor and resistances.
+- **Heavy Bleed:** Enemies above the threshold take heavy multiplied damage (`eDashDamageMultiplier`) and receive a severe Bleeding effect.
 
 ---
 
-## Changelog & In-Game Guide
+## Chain Blade
 
-The **LW Guide** screen is accessible from the main menu, providing quick reference for all weapons. The Changelog remains available in the `docs/changelogs` folder.
+Hybrid weapon designed for simultaneous Dual Wielding, ranged throws, and 3D chain physics.
+
+### Dual Throwing Combat
+- **Left-Click:** Standard melee attack. If off cooldown, throws the mainhand blade.
+- **Right-Click:** Throws the offhand blade independently without interrupting mainhand attacks.
+
+### 3D Chain Physics & Homing
+- **Physical Projectile:** Flies toward your crosshair with smooth homing (`EntityChainBlade`).
+- **Dynamic Reach:** Maximum travel distance is governed by the material's configured `reach` stat.
+- **3D Tether:** A physical chain cord with catenary curve physics links your hand to the flying blade in real time.
+- **Hook & Whip:** Normal throws latch onto targets, lift them into brief suspension, then whip-pull them toward the player while applying Bleeding stacks. Returning blades slice through any enemies in their path.
+- **Dynamic Model:** The weapon model temporarily changes to an empty wooden handle until the blade returns.
+
+### Jump Hit (Active Skill)
+**Activation:** Hold **Shift** + **Right-Click** while Dual Wielding Chain Blades.
+- **Dual Launch:** Fires both chain blades simultaneously toward the crosshair.
+- **Hook & Leap:** When the main blade strikes an enemy, the player automatically leaps **5 blocks** into the air (`motionY ~ 0.9`).
+- **Brutal Pulldown:** The target enemy is violently pulled toward the player with downward force (`-1.5 Y`), flying directly beneath your feet while airborne.
+- **Instant 2x Damage:** Inflicts double damage (`damageMultiplier`) immediately on impact.
+- **Delayed Stun:** After 20 ticks (1 second) of pulling and tension, the blade injects the Stun effect (`lethalweaponry:stun`) before returning.
+
+### Dual Wielding Passives
+- **Optimal Stat Scaling (`getBestDualWieldStats`):** Dual-wielding resolves the maximum stat value between both hands for all bonuses (`lateralSpeedBonus`, `jumpHeightBonus`, `reach`, etc.).
+- **Lateral Speed:** Passively increases sideways strafe movement speed (`lateralSpeedBonus`).
+- **Jump Boost:** Passively increases regular jump height (`jumpHeightBonus`).
+- **Airborne Ground Immunity:** While airborne, melee attacks from attackers positioned below your feet are completely negated.
+- **Crosshair Cooldowns:** Animated meters directly flank the center crosshair displaying the independent cooldown of each hand.
+
+---
+
+## HUD & Configuration
+
+- **HUD Overlays:** Display cooldowns for weapon skills, crosshair cooldown meters for Chain Blades, and the radial Blood Clock for Katana BloodPacts.
+- **Configuration (`config/lethalweaponry/`):**
+  - `items.json`: Per-material weapon statistics and skill parameters.
+  - `server.json`: Global toggles and server multipliers.
+  - `client.json`: Particle densities, HUD position, language selection (`en`/`es`), and warning overlays.

@@ -15,6 +15,11 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.inventory.Slot;
+import com.x4yi.lethalweaponry.item.base.ItemScytheBase;
+
 public class GuiSkillOverlay extends Gui {
     private static final net.minecraft.util.ResourceLocation VIGNETTE_TEX = new net.minecraft.util.ResourceLocation("textures/misc/vignette.png");
     private static final net.minecraft.util.ResourceLocation BLOOD_OVERLAY_TEX = new net.minecraft.util.ResourceLocation("lethalweaponry:textures/misc/blood_overlay.png");
@@ -197,6 +202,88 @@ public class GuiSkillOverlay extends Gui {
         }
         GlStateManager.disableBlend();
         GlStateManager.popMatrix();
+        
+        // Restore vanilla GUI color and texture binding to prevent breaking hotbar
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        mc.getTextureManager().bindTexture(Gui.ICONS);
+        
+        // --- SCYTHE ESSENCE BAR (HOTBAR) ---
+        for (int i = 0; i < 9; ++i) {
+            ItemStack stackInSlot = mc.player.inventory.mainInventory.get(i);
+            if (!stackInSlot.isEmpty() && stackInSlot.getItem() instanceof ItemScytheBase) {
+                ItemScytheBase scythe = (ItemScytheBase) stackInSlot.getItem();
+                int essence = scythe.getEssence(stackInSlot);
+                if (essence > 0) {
+                    int slotX = screenWidth / 2 - 90 + i * 20 + 2;
+                    int slotY = screenHeight - 16 - 3;
+                    drawVerticalEssenceBar(slotX, slotY, essence);
+                }
+            }
+        }
+    }
+    
+    private void drawVerticalEssenceBar(int x, int y, int essence) {
+        float pct = Math.min(1.0f, (float)essence / 100.0f); // Default 100 max
+        int barHeight = Math.round(13.0f * pct);
+        int barY = y + 13 - barHeight;
+        
+        // Draw exactly at the right edge of the item (x + 14 is the right side of 16x16 slot)
+        int drawX = x + 13; 
+        
+        GlStateManager.disableDepth();
+        GlStateManager.disableLighting();
+        GlStateManager.disableTexture2D();
+        
+        // Background (black)
+        drawRect(drawX, y, drawX + 2, y + 13, 0xFF000000);
+        
+        // Foreground (Purple/Red)
+        drawRect(drawX, barY, drawX + 2, y + 13, 0xFF8A2BE2); // Purple
+        
+        GlStateManager.enableTexture2D();
+        GlStateManager.enableDepth();
+        // Do NOT enable lighting here, as the Hotbar expects lighting to be disabled.
+    }
+
+    @SubscribeEvent
+    public void onDrawScreenPost(GuiScreenEvent.DrawScreenEvent.Post event) {
+        if (event.getGui() instanceof GuiContainer) {
+            GuiContainer gui = (GuiContainer) event.getGui();
+            Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
+            int guiLeft = 0;
+            int guiTop = 0;
+            try {
+                java.lang.reflect.Field leftField = GuiContainer.class.getDeclaredField("guiLeft");
+                leftField.setAccessible(true);
+                guiLeft = leftField.getInt(gui);
+                java.lang.reflect.Field topField = GuiContainer.class.getDeclaredField("guiTop");
+                topField.setAccessible(true);
+                guiTop = topField.getInt(gui);
+            } catch (Exception e) {
+                try {
+                    java.lang.reflect.Field leftField = GuiContainer.class.getDeclaredField("field_147003_i");
+                    leftField.setAccessible(true);
+                    guiLeft = leftField.getInt(gui);
+                    java.lang.reflect.Field topField = GuiContainer.class.getDeclaredField("field_147009_r");
+                    topField.setAccessible(true);
+                    guiTop = topField.getInt(gui);
+                } catch (Exception ex) {}
+            }
+            
+            for (Slot slot : gui.inventorySlots.inventorySlots) {
+                if (slot.getHasStack()) {
+                    ItemStack stack = slot.getStack();
+                    if (stack.getItem() instanceof ItemScytheBase) {
+                        int essence = ((ItemScytheBase) stack.getItem()).getEssence(stack);
+                        if (essence > 0) {
+                            int x = guiLeft + slot.xPos;
+                            int y = guiTop + slot.yPos;
+                            drawVerticalEssenceBar(x, y, essence);
+                        }
+                    }
+                }
+            }
+        }
     }
     @SubscribeEvent
     public void onRenderMadnessHUD(RenderGameOverlayEvent.Pre event) {
@@ -220,11 +307,13 @@ public class GuiSkillOverlay extends Gui {
                 int texSize = 32;
                 int clockRadius = texSize / 2;
                 int clockDiameter = texSize;
-                // Add the clock's height to the global left_height so other HUD elements (like armor/health) don't overlap
-                net.minecraftforge.client.GuiIngameForge.left_height += clockDiameter + 6; 
                 
-                // Clock Y is positioned above the madness bar
-                int clockCenterY = height - net.minecraftforge.client.GuiIngameForge.left_height + clockRadius + 6;
+                // We draw the Madness Bar just above the highest right-side vanilla HUD element (armor/food/air).
+                // left_height already contains this offset by the time CHAT event runs.
+                int top = height - net.minecraftforge.client.GuiIngameForge.left_height - 12; 
+                
+                // Clock Y is positioned exactly above the madness bar
+                int clockCenterY = top - clockRadius - 2;
                 int clockCenterX = left + 40; // 40 is center of the 81-pixel madness bar
 
                 GlStateManager.pushMatrix();
@@ -293,10 +382,7 @@ public class GuiSkillOverlay extends Gui {
                 GlStateManager.popMatrix();
                 GlStateManager.enableDepth(); // Re-enable depth testing
 
-                // Now draw Madness Bar below the clock
-                int top = height - net.minecraftforge.client.GuiIngameForge.left_height + clockDiameter + 12; // place it exactly below clock
-                net.minecraftforge.client.GuiIngameForge.left_height += 10;
-                
+                // Now draw Madness Bar
                 GlStateManager.pushMatrix();
                 GlStateManager.enableBlend();
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

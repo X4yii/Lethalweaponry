@@ -20,6 +20,7 @@ mcmodsrepo/
 
 # Minecraft run directory
 run/
+run2/
 
 # Logs
 *.log
@@ -40,9 +41,7 @@ Thumbs.db
 # Forge MDK
 forge*changelog.txt
 docs/changelogs/*.md
-s.md
-p.md
 c.md
-md/
+d.md
 backups/
-docs/INDEX.md
+docs/INDEX.mdd.md

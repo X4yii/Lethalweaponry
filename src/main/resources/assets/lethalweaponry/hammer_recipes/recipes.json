@@ -228,5 +228,295 @@
     "result": {
       "item": "lethalweaponry:katana_diamond"
     }
+  },
+  {
+    "id": "lethalweaponry:scythe_wood",
+    "ingredients": [
+      {
+        "item": "minecraft:log",
+        "count": 1
+      },
+      {
+        "item": "minecraft:planks",
+        "count": 4
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:string",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:scythe_wood"
+    }
+  },
+  {
+    "id": "lethalweaponry:scythe_stone",
+    "ingredients": [
+      {
+        "item": "minecraft:stone",
+        "count": 1
+      },
+      {
+        "item": "minecraft:cobblestone",
+        "count": 4
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:string",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:scythe_stone"
+    }
+  },
+  {
+    "id": "lethalweaponry:scythe_iron",
+    "ingredients": [
+      {
+        "item": "minecraft:iron_block",
+        "count": 1
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 4
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:string",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:scythe_iron"
+    }
+  },
+  {
+    "id": "lethalweaponry:scythe_gold",
+    "ingredients": [
+      {
+        "item": "minecraft:gold_block",
+        "count": 1
+      },
+      {
+        "item": "minecraft:gold_ingot",
+        "count": 4
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:string",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:scythe_gold"
+    }
+  },
+  {
+    "id": "lethalweaponry:scythe_diamond",
+    "ingredients": [
+      {
+        "item": "minecraft:diamond_block",
+        "count": 1
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 4
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      },
+      {
+        "item": "minecraft:string",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:scythe_diamond"
+    }
+  },
+  {
+    "id": "lethalweaponry:chain_blade_wood",
+    "ingredients": [
+      {
+        "item": "minecraft:obsidian",
+        "count": 1
+      },
+      {
+        "item": "minecraft:log",
+        "count": 1
+      },
+      {
+        "item": "minecraft:planks",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 10
+      },
+      {
+        "item": "minecraft:string",
+        "count": 5
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:chainblade_wood"
+    }
+  },
+  {
+    "id": "lethalweaponry:chain_blade_stone",
+    "ingredients": [
+      {
+        "item": "minecraft:obsidian",
+        "count": 1
+      },
+      {
+        "item": "minecraft:stone",
+        "count": 1
+      },
+      {
+        "item": "minecraft:cobblestone",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 10
+      },
+      {
+        "item": "minecraft:string",
+        "count": 5
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:chainblade_stone"
+    }
+  },
+  {
+    "id": "lethalweaponry:chain_blade_iron",
+    "ingredients": [
+      {
+        "item": "minecraft:obsidian",
+        "count": 1
+      },
+      {
+        "item": "minecraft:iron_block",
+        "count": 1
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 10
+      },
+      {
+        "item": "minecraft:string",
+        "count": 5
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:chainblade_iron"
+    }
+  },
+  {
+    "id": "lethalweaponry:chain_blade_gold",
+    "ingredients": [
+      {
+        "item": "minecraft:obsidian",
+        "count": 1
+      },
+      {
+        "item": "minecraft:gold_block",
+        "count": 1
+      },
+      {
+        "item": "minecraft:gold_ingot",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 10
+      },
+      {
+        "item": "minecraft:string",
+        "count": 5
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:chainblade_gold"
+    }
+  },
+  {
+    "id": "lethalweaponry:chain_blade_diamond",
+    "ingredients": [
+      {
+        "item": "minecraft:obsidian",
+        "count": 1
+      },
+      {
+        "item": "minecraft:diamond_block",
+        "count": 1
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 10
+      },
+      {
+        "item": "minecraft:string",
+        "count": 5
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "stickWood",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "lethalweaponry:chainblade_diamond"
+    }
   }
 ]

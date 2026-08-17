@@ -40,15 +40,10 @@ public class BloodPactEffect {
     private float storedBurstDamage;
     private float accumulatedDamage;
     private float aoeAttackSize;
-    private int pingPongTargetId = -1;
-    private int pingPongTimer = 0;
-    private int pingPongPhase = 0;
-    private Vec3d pingPongDirection = null;
     private int prevMadness = -1;
     private int prevBurstTimer = -1;
     private int prevBurstImpactTimer = -1;
     private float prevAccumulatedDamage = -1;
-    private int prevPingPongPhase = -1;
     private String prevTargetIdsStr = "";
     public BloodPactEffect() {
         this.player = null;
@@ -71,10 +66,6 @@ public class BloodPactEffect {
         this.storedBurstDamage = 0.0f;
         this.accumulatedDamage = 0.0f;
         this.aoeAttackSize = 1.5f;
-        this.pingPongTargetId = -1;
-        this.pingPongTimer = 0;
-        this.pingPongPhase = 0;
-        this.pingPongDirection = null;
     }
     public void activate(EntityPlayer player, EntityLivingBase target, BloodPactConfig config) {
         if (this.active) return;
@@ -120,19 +111,18 @@ public class BloodPactEffect {
                 }
             }
         }
-        com.x4yi.lethalweaponry.event.HammerCombatHandler.activeBloodPactPlayers.add(player);
+        com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBloodPactPlayers.add(player);
         syncToTrackingAndSelf();
     }
     public void deactivate() {
         this.active = false;
         if (player != null) {
-            com.x4yi.lethalweaponry.event.HammerCombatHandler.activeBloodPactPlayers.remove(player);
+            com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBloodPactPlayers.remove(player);
             if (!player.world.isRemote) {
                 BloodPactNetworkManager.sendDeactivation(player);
             }
         }
         removeModifiers();
-        cancelPingPong();
         this.player = null;
         this.targetEntities.clear();
         this.targetEntityIds.clear();
@@ -175,17 +165,11 @@ public class BloodPactEffect {
             double maxDist = tetherBreakDistance * com.x4yi.lethalweaponry.config.ServerConfig.katanaBloodPactRangeMultiplier;
             removed |= targetEntities.removeIf(e -> player.getDistance(e) > maxDist);
             if (targetEntities.isEmpty()) {
-                if (accumulatedDamage > 0.0F || burstImpactTimer > 0) {
-                    if (accumulatedDamage > 0.0F) {
-                        storedBurstDamage = accumulatedDamage;
-                        accumulatedDamage = 0.0F;
-                        burstImpactTimer = 20;
-                        syncToTrackingAndSelf();
-                    }
-                } else {
-                    deactivate();
-                    return;
+                if (accumulatedDamage > 0.0F) {
+                    player.heal(accumulatedDamage);
                 }
+                deactivate();
+                return;
             }
             if (removed) {
                 targetEntityIds.clear();
@@ -261,7 +245,6 @@ public class BloodPactEffect {
         if (burstTimer != prevBurstTimer) { changed = true; prevBurstTimer = burstTimer; }
         if (burstImpactTimer != prevBurstImpactTimer) { changed = true; prevBurstImpactTimer = burstImpactTimer; }
         if (Math.abs(accumulatedDamage - prevAccumulatedDamage) > 0.1f) { changed = true; prevAccumulatedDamage = accumulatedDamage; }
-        if (pingPongPhase != prevPingPongPhase) { changed = true; prevPingPongPhase = pingPongPhase; }
         String currTargets = targetEntityIds.toString();
         if (!currTargets.equals(prevTargetIdsStr)) { changed = true; prevTargetIdsStr = currTargets; }
         if (changed) {
@@ -278,7 +261,7 @@ public class BloodPactEffect {
     private void executeBurstImpact() {
         BloodPactBurstHandler.execute(this);
     }
-    public void syncClient(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage, int pingPongPhase, int pingPongTargetId, int burstImpactTimer, int maxDurationTicks) {
+    public void syncClient(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage, int burstImpactTimer, int maxDurationTicks) {
         this.active = active;
         this.targetEntityIds.clear();
         if (targetEntityIds != null) {
@@ -290,8 +273,6 @@ public class BloodPactEffect {
         this.madness = madness;
         this.burstTimer = burstTimer;
         this.accumulatedDamage = accumulatedDamage;
-        this.pingPongPhase = pingPongPhase;
-        this.pingPongTargetId = pingPongTargetId;
         this.burstImpactTimer = burstImpactTimer;
         this.maxDurationTicks = maxDurationTicks;
     }
@@ -303,18 +284,17 @@ public class BloodPactEffect {
         IAttributeInstance speedAttr = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
         IAttributeInstance attackSpeedAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_SPEED);
         IAttributeInstance reachAttr = player.getEntityAttribute(EntityPlayer.REACH_DISTANCE);
-        int tier = madness / 20;
         if (speedAttr != null) {
             speedAttr.removeModifier(BLOOD_PACT_SPEED_UUID);
-            if (active && tier > 0) {
-                double speedBonus = tier * 0.05D;
+            if (active && madness > 0) {
+                double speedBonus = (madness / 100.0D) * 0.20D;
                 speedAttr.applyModifier(new AttributeModifier(BLOOD_PACT_SPEED_UUID, "Blood Pact Speed Buff", speedBonus, 2));
             }
         }
         if (attackSpeedAttr != null) {
             attackSpeedAttr.removeModifier(BLOOD_PACT_ATTACK_SPEED_UUID);
-            if (active && tier > 0) {
-                double attackSpeedBonus = tier * 0.10D;
+            if (active && madness > 0) {
+                double attackSpeedBonus = (madness / 100.0D) * 0.50D;
                 attackSpeedAttr.applyModifier(new AttributeModifier(BLOOD_PACT_ATTACK_SPEED_UUID, "Blood Pact Attack Speed Buff", attackSpeedBonus, 2));
             }
         }
@@ -324,7 +304,7 @@ public class BloodPactEffect {
                 reachAttr.applyModifier(new AttributeModifier(BLOOD_PACT_REACH_UUID, "Blood Pact Reach Buff", 1.0D, 0));
             }
         }
-        if (active && tier >= 2) {
+        if (active && madness >= 40) {
             player.stepHeight = 1.25f;
         } else {
             player.stepHeight = 0.6f;
@@ -348,24 +328,6 @@ public class BloodPactEffect {
     }
     public void executeFatality(EntityLivingBase target) {
         BloodPactFatalityHandler.execute(this, target);
-    }
-    public void startPingPong(EntityLivingBase target) {
-        if (target == null || player == null) return;
-        this.pingPongTargetId = target.getEntityId();
-        this.pingPongDirection = player.getLook(1.0F).normalize();
-        this.pingPongPhase = 1;
-        this.pingPongTimer = 8;
-        if (target instanceof net.minecraft.entity.EntityLiving) {
-            ((net.minecraft.entity.EntityLiving) target).getNavigator().clearPath();
-        }
-        syncToTrackingAndSelf();
-    }
-    public void cancelPingPong() {
-        this.pingPongPhase = 0;
-        this.pingPongTargetId = -1;
-        this.pingPongTimer = 0;
-        this.pingPongDirection = null;
-        syncToTrackingAndSelf();
     }
     public void addDurationBonus() {
         // Cap at the global maximum limit (e.g. 100s)
@@ -440,24 +402,6 @@ public class BloodPactEffect {
     public void addAccumulatedDamage(float damage) {
         this.accumulatedDamage += damage;
     }
-    public int getPingPongPhase() {
-        return pingPongPhase;
-    }
-    public int getPingPongTargetId() {
-        return pingPongTargetId;
-    }
-    public int getPingPongTimer() {
-        return pingPongTimer;
-    }
-    public void setPingPongTimer(int timer) {
-        this.pingPongTimer = timer;
-    }
-    public void setPingPongPhase(int phase) {
-        this.pingPongPhase = phase;
-    }
-    public Vec3d getPingPongDirection() {
-        return pingPongDirection;
-    }
     public NBTTagCompound serializeNBT() {
         return BloodPactNBTManager.serializeNBT(this);
     }
@@ -485,7 +429,5 @@ public class BloodPactEffect {
     public void setHitBonusTicks(int hbt) { this.hitBonusTicks = hbt; }
     public int getDamagePenaltyTicks() { return damagePenaltyTicks; }
     public void setDamagePenaltyTicks(int dpt) { this.damagePenaltyTicks = dpt; }
-    public void setPingPongTargetId(int id) { this.pingPongTargetId = id; }
-    public void setPingPongDirection(Vec3d dir) { this.pingPongDirection = dir; }
     public void setAoeAttackSize(float size) { this.aoeAttackSize = size; }
 }

@@ -15,6 +15,12 @@ public class ServerConfig {
     public static boolean katanaEnableBloodPact = true;
     public static boolean katanaIgnoresAdaptation = true;
 
+    public static boolean scytheEnableExecution = true;
+    public static boolean scytheEnableEssence = true;
+    public static float scytheKnockbackMultiplier = 1.0f;
+
+    public static boolean chainBladeEnableJumpHit = true;
+
     public static JsonObject toJson() {
         JsonObject root = new JsonObject();
         root.addProperty("configVersion", com.x4yi.lethalweaponry.LethalWeaponry.VERSION);
@@ -35,6 +41,16 @@ public class ServerConfig {
         katana.addProperty("enableBloodPact", katanaEnableBloodPact);
         katana.addProperty("ignoresAdaptation", katanaIgnoresAdaptation);
         root.add("katana", katana);
+        
+        JsonObject scythe = new JsonObject();
+        scythe.addProperty("enableExecution", scytheEnableExecution);
+        scythe.addProperty("enableEssence", scytheEnableEssence);
+        scythe.addProperty("knockbackMultiplier", scytheKnockbackMultiplier);
+        root.add("scythe", scythe);
+
+        JsonObject chainblade = new JsonObject();
+        chainblade.addProperty("enableJumpHit", chainBladeEnableJumpHit);
+        root.add("chainblade", chainblade);
         return root;
     }
 
@@ -61,6 +77,18 @@ public class ServerConfig {
             if (katana.has("enableBleeding")) katanaEnableBleeding = katana.get("enableBleeding").getAsBoolean();
             if (katana.has("enableBloodPact")) katanaEnableBloodPact = katana.get("enableBloodPact").getAsBoolean();
             if (katana.has("ignoresAdaptation")) katanaIgnoresAdaptation = katana.get("ignoresAdaptation").getAsBoolean();
+        }
+        
+        JsonObject scythe = json.has("scythe") && json.get("scythe").isJsonObject() ? json.getAsJsonObject("scythe") : null;
+        if (scythe != null) {
+            if (scythe.has("enableExecution")) scytheEnableExecution = scythe.get("enableExecution").getAsBoolean();
+            if (scythe.has("enableEssence")) scytheEnableEssence = scythe.get("enableEssence").getAsBoolean();
+            if (scythe.has("knockbackMultiplier")) scytheKnockbackMultiplier = scythe.get("knockbackMultiplier").getAsFloat();
+        }
+
+        JsonObject chainblade = json.has("chainblade") && json.get("chainblade").isJsonObject() ? json.getAsJsonObject("chainblade") : null;
+        if (chainblade != null) {
+            if (chainblade.has("enableJumpHit")) chainBladeEnableJumpHit = chainblade.get("enableJumpHit").getAsBoolean();
         }
     }
 }

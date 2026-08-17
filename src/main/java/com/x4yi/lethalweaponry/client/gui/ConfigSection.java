@@ -107,6 +107,8 @@ public class ConfigSection {
         sections.clear();
         com.google.gson.JsonObject defaultWh = ConfigLoader.loadConfig("assets/lethalweaponry/config/warhammer_stats.json");
         com.google.gson.JsonObject defaultSh = ConfigLoader.loadConfig("assets/lethalweaponry/config/katana_stats.json");
+        com.google.gson.JsonObject defaultSc = ConfigLoader.loadConfig("assets/lethalweaponry/config/scythe_stats.json");
+        com.google.gson.JsonObject defaultCb = ConfigLoader.loadConfig("assets/lethalweaponry/config/chainblade_stats.json");
         List<SubSection> itemSubs = new ArrayList<>();
         String[] orderedMaterials = {"wood", "stone", "iron", "gold", "diamond"};
         for (String material : orderedMaterials) {
@@ -154,6 +156,44 @@ public class ConfigSection {
             fields.add(ConfigField.floatField("bloodPactAoeAttackSize", "Pact AoE Attack Size", 0.1f, 10, () -> entry.bloodPact.aoeAttackSize, v -> entry.bloodPact.aoeAttackSize = v, () -> entry.bloodPact.aoeAttackSize = defPact.aoeAttackSize).withTooltip("gui.lethalweaponry.tooltip.blood_pact_aoe_attack_size"));
             itemSubs.add(new SubSection("katana_" + material, "Katana " + capitalize(material), Section.ITEMS, fields));
         }
+        for (String material : orderedMaterials) {
+            ScytheConfig.ScytheMaterialEntry entry = ScytheConfig.getMaterial(material);
+            if (entry == null) continue;
+            com.google.gson.JsonObject matJson = defaultSc != null ? defaultSc.getAsJsonObject("materials").getAsJsonObject(material) : null;
+            HammerMaterialData defData = matJson != null ? HammerMaterialData.fromJson(material, matJson) : entry.data;
+            ScytheConfig.ScytheSpecificConfig defScythe = matJson != null ? ScytheConfig.ScytheSpecificConfig.fromJson(matJson.getAsJsonObject("scythe")) : entry.scythe;
+            List<ConfigField> fields = new ArrayList<>();
+            fields.add(ConfigField.floatField("damage", "Damage", 0, 100, () -> entry.data.baseDamage, v -> entry.data.baseDamage = v, () -> entry.data.baseDamage = defData.baseDamage).withTooltip("gui.lethalweaponry.tooltip.damage"));
+            fields.add(ConfigField.floatField("speed", "Attack Speed", 0.1f, 4.0f, () -> HammerMaterialData.toConfigAttackSpeed(entry.data.attackSpeed), v -> entry.data.attackSpeed = HammerMaterialData.fromConfigAttackSpeed(v), () -> entry.data.attackSpeed = defData.attackSpeed).withTooltip("gui.lethalweaponry.tooltip.speed"));
+            fields.add(ConfigField.intField("durability", "Durability", 1, 10000, () -> entry.data.durability, v -> entry.data.durability = v, () -> entry.data.durability = defData.durability).withTooltip("gui.lethalweaponry.tooltip.durability"));
+            fields.add(ConfigField.floatField("skillCooldown", "Skill Cooldown (s)", 0, 60, () -> HammerMaterialData.ticksToSeconds(entry.data.skillCooldown), v -> entry.data.skillCooldown = HammerMaterialData.secondsToTicks(v), () -> entry.data.skillCooldown = defData.skillCooldown).withTooltip("gui.lethalweaponry.tooltip.skill_cooldown"));
+            fields.add(ConfigField.floatField("knockbackMult", "Knockback Multiplier", 0.0f, 5.0f, () -> entry.scythe.knockbackMultiplier, v -> entry.scythe.knockbackMultiplier = v, () -> entry.scythe.knockbackMultiplier = defScythe.knockbackMultiplier));
+            fields.add(ConfigField.intField("slownessTicks", "Slowness Ticks", 0, 100, () -> entry.scythe.slownessDurationTicks, v -> entry.scythe.slownessDurationTicks = v, () -> entry.scythe.slownessDurationTicks = defScythe.slownessDurationTicks));
+            fields.add(ConfigField.intField("slownessAmp", "Slowness Amplifier", 0, 10, () -> entry.scythe.slownessLevel, v -> entry.scythe.slownessLevel = v, () -> entry.scythe.slownessLevel = defScythe.slownessLevel));
+            fields.add(ConfigField.floatField("eDashDamageMult", "E-Dash Damage Mult", 0.1f, 10.0f, () -> entry.scythe.eDashDamageMultiplier, v -> entry.scythe.eDashDamageMultiplier = v, () -> entry.scythe.eDashDamageMultiplier = defScythe.eDashDamageMultiplier));
+            fields.add(ConfigField.intField("eDashBleedLevel", "E-Dash Bleed Level", 0, 10, () -> entry.scythe.eDashBleedLevel, v -> entry.scythe.eDashBleedLevel = v, () -> entry.scythe.eDashBleedLevel = defScythe.eDashBleedLevel));
+            fields.add(ConfigField.floatField("eDashThreshold", "E-Dash Threshold", 0.0f, 1.0f, () -> entry.scythe.executeThreshold, v -> entry.scythe.executeThreshold = v, () -> entry.scythe.executeThreshold = defScythe.executeThreshold));
+            itemSubs.add(new SubSection("scythe_" + material, "Scythe " + capitalize(material), Section.ITEMS, fields));
+        }
+        for (String material : orderedMaterials) {
+            ChainBladeConfig.ChainBladeMaterialEntry entry = ChainBladeConfig.getMaterial(material);
+            if (entry == null) continue;
+            com.google.gson.JsonObject matJson = defaultCb != null ? defaultCb.getAsJsonObject("materials").getAsJsonObject(material) : null;
+            HammerMaterialData defData = matJson != null ? HammerMaterialData.fromJson(material, matJson) : entry.data;
+            ChainBladeConfig.ChainBladeSpecificConfig defCb = matJson != null ? ChainBladeConfig.ChainBladeSpecificConfig.fromJson(matJson.getAsJsonObject("chainblade")) : entry.chainblade;
+            List<ConfigField> fields = new ArrayList<>();
+            fields.add(ConfigField.floatField("damage", "Damage", 0, 100, () -> entry.data.baseDamage, v -> entry.data.baseDamage = v, () -> entry.data.baseDamage = defData.baseDamage).withTooltip("gui.lethalweaponry.tooltip.damage"));
+            fields.add(ConfigField.floatField("speed", "Attack Speed", 0.1f, 4.0f, () -> HammerMaterialData.toConfigAttackSpeed(entry.data.attackSpeed), v -> entry.data.attackSpeed = HammerMaterialData.fromConfigAttackSpeed(v), () -> entry.data.attackSpeed = defData.attackSpeed).withTooltip("gui.lethalweaponry.tooltip.speed"));
+            fields.add(ConfigField.intField("durability", "Durability", 1, 10000, () -> entry.data.durability, v -> entry.data.durability = v, () -> entry.data.durability = defData.durability).withTooltip("gui.lethalweaponry.tooltip.durability"));
+            fields.add(ConfigField.floatField("skillCooldown", "Skill Cooldown (s)", 0, 60, () -> HammerMaterialData.ticksToSeconds(entry.data.skillCooldown), v -> entry.data.skillCooldown = HammerMaterialData.secondsToTicks(v), () -> entry.data.skillCooldown = defData.skillCooldown).withTooltip("gui.lethalweaponry.tooltip.skill_cooldown"));
+            fields.add(ConfigField.floatField("reach", "Reach", 1.0f, 30.0f, () -> entry.chainblade.reach, v -> entry.chainblade.reach = v, () -> entry.chainblade.reach = defCb.reach));
+            fields.add(ConfigField.floatField("pullForce", "Pull Force", 0.0f, 5.0f, () -> entry.chainblade.pullForce, v -> entry.chainblade.pullForce = v, () -> entry.chainblade.pullForce = defCb.pullForce));
+            fields.add(ConfigField.floatField("jumpHeight", "Jump Height Bonus", 0.0f, 10.0f, () -> entry.chainblade.jumpHeightBonus, v -> entry.chainblade.jumpHeightBonus = v, () -> entry.chainblade.jumpHeightBonus = defCb.jumpHeightBonus));
+            fields.add(ConfigField.intField("stunDuration", "Stun Duration Ticks", 0, 100, () -> entry.chainblade.stunDurationTicks, v -> entry.chainblade.stunDurationTicks = v, () -> entry.chainblade.stunDurationTicks = defCb.stunDurationTicks));
+            fields.add(ConfigField.floatField("damageMult", "Damage Multiplier", 0.1f, 10.0f, () -> entry.chainblade.damageMultiplier, v -> entry.chainblade.damageMultiplier = v, () -> entry.chainblade.damageMultiplier = defCb.damageMultiplier));
+            fields.add(ConfigField.floatField("lateralSpeed", "Lateral Speed Bonus", 0.1f, 5.0f, () -> entry.chainblade.lateralSpeedBonus, v -> entry.chainblade.lateralSpeedBonus = v, () -> entry.chainblade.lateralSpeedBonus = defCb.lateralSpeedBonus));
+            itemSubs.add(new SubSection("chainblade_" + material, "ChainBlade " + capitalize(material), Section.ITEMS, fields));
+        }
         sections.put(Section.ITEMS, itemSubs);
         List<SubSection> serverSubs = new ArrayList<>();
         List<ConfigField> whServerFields = new ArrayList<>();
@@ -172,6 +212,17 @@ public class ConfigSection {
         shServerFields.add(ConfigField.floatField("bloodPactBaseDuration", "Blood Pact Base Duration (s)", 1, 300, () -> ServerConfig.katanaBloodPactBaseDurationSeconds, v -> ServerConfig.katanaBloodPactBaseDurationSeconds = v, () -> ServerConfig.katanaBloodPactBaseDurationSeconds = 100.0f).withTooltip("gui.lethalweaponry.tooltip.blood_pact_base_duration"));
         shServerFields.add(ConfigField.boolField("ignoresAdaptation", "Ignores SRP Adaptation", () -> ServerConfig.katanaIgnoresAdaptation, v -> ServerConfig.katanaIgnoresAdaptation = v, () -> ServerConfig.katanaIgnoresAdaptation = true).withTooltip("gui.lethalweaponry.tooltip.ignores_adaptation"));
         serverSubs.add(new SubSection("server_katana", "Katana (Server)", Section.SERVER, shServerFields));
+        
+        List<ConfigField> scServerFields = new ArrayList<>();
+        scServerFields.add(ConfigField.boolField("enableExecution", "Enable Execution", () -> ServerConfig.scytheEnableExecution, v -> ServerConfig.scytheEnableExecution = v, () -> ServerConfig.scytheEnableExecution = true));
+        scServerFields.add(ConfigField.boolField("enableEssence", "Enable Essence", () -> ServerConfig.scytheEnableEssence, v -> ServerConfig.scytheEnableEssence = v, () -> ServerConfig.scytheEnableEssence = true));
+        scServerFields.add(ConfigField.floatField("scytheKnockbackMult", "Global Knockback Multiplier", 0.0f, 5.0f, () -> ServerConfig.scytheKnockbackMultiplier, v -> ServerConfig.scytheKnockbackMultiplier = v, () -> ServerConfig.scytheKnockbackMultiplier = 1.0f));
+        serverSubs.add(new SubSection("server_scythe", "Scythe (Server)", Section.SERVER, scServerFields));
+
+        List<ConfigField> cbServerFields = new ArrayList<>();
+        cbServerFields.add(ConfigField.boolField("enableJumpHit", "Enable JumpHit", () -> ServerConfig.chainBladeEnableJumpHit, v -> ServerConfig.chainBladeEnableJumpHit = v, () -> ServerConfig.chainBladeEnableJumpHit = true));
+        serverSubs.add(new SubSection("server_chainblade", "ChainBlade (Server)", Section.SERVER, cbServerFields));
+        
         sections.put(Section.SERVER, serverSubs);
         List<SubSection> clientSubs = new ArrayList<>();
         List<ConfigField> aoeParticleFields = new ArrayList<>();

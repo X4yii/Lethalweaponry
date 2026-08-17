@@ -16,7 +16,7 @@ public class HammerForgeRecipeCategory implements IRecipeCategory<HammerForgeRec
     private final IDrawable icon;
     public HammerForgeRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createBlankDrawable(160, 100);
-        this.icon = guiHelper.createDrawableIngredient(new ItemStack(ModBlocks.HAMMER_FORGE));
+        this.icon = guiHelper.createDrawableIngredient(new ItemStack(ModBlocks.LETHAL_FORGE));
     }
     @Override
     public String getUid() {
@@ -24,7 +24,7 @@ public class HammerForgeRecipeCategory implements IRecipeCategory<HammerForgeRec
     }
     @Override
     public String getTitle() {
-        return I18n.format("tile.lethalweaponry.hammer_forge.name");
+        return I18n.format("tile.lethalweaponry.lethal_forge.name");
     }
     @Override
     public String getModName() {

@@ -30,7 +30,7 @@ public class WarHammerAbilities {
         int aoeStunAmplifier = json.has("aoeStunAmplifier") ? json.get("aoeStunAmplifier").getAsInt() : 1;
         int skybreakerCooldown = json.has("skybreakerCooldownSeconds")
                 ? HammerMaterialData.secondsToTicks(json.get("skybreakerCooldownSeconds").getAsFloat())
-                : (json.has("skybreakerCooldown") ? json.get("skybreakerCooldown").getAsInt() : 600);
+                : (json.has("skybreakerCooldown") ? json.get("skybreakerCooldown").getAsInt() : 200);
         return new WarHammerAbilities(stunDuration, stunAmplifier, aoeRadius, aoeDamage, aoeStunDuration, aoeStunAmplifier, skybreakerCooldown);
     }
 }

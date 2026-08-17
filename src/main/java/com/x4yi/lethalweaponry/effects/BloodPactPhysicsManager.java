@@ -30,7 +30,7 @@ public class BloodPactPhysicsManager {
                 double pushZ = (dz / dist) * force;
                 mob.motionX += pushX;
                 if (mob.onGround) {
-                    mob.motionY += 0.05D;
+                    mob.motionY = Math.max(mob.motionY, 0.08D);
                 }
                 mob.motionZ += pushZ;
                 mob.velocityChanged = true;

@@ -9,6 +9,17 @@ item.lethalweaponry.katana_stone.name=Stone Katana
 item.lethalweaponry.katana_iron.name=Iron Katana
 item.lethalweaponry.katana_gold.name=Golden Katana
 item.lethalweaponry.katana_diamond.name=Diamond Katana
+item.lethalweaponry.scythe_wood.name=Wooden Scythe
+item.lethalweaponry.scythe_stone.name=Stone Scythe
+item.lethalweaponry.scythe_iron.name=Iron Scythe
+item.lethalweaponry.scythe_gold.name=Golden Scythe
+item.lethalweaponry.scythe_diamond.name=Diamond Scythe
+
+item.lethalweaponry.chainblade_wood.name=Wooden Chain Blade
+item.lethalweaponry.chainblade_stone.name=Stone Chain Blade
+item.lethalweaponry.chainblade_iron.name=Iron Chain Blade
+item.lethalweaponry.chainblade_gold.name=Golden Chain Blade
+item.lethalweaponry.chainblade_diamond.name=Diamond Chain Blade
 
 itemGroup.lethalweaponry.hammers=Lethal Weaponry
 

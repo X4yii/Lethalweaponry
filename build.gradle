@@ -33,13 +33,20 @@ repositories {
 apply plugin: 'net.minecraftforge.gradle.forge'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
-version = "1.0b6"
+version = "1.0b7"
 group = "com.x4yi.lethalweaponry"
 archivesBaseName = "lethalweaponry"
 sourceCompatibility = targetCompatibility = '1.8'
 minecraft {
     version = '1.12.2-14.23.5.2864'
-    runDir  = 'run'
+    if (project.hasProperty('runDir2')) {
+        runDir = 'run2'
+        clientRunArgs += ['--username', 'Player2']
+        clientJvmArgs += ['-Dorg.lwjgl.openal.libname=dummy']
+    } else {
+        runDir = 'run'
+        clientRunArgs += ['--username', 'Player1']
+    }
     mappings = 'snapshot_20171003'
 }
 dependencies {

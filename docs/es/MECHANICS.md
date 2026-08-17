@@ -1,25 +1,22 @@
 # Especificaciones Técnicas y Fórmulas
 
-Detalle de ecuaciones, modificadores de atributos, físicas de impacto y estructura de red de **Hammers Unbound**.
+Detalle de ecuaciones, modificadores de atributos, físicas de impacto y estructura de red de **LethalWeaponry**.
 
 ---
 
-##  Mecánica de Sangrado (Bleeding)
+## 1. Mecánica de Sangrado (Bleeding)
 
-Se calcula en las entidades usando la Capability `IBleedingCapability`. El nivel del stack de sangrado ($L$) altera tres variables: daño por tic, duración y el intervalo entre tics.
+Se calcula en las entidades usando la Capability `IBleedingCapability`. El nivel del stack de sangrado ($L$) altera tres variables: daño por tick, duración y el intervalo entre ticks.
 
-### 1. Ecuación de Daño por Tic
-
+### Ecuación de Daño por Tick
 $$\text{Daño} = \text{damagePerLevel} \times \left(0.5 + 0.25 \times (L - 1)\right)$$
 
-### 2. Duración y Decaimiento
+### Duración y Decaimiento
 Cuando `ticksUntilDecay` llega a cero, $L$ se reduce en 1 y se reinicia el temporizador:
-
 $$\text{ticksUntilDecay} = \text{baseDuration} \times \max\left(0.4, \; 2.0 - (L - 1) \times 0.3\right)$$
 
-### 3. Ecuación de Intervalo entre Tics de Daño
+### Intervalo entre Ticks de Daño
 Controla la frecuencia con la que se aplica el daño del sangrado:
-
 $$\text{ticksUntilDamage} = \max\left(5, \; \text{configTickInterval} \times \text{multiplier}\right)$$
 
 Donde el multiplicador depende de:
@@ -27,75 +24,85 @@ Donde el multiplicador depende de:
 *   **Nivel 2:** $\times 2.5$
 *   **Nivel 3:** $\times 1.5$
 *   **Nivel 4:** $\times 1.0$
-*   **Nivel 5+:** $\max\left(0.5, \; 1.0 - (L - 4) \times 0.1\right)$ (se limita a un mínimo de $\times 0.5$ a nivel 9)
+*   **Nivel 5+:** $\max\left(0.5, \; 1.0 - (L - 4) \times 0.1\right)$ (mínimo $\times 0.5$ a nivel 9)
 
 ---
 
-##  Mecánica de Aturdimiento (Stun)
+## 2. Mecánica de Aturdimiento (Stun)
 
-Aplicado bajo la poción `lethalweaponry:stun`. Se ejecuta en el lado del servidor y del cliente:
+Aplicado bajo la poción `lethalweaponry:stun`.
 
-### 1. Física e IA en el Servidor
-*   **Atributo:** Aplica un modificador en `SharedMonsterAttributes.MOVEMENT_SPEED` de $-100\%$ (Valor: `-1.0D`, Operación: `2`).
+### Física e IA en Servidor
+*   **Atributo:** Modificador en `SharedMonsterAttributes.MOVEMENT_SPEED` de $-100\%$ (Valor: `-1.0D`, Operación: `2`).
 *   **Movimiento:** En `LivingUpdateEvent`, anula los vectores de movimiento:
     *   `motionX = 0.0D`, `motionZ = 0.0D`
     *   `motionY = \min(motionY, 0.0D)` (permite caídas de gravedad, anula saltos)
 *   **IA de Mobs:** Ejecuta `living.getNavigator().clearPath()` y `living.setAttackTarget(null)`.
 *   **Ángulos:** Los ángulos de rotación (`rotationYaw`, `rotationPitch`, etc.) se registran en el NBT y se fuerzan constantemente para evitar desincronización de red.
 
-### 2. Override de Ratón en el Cliente
-*   **Control del Ratón:** `StunMouseHelper` reemplaza al `MouseHelper` por defecto.
-*   **Intercepción:** Sobrescribe `mouseXYChange()` para forzar los deltas raw del ratón a `deltaX = 0` y `deltaY = 0` cuando el efecto de aturdimiento está activo, inhabilitando la cámara.
+### Override de Ratón en Cliente
+*   `StunMouseHelper` intercepta `mouseXYChange()` para forzar los deltas del ratón a `deltaX = 0` y `deltaY = 0` mientras el aturdimiento esté activo.
 
 ---
 
-##  Mecánica de Pacto de Sangre (BloodPact)
+## 3. Mecánica de Pacto de Sangre (BloodPact)
 
 Registrado en el jugador bajo la Capability `IBloodPactCapability`.
 
-### 1. Modificadores de Atributos
-Modificadores aditivos y multiplicativos basados en el valor de la **Locura** ($M$, escala de 0 a 100):
+### Modificadores de Atributos según Locura ($M$, 0 a 100)
+*   **Velocidad de Movimiento:** $\text{Bufo} = \left(\frac{M}{100.0}\right) \times 0.20$ (Operación: `2`, hasta $+20\%$).
+*   **Velocidad de Ataque:** $\text{Bufo} = \left(\frac{M}{100.0}\right) \times 0.50$ (Operación: `2`, hasta $+50\%$).
+*   **Rango de Ataque:** $+1.0D$ constante (Operación: `0`).
 
-*   **Velocidad de Movimiento:**
-    *   **UUID:** `6d7f022b-2a71-46ab-a021-e0e56b4685ff`
-    *   **Ecuación:** $\text{Bufo} = \left(\frac{M}{100.0}\right) \times 0.20$ (Operación: `2`, hasta $+20\%$).
-*   **Velocidad de Ataque:**
-    *   **UUID:** `a1b6a7b3-c15c-4d57-b088-348f9fa4ea88`
-    *   **Ecuación:** $\text{Bufo} = \left(\frac{M}{100.0}\right) \times 0.50$ (Operación: `2`, hasta $+50\%$).
-*   **Rango de Ataque (Reach):**
-    *   **UUID:** `2d7d8e6a-5a91-4d37-88cc-f5e94b26715f`
-    *   **Ecuación:** $+1.0D$ constante (Operación: `0`).
-
-### 2. Física del Campo de Sangre
+### Física del Campo de Sangre
 *   **Atracción (Objetivos Pactados):**
-    Añade velocidad física en dirección al jugador:
-    
     $$\Delta v = \text{attractionForce} \times \text{Normalize}(\vec{pos}_{\text{jugador}} - \vec{pos}_{\text{mob}})$$
-    
-    Si el mob hereda de navegación por rutas, fuerza el destino de movimiento hacia el jugador con velocidad `1.25D`.
-*   **Repulsión (Enemigos no Pactados):**
-    Para mobs dentro del radio `fieldRadius` ($R$):
-    
+*   **Repulsión (Enemigos no Pactados dentro del radio $R$):**
     $$\text{fuerza} = \left(\frac{R - \text{dist}}{R}\right) \times \text{repulsionForce}$$
     $$\Delta v_x = \text{fuerza} \times \frac{dx}{\text{dist}}, \quad \Delta v_z = \text{fuerza} \times \frac{dz}{\text{dist}}, \quad v_y = \max(v_y, 0.08D)$$
 
-### 3. Explosión Sanguínea (Burst)
-Cada 200 ticks (10s), detona daño mágico:
-
+### Explosión Sanguínea (Burst)
 $$\text{Daño Burst} = \frac{\text{accumulatedDamage}}{3.0}$$
-
-### 4. Habilidad Ping-Pong
-*   **Fase 1 (Ping):** Velocidad fijada en $\vec{look}_{\text{jugador}} \times 0.95D$ y $v_y = 0.22D$ por 8 ticks.
-*   **Fase 2 (Pong):** Velocidad fijada en:
-    
-    $$\vec{pull} = \text{Normalize}(\vec{pos}_{\text{jugador}} - \vec{pos}_{\text{mob}})$$
-    $$v_x = \text{pull}_x \times 1.10D, \quad v_z = \text{pull}_z \times 1.10D, \quad v_y = \text{pull}_y \times 0.50D + 0.1D \quad \text{por 12 ticks.}$$
 
 ---
 
-##  Barrido de Katana (Sweep)
+## 4. Mecánica Scythe — Slash Wave, Esencia y E-Dash
 
-El daño del barrido secundario de la Katana está interceptado en el evento `LivingHurtEvent`.
-1.  **Condición de Barrido:** Se verifica si el daño recibido (`event.getAmount()`) por una entidad secundaria coincide con el cálculo del barrido vanilla (`1.0F + EnchantmentHelper.getSweepingDamageRatio(player) * baseDamage`).
-2.  **Modificador de Daño:** Si la condición se cumple, el daño del barrido se fuerza a ser `baseDamage * 2.0F`.
-3.  **Aplicación de Efecto:** Se ejecuta inmediatamente `applyBleeding(target)` en todos los objetivos golpeados por este daño amplificado.
+### Onda de Corte (`EntityScytheSlash`)
+Generada en `onEntitySwing` al tener `player.getCooledAttackStrength() >= 0.9F`. Crea una caja de colisión frontal de 4.0 × 1.0 × 1.5 bloques que aplica daño completo a todos los objetivos.
+
+### Orbes de Esencia (`EntityEssenceOrb`)
+Generados en `onLivingDeath` de un objetivo al ser asesinado con Scythe. Se sienten atraídos hacia el jugador a un radio de 8 bloques y otorgan `essencePerHit * 3` puntos de esencia.
+
+### E-Dash y Ejecución
+Impulso direccional `motion = look * 2.0`. Si $\text{saludActual} / \text{saludMax} \le \text{executeThreshold}$, aplica daño absoluto ignorando armaduras:
+$$\text{Daño Ejecución} = \text{saludMax} \times 10.0$$
+De lo contrario, aplica $\text{baseDamage} \times \text{eDashDamageMultiplier}$ e inyecta Sangrado.
+
+---
+
+## 5. Mecánica Chain Blade — Físicas 3D y Jump Hit
+
+### Auto-Aim (Homing)
+El proyectil ajusta su vector de dirección en tiempo real hacia el objetivo más centrado en la mira:
+$$\vec{d}_{\text{nuevo}} = \text{Normalize}\left(\vec{d}_{\text{actual}} \times (1 - \alpha) + \vec{d}_{\text{target}} \times \alpha\right) \times |\vec{v}_{\text{actual}}|$$
+Donde $\alpha = 0.40$ (fuerza de corrección homing).
+
+### Alcance y Retorno
+El proyectil retorna automáticamente si:
+$$\text{distancia}^2(\text{jugador}, \text{proyectil}) \ge \text{reach}^2$$
+
+### Jump Hit Physics
+Al conectar el proyectil principal en un mob:
+*   **Impulso del Jugador (Salto de 5 bloques):**
+    $$v_y = \sqrt{0.16 \times (1.25 + \text{jumpHeightBonus})}$$
+*   **Tracción Descendente del Mob:**
+    $$\vec{v}_{\text{mob}} = \text{Normalize}(\vec{pos}_{\text{jugador}} - \vec{pos}_{\text{mob}}) \times 2.0, \quad v_{y,\text{mob}} = -1.5D$$
+*   **Daño y Stun:** $\text{Daño} = \text{baseDamage} \times \text{damageMultiplier}$, Stun aplicado tras 20 ticks.
+
+---
+
+## 6. Lethal Forge — Geometría y RayTracing Dinámico
+
+*   **Colisiones:** En el inicio (`static`), se parsean todas las cajas `from`/`to` del JSON `lethal_forge.json` escaladas a coordenadas `[0.0, 1.0]`.
+*   **RayTrace:** `collisionRayTrace` itera cada `AxisAlignedBB` individual para devolver la intersección más cercana, permitiendo apuntar a través de los huecos vacíos del bloque.

@@ -20,6 +20,8 @@ public class GuiGuideScreen extends GuiBaseScreen {
     private enum GuideSection {
         WARHAMMER("WarHammer", "warhammer"),
         KATANA("Katana", "katana"),
+        SCYTHE("Scythe", "scythe"),
+        CHAINBLADE("Chain Blade", "chainblade"),
         CONFIGURATION("Configuration", "configuration");
         public final String displayName;
         public final String fileId;

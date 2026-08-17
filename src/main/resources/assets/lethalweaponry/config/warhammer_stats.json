@@ -10,7 +10,8 @@
         "aoeRadius": 1.5,
         "aoeDamage": 2.5,
         "aoeStunDurationSeconds": 1.5,
-        "aoeStunAmplifier": 1
+        "aoeStunAmplifier": 1,
+        "skybreakerCooldownSeconds": 15.0
       }
     },
     "stone": {
@@ -23,7 +24,8 @@
         "aoeRadius": 2.0,
         "aoeDamage": 4.2,
         "aoeStunDurationSeconds": 2.0,
-        "aoeStunAmplifier": 1
+        "aoeStunAmplifier": 1,
+        "skybreakerCooldownSeconds": 12.0
       }
     },
     "iron": {
@@ -36,7 +38,8 @@
         "aoeRadius": 2.5,
         "aoeDamage": 6.75,
         "aoeStunDurationSeconds": 2.5,
-        "aoeStunAmplifier": 1
+        "aoeStunAmplifier": 1,
+        "skybreakerCooldownSeconds": 10.0
       }
     },
     "gold": {
@@ -49,7 +52,8 @@
         "aoeRadius": 1.5,
         "aoeDamage": 1.6,
         "aoeStunDurationSeconds": 1.0,
-        "aoeStunAmplifier": 0
+        "aoeStunAmplifier": 0,
+        "skybreakerCooldownSeconds": 6.0
       }
     },
     "diamond": {
@@ -62,7 +66,8 @@
         "aoeRadius": 3.5,
         "aoeDamage": 12.0,
         "aoeStunDurationSeconds": 3.0,
-        "aoeStunAmplifier": 2
+        "aoeStunAmplifier": 2,
+        "skybreakerCooldownSeconds": 8.0
       }
     }
   }

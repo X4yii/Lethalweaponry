@@ -17,6 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.client.event.RenderSpecificHandEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.ArrayList;
@@ -34,6 +35,9 @@ import org.lwjgl.opengl.GL11;
 public class HammerClientHandler {
     private static final List<com.x4yi.lethalweaponry.client.particle.ParticleBloodPact> bloodParticles = new ArrayList<>();
     private static final Map<Integer, com.x4yi.lethalweaponry.client.render.TetherRenderer> tethers = new HashMap<>();
+    
+    public static int chainBladeDashTicks = 0;
+    public static float chainBladeDashSpeed = 0.6f;
     @SubscribeEvent
     public void onClientConnected(net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientConnectedToServerEvent event) {
         com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToServer(new com.x4yi.lethalweaponry.network.PacketRequestSyncConfig());
@@ -49,6 +53,13 @@ public class HammerClientHandler {
         Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.mouseHelper != null && !(mc.mouseHelper instanceof com.x4yi.lethalweaponry.client.input.StunMouseHelper)) {
             mc.mouseHelper = new com.x4yi.lethalweaponry.client.input.StunMouseHelper(mc.mouseHelper);
+        }
+    }
+    
+    @SubscribeEvent
+    public void onLeftClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickEmpty event) {
+        if (event.getEntityPlayer() == net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().player) {
+            handleClientLeftClick(null);
         }
     }
     @SubscribeEvent
@@ -198,6 +209,7 @@ public class HammerClientHandler {
     private float lockedYaw = 0.0F;
     private float lockedPitch = 0.0F;
     private boolean wasStunned = false;
+    
     @SubscribeEvent
     public void onInputUpdate(net.minecraftforge.client.event.InputUpdateEvent event) {
         if (com.x4yi.lethalweaponry.init.ModPotions.STUN != null && event.getEntityPlayer().isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.STUN)) {
@@ -240,6 +252,12 @@ public class HammerClientHandler {
         if (event.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) return;
         Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         if (mc.world == null || mc.isGamePaused()) return;
+        
+        if (mc.player != null && chainBladeDashTicks > 0) {
+            mc.player.motionY = chainBladeDashSpeed;
+            chainBladeDashTicks--;
+        }
+        
         List<PacketBloodPactVisual.BloodPactVisual> visuals = PacketBloodPactVisual.getActiveVisuals(mc.world);
         for (PacketBloodPactVisual.BloodPactVisual visual : visuals) {
             Entity player = mc.world.getEntityByID(visual.playerEntityId);
@@ -249,7 +267,6 @@ public class HammerClientHandler {
                 int burstTimer = 200;
                 int burstImpactTimer = 0;
                 float accumulatedDamage = 0;
-                boolean pingPong = false;
                 if (player.hasCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null)) {
                     com.x4yi.lethalweaponry.capability.IBloodPactCapability cap = player.getCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null);
                     if (cap != null && cap.getBloodPactEffect() != null) {
@@ -258,7 +275,6 @@ public class HammerClientHandler {
                         burstTimer = cap.getBloodPactEffect().getBurstTimer();
                         burstImpactTimer = cap.getBloodPactEffect().getBurstImpactTimer();
                         accumulatedDamage = cap.getBloodPactEffect().getAccumulatedDamage();
-                        pingPong = cap.getBloodPactEffect().getPingPongPhase() > 0;
                     }
                 }
                 int maxParticles = (int)(accumulatedDamage / 5.0f);
@@ -291,7 +307,7 @@ public class HammerClientHandler {
                             targetEnemy = mc.world.getEntityByID(targetId);
                         }
                         com.x4yi.lethalweaponry.client.particle.ParticleBloodPact particle = new com.x4yi.lethalweaponry.client.particle.ParticleBloodPact(
-                                mc.world, player, targetEnemy, radius, madness, burstImpactTimer, pingPong
+                                mc.world, player, targetEnemy, radius, madness, burstImpactTimer
                         );
                         bloodParticles.add(particle);
                     }
@@ -402,15 +418,39 @@ public class HammerClientHandler {
     private void handleClientLeftClick(Entity target) {
         net.minecraft.entity.player.EntityPlayer player = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().player;
         if (player == null) return;
-        if (player.hasCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null)) {
-            com.x4yi.lethalweaponry.capability.IBloodPactCapability cap = player.getCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null);
-            if (cap != null && cap.getBloodPactEffect() != null && cap.getBloodPactEffect().isActive()) {
-                ItemStack held = player.getHeldItemMainhand();
-                if (!held.isEmpty() && held.getItem() instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
+        
+        ItemStack held = player.getHeldItemMainhand();
+        if (held.isEmpty()) return;
+
+        if (held.getItem() instanceof com.x4yi.lethalweaponry.item.scythe.ScytheItem) {
+            com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToServer(new com.x4yi.lethalweaponry.network.PacketScytheSlash());
+        }
+        else if (held.getItem() instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
+            if (player.hasCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null)) {
+                com.x4yi.lethalweaponry.capability.IBloodPactCapability cap = player.getCapability(com.x4yi.lethalweaponry.capability.IBloodPactCapability.CAPABILITY, null);
+                if (cap != null && cap.getBloodPactEffect() != null && cap.getBloodPactEffect().isActive()) {
                     int targetId = target != null ? target.getEntityId() : -1;
-                    com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToServer(
-                        new com.x4yi.lethalweaponry.network.PacketKatanaAoE(targetId)
-                    );
+                    com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToServer(new com.x4yi.lethalweaponry.network.PacketKatanaAoE(targetId));
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onRenderHand(RenderSpecificHandEvent event) {
+        Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
+        if (mc.player != null && !event.getItemStack().isEmpty() && event.getItemStack().getItem() instanceof com.x4yi.lethalweaponry.item.chainblade.ChainBladeItem) {
+            // Check if there is an active ChainBlade projectile thrown by this player for this hand
+            boolean isOffhand = event.getHand() == net.minecraft.util.EnumHand.OFF_HAND;
+            if (mc.world != null) {
+                for (Entity entity : mc.world.getLoadedEntityList()) {
+                    if (entity instanceof com.x4yi.lethalweaponry.entity.EntityChainBlade) {
+                        com.x4yi.lethalweaponry.entity.EntityChainBlade blade = (com.x4yi.lethalweaponry.entity.EntityChainBlade) entity;
+                        if (blade.getThrower() == mc.player && blade.isOffhand() == isOffhand) {
+                            event.setCanceled(true); // Hide hand model
+                            return;
+                        }
+                    }
                 }
             }
         }

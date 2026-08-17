@@ -1,0 +1,16 @@
+{
+  "parent": "lethalweaponry:item/chainblade/chainblade_base",
+  "textures": {
+    "handle": "minecraft:blocks/log_oak",
+    "guard": "minecraft:blocks/obsidian",
+    "blade": "minecraft:blocks/diamond_block"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "thrown": 1
+      },
+      "model": "lethalweaponry:item/chainblade/chainbladediamond_handle"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+    "parent": "lethalweaponry:item/warhammer/warhammer_base",
+    "textures": {
+        "handle": "minecraft:blocks/log_oak",
+        "head": "minecraft:blocks/diamond_block"
+    }
+}

@@ -1,35 +1,41 @@
 # LethalWeaponry — Guía de Usuario
 
-**Versión:** r1.0b6 | Minecraft Forge 1.12.2
+**Versión:** r1.0b7 | Minecraft Forge 1.12.2
 
-LethalWeaponry añade dos tipos de armas a Minecraft, cada una con mecánicas de combate específicas, efectos de estado, una estación de crafteo y parámetros configurables.
+LethalWeaponry añade cuatro tipos de armas especializadas a Minecraft, cada una con mecánicas de combate únicas, efectos de estado, una estación de forja exclusiva y parámetros completamente configurables.
 
 ---
 
 ## Primeros Pasos
 
-### La Hammer Forge
+### La Lethal Forge (Forja Letal)
 
-Ni el WarHammer ni la Katana pueden fabricarse en una Mesa de Crafteo estándar. Ambos requieren la **Hammer Forge**, una estación de crafteo exclusiva de este mod.
+Ninguna de las armas del mod puede fabricarse en una Mesa de Crafteo convencional. Todas requieren la **Lethal Forge**, la estación de forja mística exclusiva del mod.
 
-**Receta:**
-- 1 Bloque de Hierro
-- 2 Lingotes de Hierro
-- 1 Mesa de Crafteo (centro)
+**Propiedades del Bloque:**
+- **Dureza:** 15.0F | **Resistencia a Explosiones:** 1200.0F
+- **Herramienta requerida:** Pico de Hierro o superior (`HarvestLevel: 2`).
+- **Sonido:** Piedra (`SoundType.STONE`).
+- **Hitbox 3D:** Geometría física y apuntado (RayTrace) dinámicos que coinciden exactamente con los pilares y huecos del modelo 3D.
 
-Al interactuar con la Hammer Forge se abre su interfaz. Desde allí:
-- Las **pestañas exteriores** permiten cambiar entre WarHammer y Katana.
+**Receta en Mesa de Trabajo:**
+- **Fila Superior:** `[Vacío]` `[1 Bloque de Hierro]` `[Vacío]`
+- **Fila Central:** `[1 Obsidiana]` `[1 Cubo de Lava]` `[1 Obsidiana]`
+- **Fila Inferior:** `[1 Obsidiana]` `[1 Mesa de Crafteo]` `[1 Obsidiana]`
+
+Al interactuar con la Lethal Forge se abre su interfaz:
+- Las **pestañas laterales** permiten alternar entre WarHammer, Katana, Scythe y Chain Blade.
 - El **selector superior** permite elegir el material deseado (Madera, Piedra, Hierro, Oro, Diamante).
-- La lista de ingredientes se actualiza dinámicamente. Hacer clic en **Forjar** cuando todos los materiales estén disponibles.
-- La interfaz preselecciona automáticamente el mejor material encontrado en el inventario.
+- La lista de ingredientes se actualiza dinámicamente. Al tener todos los ingredientes en el inventario, haz clic en **Forjar**.
+- La interfaz preselecciona automáticamente el mejor material encontrado en tu inventario.
 
-**Integración con JEI:** Todas las recetas de la Hammer Forge son visibles en Just Enough Items bajo la categoría Hammer Forge.
+**Integración con JEI:** Todas las recetas de la Lethal Forge son visibles en Just Enough Items bajo la categoría **Lethal Forge**.
 
 ---
 
-## WarHammer
+## WarHammer (Martillo de Guerra)
 
-Arma de control de masas diseñada para inmovilizar grupos de enemigos simultáneamente.
+Arma pesada de control de masas diseñada para aturdir e infligir daño en área.
 
 ### Golpe Crítico — Aturdimiento + Ground Slam
 
@@ -39,33 +45,31 @@ Asestar un **golpe crítico** (atacar mientras se cae) activa dos efectos:
 El objetivo primario recibe el efecto `lethalweaponry:stun`:
 - La velocidad de movimiento se reduce a cero.
 - El movimiento horizontal y el salto quedan completamente bloqueados (la gravedad sigue aplicando).
-- La ruta de navegación y el objetivo de ataque de los mobs se eliminan.
+- La IA de navegación y el objetivo de ataque de los mobs se eliminan.
 - Los jugadores bajo el efecto de aturdimiento no pueden mover la cámara.
 - La rotación del objetivo queda bloqueada en el servidor para evitar desincronización visual.
 - **Nota:** La duración total del efecto de Aturdimiento se reduce en un 50% al aplicarse a jugadores.
 
 **2. Ground Slam (Área de Efecto)**
 Una onda de choque se expande desde el objetivo primario:
-- Todas las entidades dentro del radio configurado reciben daño.
-- Los objetivos secundarios también reciben un efecto de Aturdimiento de menor duración.
+- Todas las entidades dentro del radio configurado reciben daño y un aturdimiento secundario más corto.
 - Partículas de bloques rotos aparecen en función del bloque bajo el punto de impacto.
 - El radio, el daño y la duración del aturdimiento escalan con la distancia de caída si el jugador estaba en el aire.
 
-### Skybreaker (Habilidad Activa)
+### Cancelación Nativa de Caída (Sneak Slam)
+Si caes desde cualquier altura sosteniendo un WarHammer y mantienes presionado **Shift (Sneak)** al tocar el suelo:
+- El daño por caída se **anula por completo**.
+- Se ejecuta automáticamente un Ground Slam de área centrado en tu posición, escalando en potencia según la altura desde la que caíste.
 
-El **Skybreaker** es la habilidad activa del WarHammer. Lanza al jugador hacia arriba y permite una caída potenciada.
+### Skybreaker (Habilidad Activa)
 
 **Activación:** Mantener **Shift** + **Clic Derecho** mirando **hacia arriba** (cámara inclinada más de 45° hacia arriba).
 
 **Efecto:**
-- El jugador es lanzado aproximadamente 15 bloques hacia arriba con impulso direccional desde el vector de visión.
+- El jugador es lanzado aproximadamente 15 bloques hacia arriba con impulso direccional.
 - El daño por caída de este lanzamiento se **cancela automáticamente**.
 - Mientras la inmunidad está activa en el aire, el jugador es inmune al empuje (knockback).
-
-**Aterrizaje — Ground Slam:**
-Si el jugador mantiene **Shift** al aterrizar tras un salto Skybreaker:
-- Se activa un Ground Slam centrado en el **jugador** (no en un objetivo).
-- El radio del slam, el daño y el aturdimiento escalan con la distancia caída.
+- Si mantienes **Shift** al aterrizar, desatas un Ground Slam masivo en el punto de impacto.
 
 **Enfriamiento (Cooldown):** Se rastrea por material en el NBT del ítem. Se muestra en el HUD como la **barra "S"**.
 
@@ -89,9 +93,9 @@ Espada de daño sostenido que acumula pilas de sangrado y permite el control de 
 
 ### Locura y BloodPact (Habilidad Activa)
 
-El BloodPact es la habilidad principal de la Katana. Crea un vínculo sobrenatural entre el portador y los enemigos cercanos.
+El BloodPact crea un vínculo sobrenatural entre el portador y los enemigos cercanos.
 
-**Activación:** Automática al llenar el medidor de Locura (Madness) a 100.
+**Activación:** Al hacer **Clic Derecho** sobre un enemigo con la Katana.
 
 **Qué ocurre al activarlo:**
 - El enemigo objetivo y hasta 2 enemigos cercanos adicionales quedan **vinculados**.
@@ -107,110 +111,96 @@ El BloodPact es la habilidad principal de la Katana. Crea un vínculo sobrenatur
 | Partículas | Partículas de sangre orbitan tanto al jugador como al enemigo |
 
 ### Fatality
-
-Golpear a un enemigo vinculado con la sincronización perfecta (sweet spot) durante un BloodPact desata un ataque devastador.
-- Consume toda tu Locura y daño acumulado en un solo impacto masivo.
-- Te cura un 50% del daño infligido.
+Golpear a un enemigo vinculado durante un BloodPact desata un remate devastador:
+- Consume el daño acumulado en un impacto masivo.
+- Cura al jugador un 50% del daño infligido.
 - Termina el pacto instantáneamente y limpia todas las partículas.
 
 ### Blood Burst
-
-Si el tiempo del pacto expira antes de realizar un Fatality, el daño acumulado a lo largo del combate detona.
-- Las partículas orbitales de sangre vuelan hacia el enemigo, explotando.
-- Otorga una ligera curación al jugador si el objetivo muere por la explosión.
+Si el tiempo del pacto expira antes de realizar un Fatality, el daño acumulado detona en una explosión periódica de sangre.
 
 ### Barrido AoE Mejorado (Sweep)
-
-Mientras usas la Katana, los ataques de barrido normales (cleave) infligen el **100% (1x)** de tu daño base a todos los objetivos secundarios y además les aplica Sangrado.
-
-### Habilidad Ping-Pong (Legado)
-
-Mientras el BloodPact está activo, hacer Clic Derecho hacia un objetivo vinculado lo lanza. Al regresar, puedes golpearlo para aplicar daño extra.
+Los ataques de barrido normales (cleave) de la Katana infligen el **100% (1x)** de tu daño base a todos los objetivos secundarios y les aplica Sangrado.
 
 ### Compatibilidad con SRP
+Por defecto, todo el daño de la Katana ignora las adaptaciones de Scape and Run Parasites. Configurable en `server.json`.
 
-Por defecto, todo el daño de la Katana (ataques básicos, barridos y Sangrado) se aplica usando un tipo especial de daño absoluto que ignora las adaptaciones de Scape and Run Parasites. Esto puede deshabilitarse en la Configuración del Servidor.
+---
+
+## Scythe (Guadaña)
+
+Arma de corte en área y ejecución potenciada por la acumulación de Esencia y proyectiles de corte frontal.
+
+### Scythe Slash (Onda de Corte)
+- **Mecánica:** Al atacar con el cooldown de golpe completo (`>= 0.9F`), se proyecta una onda horizontal física (`EntityScytheSlash`) frente al jugador.
+- **Área:** Corta a todos los enemigos en un arco frontal de 4 bloques de ancho, infligiendo el daño completo del arma.
+
+### Esencia y Lentitud
+- **Lentitud:** Cada impacto con la guadaña aplica Lentitud al enemigo según el material (`slownessDurationTicks`, `slownessLevel`).
+- **Orbes de Esencia (`EntityEssenceOrb`):** Asesinar a un enemigo hace brotar orbes de esencia luminosos que flotan y son absorbidos por el jugador al acercarse, llenando el medidor de Esencia del arma (`maxEssence`).
+- **Knockback Reducido:** Las guadañas cuentan con un modificador de empuje reducido (`knockbackMultiplier`) para mantener a las víctimas agrupadas en el rango de corte.
+
+### E-Dash y Ejecución Instantánea (Habilidad Activa)
+**Activación:** Mantener **Shift** + **Clic Derecho** con la barra de Esencia al máximo (`maxEssence`).
+- **Impulso:** Proyecta al jugador a gran velocidad hacia adelante, consumiendo toda la Esencia.
+- **Ejecución Instantánea:** Todo enemigo en la trayectoria con vida en o por debajo del umbral crítico (`executeThreshold`, ej. 35%) es **ejecutado al instante**, recibiendo daño absoluto que ignora armaduras y resistencias.
+- **Daño + Sangrado:** Enemigos por encima del umbral reciben daño masivo multiplicado (`eDashDamageMultiplier`) y sufren un fuerte efecto de Sangrado.
+
+---
+
+## Chain Blade (Cuchilla de Cadena)
+
+Arma híbrida diseñada para Combate Dual simultáneo, lanzamientos con físicas de cadenas 3D y movilidad táctica.
+
+### Combate Dual Fluido
+- **Clic Izquierdo:** Ataque cuerpo a cuerpo. Si el enfriamiento está listo, lanza la cuchilla de la mano principal.
+- **Clic Derecho:** Lanza la cuchilla de la mano secundaria (offhand) de forma totalmente independiente sin interrumpir la mano principal.
+
+### Lanzamiento y Físicas 3D
+- **Proyectil Físico:** La hoja vuela hacia el cursor con auto-aim suave (`EntityChainBlade`).
+- **Alcance Dinámico (`reach`):** La distancia máxima de vuelo del proyectil está gobernada por la propiedad `reach` de cada material en la configuración.
+- **Tether 3D:** Un cordón físico con cálculos de curva catenaria conecta tu mano con la hoja voladora en tiempo real.
+- **Gancho y Latigazo:** El proyectil engancha al objetivo, lo suspende brevemente y lo jala hacia ti aplicando cargas de Sangrado. Las cuchillas en retorno dañan a cualquier enemigo en su trayectoria.
+- **Modelo Dinámico:** Al lanzar el arma, el modelo en tu mano cambia a un mango de madera hasta que la cuchilla regresa.
+
+### Jump Hit (Habilidad Activa)
+**Activación:** Mantener **Shift** + **Clic Derecho** mientras empuñas dos Cuchillas.
+- **Doble Lanzamiento:** Dispara simultáneamente ambas cuchillas hacia el cursor.
+- **Impacto y Salto:** Al clavar la cuchilla principal en un enemigo, el jugador salta automáticamente **5 bloques de altura** (`motionY ~ 0.9`).
+- **Arrastre Descendente:** El enemigo es arrastrado ferozmente hacia el jugador con una fuerza vertical hacia abajo (`-1.5 Y`), haciendo que pase volando por debajo de tus pies mientras estás en el aire.
+- **Daño x2 Inmediato:** Inflige el doble de daño (`damageMultiplier`) en el momento exacto del impacto.
+- **Aturdimiento (Stun) Retardado:** Tras 20 ticks (1 segundo) de tensión y arrastre, la cuchilla inyecta el efecto de Aturdimiento (`lethalweaponry:stun`) y ambas cuchillas regresan a tus manos.
+
+### Pasivas de Doble Empuñadura (Dual Wielding)
+- **Resolución Óptima de Buffs (`getBestDualWieldStats`):** Empuñar dos cuchillas (incluso de materiales diferentes) aplica el valor más alto entre ambas manos para todas las estadísticas (`lateralSpeedBonus`, `jumpHeightBonus`, `reach`, etc.).
+- **Velocidad Lateral:** Aumenta pasivamente tu velocidad de desplazamiento lateral al esquivar (`lateralSpeedBonus`).
+- **Impulso de Salto:** Aumenta pasivamente la altura del salto normal (`jumpHeightBonus`).
+- **Inmunidad Aérea a Ataques Terrestres:** Estando en el aire, los ataques cuerpo a cuerpo de atacantes situados por debajo de tus pies son cancelados por completo.
+- **Cooldowns en la Cruceta:** Indicadores animados a los lados de la mira central muestran el enfriamiento independiente de cada mano.
 
 ---
 
 ## HUD
 
-Al sostener un WarHammer o Katana, aparece una interfaz de usuario superpuesta en pantalla.
+Al sostener un WarHammer, Katana, Scythe o Chain Blade, aparece una interfaz superpuesta en pantalla.
 
 ### Indicadores de Cooldown
+Cada indicador es un panel de ícono de 24×24 que muestra el arma sostenida:
+- **(sin etiqueta)** (Oscuro): Cooldown de ataque vanilla estándar.
+- **P** (Rojo): Cooldown de habilidad crítica / Ground Slam.
+- **S** (Azul): Cooldown del salto Skybreaker.
 
-Cada indicador es un panel de ícono de 24×24 que muestra el arma sostenida con una superposición de relleno:
+### Cooldown de Cuchillas (Crosshair)
+Al equipar Cuchillas de Cadena, aparecen íconos animados a los lados de la **cruceta central** mostrando el enfriamiento independiente de cada mano.
 
-| Indicador | Color | Significado |
-|---|---|---|
-| (sin etiqueta) | Oscuro | Cooldown de ataque vanilla (Minecraft estándar) |
-| **P** | Rojo | Cooldown del Ground Slam / habilidad crítica |
-| **S** | Azul | Cooldown del salto Skybreaker |
-
-Un borde dorado reemplaza el borde oscuro cuando el cooldown está completamente cargado.
-
-### HUD del BloodPact (solo Katana)
-
-Mientras el BloodPact está activo, información adicional aparece cerca del panel de cooldown:
-- **Locura** — nivel actual de Locura (0–100) debajo de la barra.
-- **Reloj de Sangre** — Temporizador circular (radial) llenándose con sangre indicando duración restante.
-- **Alerta de Ping-Pong** — Alert pulsante "¡GOLPEA!" durante esta fase de legado.
-
-### Posición del HUD
-
-La posición del HUD es configurable en `config/lethalweaponry/client.json`:
-
-| Valor | Posición |
-|---|---|
-| `0` | Parte inferior derecha |
-| `1` | Parte inferior central (sobre la barra de acceso rápido) |
-| `2` | Parte inferior izquierda |
-| `3` | Parte superior derecha |
-| `4` | Parte superior izquierda |
-| `5` | Oculto |
-
----
-
-## Materiales
-
-Ambos tipos de armas están disponibles en cinco materiales, cada uno con estadísticas base diferentes:
-
-| Material | Nivel | Notas |
-|---|---|---|
-| Madera | 1 | Estadísticas más bajas, más fácil de obtener |
-| Piedra | 2 | — |
-| Hierro | 3 | Nivel estándar |
-| Oro | 4 | Alta velocidad, baja durabilidad |
-| Diamante | 5 | Estadísticas más altas |
-
-Todas las estadísticas (daño, velocidad de ataque, durabilidad, cooldowns de habilidades, valores de sangrado, parámetros del BloodPact) son completamente configurables por material en `config/lethalweaponry/items.json`.
+### HUD del BloodPact (Katana)
+Muestra el nivel de Locura (0–100) y el Reloj de Sangre radial indicando la duración restante del pacto.
 
 ---
 
 ## Configuración
 
-Los archivos de configuración se encuentran en `config/lethalweaponry/`. La pantalla de configuración en el juego es accesible desde la lista de mods o mediante el botón **Config** en la pantalla de Changelog. Pasar el ratón por encima de cualquier opción mostrará una descripción corta (tooltip) con información adicional.
-
-### items.json
-Estadísticas de armas y valores de habilidades por material. Ver la [Referencia de Configuración](CONFIGURATION.md) para la lista completa de parámetros.
-
-### server.json
-Toggles globales del servidor y multiplicadores:
-- Habilitar/deshabilitar Aturdimiento, AoE, Sangrado y BloodPact de forma independiente.
-- Activar o desactivar la omisión de adaptación SRP nativa de la Katana.
-- Multiplicadores globales para daño, duración, rango y robo de vida.
-
-### client.json
-Ajustes visuales del cliente:
-- Toggles de partículas y multiplicadores de densidad para los visuales de AoE, sangrado y BloodPact.
-- Posición del overlay del HUD.
-- Selección de idioma de la interfaz (`en` / `es`).
-- Toggle del popup de aviso de desarrollador.
-
----
-
-## Changelog y Guía en el juego
-
-La pantalla de **LW Guide** es accesible desde el menú principal. Muestra las guías de cada arma para fácil referencia. El Changelog también sigue estando disponible bajo la carpeta de `docs/changelogs`.
-
-Cuando hay una actualización disponible, aparece un badge en el pie de página. Hacer clic en él abre la página de descarga del mod.
+Los archivos se encuentran en `config/lethalweaponry/`:
+- **`items.json`:** Estadísticas de armas por material (WarHammer, Katana, Scythe, Chain Blade).
+- **`server.json`:** Toggles lógicos del servidor y multiplicadores globales.
+- **`client.json`:** Partículas, posición del HUD (`0` a `5`), idioma (`es`/`en`) y alertas.

@@ -1,0 +1,83 @@
+{
+	"format_version": "1.12.2",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"particle": "blocks/iron_block",
+		"blade": "blocks/iron_block",
+		"guard": "blocks/obsidian"
+	},
+	"elements": [
+		{
+			"name": "guard",
+			"from": [6, 10, 6],
+			"to": [10, 12, 10],
+			"faces": {
+				"north": {"uv": [0, 0, 4, 2], "texture": "#guard"},
+				"east": {"uv": [0, 0, 4, 2], "texture": "#guard"},
+				"south": {"uv": [0, 0, 4, 2], "texture": "#guard"},
+				"west": {"uv": [0, 0, 4, 2], "texture": "#guard"},
+				"up": {"uv": [0, 0, 4, 4], "texture": "#guard"},
+				"down": {"uv": [0, 0, 4, 4], "texture": "#guard"}
+			}
+		},
+		{
+			"name": "blade_thick_base",
+			"from": [7, 12, 0],
+			"to": [9, 16, 9],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 4], "texture": "#blade"},
+				"east": {"uv": [0, 0, 11, 4], "texture": "#blade"},
+				"south": {"uv": [0, 0, 2, 4], "texture": "#blade"},
+				"west": {"uv": [0, 0, 11, 4], "texture": "#blade"},
+				"up": {"uv": [0, 0, 2, 11], "texture": "#blade"},
+				"down": {"uv": [0, 0, 2, 11], "texture": "#blade"}
+			}
+		},
+		{
+			"name": "blade_curve_1",
+			"from": [7, 10, -3],
+			"to": [9, 14, 0],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 0, 2]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 4], "texture": "#blade"},
+				"east": {"uv": [0, 0, 4, 4], "texture": "#blade"},
+				"south": {"uv": [0, 0, 2, 4], "texture": "#blade"},
+				"west": {"uv": [0, 0, 4, 4], "texture": "#blade"},
+				"up": {"uv": [0, 0, 2, 4], "texture": "#blade"},
+				"down": {"uv": [0, 0, 2, 4], "texture": "#blade"}
+			}
+		},
+		{
+			"name": "blade_tip",
+			"from": [7, 6, -4],
+			"to": [9, 10, -2],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 0, 3]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 4], "texture": "#blade"},
+				"east": {"uv": [0, 0, 3, 4], "texture": "#blade"},
+				"south": {"uv": [0, 0, 2, 4], "texture": "#blade"},
+				"west": {"uv": [0, 0, 3, 4], "texture": "#blade"},
+				"up": {"uv": [0, 0, 2, 3], "texture": "#blade"},
+				"down": {"uv": [0, 0, 2, 3], "texture": "#blade"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [150, 0, 80],
+			"translation": [0, 3, 0]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [150, 0, -80],
+			"translation": [0, 3, 0]
+		},
+		"firstperson_righthand": {
+			"rotation": [-5, 75, -65]
+		},
+		"ground": {
+			"rotation": [90, 0, 0],
+			"translation": [0, 3, 0],
+			"scale": [1.5, 1.5, 1.5]
+		}
+	}
+}

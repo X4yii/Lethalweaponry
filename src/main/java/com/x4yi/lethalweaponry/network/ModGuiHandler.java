@@ -1,6 +1,6 @@
 package com.x4yi.lethalweaponry.network;
-import com.x4yi.lethalweaponry.client.gui.GuiHammerForge;
-import com.x4yi.lethalweaponry.inventory.ContainerHammerForge;
+import com.x4yi.lethalweaponry.client.gui.GuiLethalForge;
+import com.x4yi.lethalweaponry.inventory.ContainerLethalForge;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.IGuiHandler;
@@ -9,14 +9,14 @@ public class ModGuiHandler implements IGuiHandler {
     @Override
     public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
         if (ID == HAMMER_FORGE_GUI) {
-            return new ContainerHammerForge(player.inventory);
+            return new ContainerLethalForge(player.inventory);
         }
         return null;
     }
     @Override
     public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
         if (ID == HAMMER_FORGE_GUI) {
-            return new GuiHammerForge(player);
+            return new GuiLethalForge(player);
         }
         return null;
     }

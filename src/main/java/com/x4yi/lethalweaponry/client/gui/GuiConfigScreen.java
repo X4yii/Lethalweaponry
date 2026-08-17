@@ -16,6 +16,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
     private float savedScrollY = 0;
     private float savedTargetScrollY = 0;
     public String hoveredTooltip = null;
+    private boolean resetConfirm = false;
 
     public GuiConfigScreen(GuiScreen parent) {
         super(parent, "LethalWeaponry - Configuration");
@@ -89,6 +90,29 @@ public class GuiConfigScreen extends GuiBaseScreen {
             }
         };
         windowPanel.addChild(cancelBtn);
+        GuiButton resetBtn = new GuiButton(190, saveY, 110, 18, "Reset to Defaults", () -> {
+            if (!resetConfirm) {
+                resetConfirm = true;
+                playClickSound();
+            } else {
+                playClickSound();
+                ConfigManager.resetAll();
+                resetConfirm = false;
+                initComponents();
+            }
+        }) {
+            @Override
+            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                boolean hovered = isMouseOver(mouseX, mouseY);
+                String display = resetConfirm ? "Are you sure?" : getText();
+                int absX = getAbsoluteX();
+                int absY = getAbsoluteY();
+                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFFFF1744 : 0xFF16161E);
+                drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFFFFFFFF : (resetConfirm ? 0xFFFF1744 : 0xFF2C2C36));
+                drawString(display, absX + (width - mc.fontRenderer.getStringWidth(display)) / 2, absY + 5, hovered ? 0xFFFFFFFF : (resetConfirm ? 0xFFFF1744 : 0xFFFF5252));
+            }
+        };
+        windowPanel.addChild(resetBtn);
         GuiPanel sidebarPanel = new GuiPanel(0, headerHeight + 6, sidebarWidth, totalHeight - headerHeight - footerHeight - 6);
         sidebarPanel.setFlexDirection(FlexDirection.VERTICAL);
         sidebarPanel.setGap(2);

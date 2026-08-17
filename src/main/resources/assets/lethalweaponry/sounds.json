@@ -8,5 +8,15 @@
         "stream": false
       }
     ]
+  },
+  "chain_throw": {
+    "category": "player",
+    "subtitle": "subtitles.lethalweaponry.chain_throw",
+    "sounds": [
+      {
+        "name": "lethalweaponry:chain_throw",
+        "stream": false
+      }
+    ]
   }
 }

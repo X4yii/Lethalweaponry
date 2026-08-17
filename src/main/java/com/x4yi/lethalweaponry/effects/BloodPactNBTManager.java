@@ -23,15 +23,6 @@ public class BloodPactNBTManager {
         nbt.setFloat("accumulatedDamage", effect.getAccumulatedDamage());
         nbt.setFloat("storedBurstDamage", effect.getStoredBurstDamage());
         nbt.setFloat("aoeAttackSize", effect.getAoeAttackSize());
-        nbt.setInteger("pingPongTargetId", effect.getPingPongTargetId());
-        nbt.setInteger("pingPongTimer", effect.getPingPongTimer());
-        nbt.setInteger("pingPongPhase", effect.getPingPongPhase());
-        Vec3d dir = effect.getPingPongDirection();
-        if (dir != null) {
-            nbt.setDouble("ppDirX", dir.x);
-            nbt.setDouble("ppDirY", dir.y);
-            nbt.setDouble("ppDirZ", dir.z);
-        }
         return nbt;
     }
     public static void deserializeNBT(BloodPactEffect effect, NBTTagCompound nbt) {
@@ -59,13 +50,5 @@ public class BloodPactNBTManager {
         effect.setAccumulatedDamage(nbt.hasKey("accumulatedDamage") ? nbt.getFloat("accumulatedDamage") : 0.0f);
         effect.setStoredBurstDamage(nbt.hasKey("storedBurstDamage") ? nbt.getFloat("storedBurstDamage") : 0.0f);
         effect.setAoeAttackSize(nbt.hasKey("aoeAttackSize") ? nbt.getFloat("aoeAttackSize") : 1.5f);
-        effect.setPingPongTargetId(nbt.hasKey("pingPongTargetId") ? nbt.getInteger("pingPongTargetId") : -1);
-        effect.setPingPongTimer(nbt.hasKey("pingPongTimer") ? nbt.getInteger("pingPongTimer") : 0);
-        effect.setPingPongPhase(nbt.hasKey("pingPongPhase") ? nbt.getInteger("pingPongPhase") : 0);
-        if (nbt.hasKey("ppDirX")) {
-            effect.setPingPongDirection(new Vec3d(nbt.getDouble("ppDirX"), nbt.getDouble("ppDirY"), nbt.getDouble("ppDirZ")));
-        } else {
-            effect.setPingPongDirection(null);
-        }
     }
 }

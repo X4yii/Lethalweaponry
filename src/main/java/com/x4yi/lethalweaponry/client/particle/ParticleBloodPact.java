@@ -19,24 +19,22 @@ public class ParticleBloodPact extends Particle {
     private final float heightSpeed;
     private int madness;
     private int burstTimer;
-    private boolean pingPongActive;
     private boolean isExplosion = false;
     public void setBurstTimer(int timer) { this.burstTimer = timer; }
     public void setTargetEnemy(Entity enemy) { this.targetEnemy = enemy; }
     public Entity getTargetPlayer() { return this.targetPlayer; }
     public final LinkedList<Vec3d> trailPositions = new LinkedList<>();
     public static final int MAX_TRAIL_LENGTH = 15;
-    public ParticleBloodPact(World worldIn, Entity targetPlayer, Entity targetEnemy, float baseRadius, int madness, int burstTimer, boolean pingPongActive) {
-        this(worldIn, targetPlayer, targetEnemy, baseRadius, madness, burstTimer, pingPongActive, false);
+    public ParticleBloodPact(World worldIn, Entity targetPlayer, Entity targetEnemy, float baseRadius, int madness, int burstTimer) {
+        this(worldIn, targetPlayer, targetEnemy, baseRadius, madness, burstTimer, false);
     }
-    public ParticleBloodPact(World worldIn, Entity targetPlayer, Entity targetEnemy, float baseRadius, int madness, int burstTimer, boolean pingPongActive, boolean isExplosion) {
+    public ParticleBloodPact(World worldIn, Entity targetPlayer, Entity targetEnemy, float baseRadius, int madness, int burstTimer, boolean isExplosion) {
         super(worldIn, targetPlayer.posX, targetPlayer.posY + targetPlayer.height / 2.0D, targetPlayer.posZ);
         this.targetPlayer = targetPlayer;
         this.targetEnemy = targetEnemy;
         this.baseRadius = baseRadius;
         this.madness = madness;
         this.burstTimer = burstTimer;
-        this.pingPongActive = pingPongActive;
         this.particleMaxAge = isExplosion ? 60 + rand.nextInt(20) : 999999;
         this.particleScale = 0.5f + rand.nextFloat() * 0.5f;
         this.currentAngle = rand.nextFloat() * (float) Math.PI * 2.0f;
@@ -76,15 +74,9 @@ public class ParticleBloodPact extends Particle {
             this.setExpired();
             return;
         }
-        if (pingPongActive) {
-            this.particleRed = 1.0f;
-            this.particleGreen = 0.5f;
-            this.particleBlue = 0.0f;
-        } else {
-            this.particleRed = 1.0f;
-            this.particleGreen = 0.0f;
-            this.particleBlue = 0.0f;
-        }
+        this.particleRed = 1.0f;
+        this.particleGreen = 0.0f;
+        this.particleBlue = 0.0f;
         if (this.isExplosion) {
             this.motionY -= 0.04D * (double)this.particleGravity;
             this.motionX *= 0.98D;

@@ -1,5 +1,5 @@
 package com.x4yi.lethalweaponry.proxy;
-import com.x4yi.lethalweaponry.event.HammerCombatHandler;
+import com.x4yi.lethalweaponry.event.handler.*;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -9,7 +9,11 @@ public class CommonProxy {
     public void preInit(FMLPreInitializationEvent event) {
     }
     public void init(FMLInitializationEvent event) {
-        MinecraftForge.EVENT_BUS.register(new HammerCombatHandler());
+        MinecraftForge.EVENT_BUS.register(new StatusEffectHandler());
+        MinecraftForge.EVENT_BUS.register(new ScytheCombatHandler());
+        MinecraftForge.EVENT_BUS.register(new ChainBladeCombatHandler());
+        MinecraftForge.EVENT_BUS.register(new SkybreakerCombatHandler());
+        MinecraftForge.EVENT_BUS.register(new KatanaCombatHandler());
     }
     public void postInit(FMLPostInitializationEvent event) {
         com.x4yi.lethalweaponry.crafting.HammerRecipeManager.loadRecipes();

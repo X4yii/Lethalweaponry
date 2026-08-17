@@ -9,6 +9,17 @@ item.lethalweaponry.katana_stone.name=Katana de Piedra
 item.lethalweaponry.katana_iron.name=Katana de Hierro
 item.lethalweaponry.katana_gold.name=Katana de Oro
 item.lethalweaponry.katana_diamond.name=Katana de Diamante
+item.lethalweaponry.scythe_wood.name=Guadaña de Madera
+item.lethalweaponry.scythe_stone.name=Guadaña de Piedra
+item.lethalweaponry.scythe_iron.name=Guadaña de Hierro
+item.lethalweaponry.scythe_gold.name=Guadaña de Oro
+item.lethalweaponry.scythe_diamond.name=Guadaña de Diamante
+
+item.lethalweaponry.chainblade_wood.name=Cuchillas Encadenadas de Madera
+item.lethalweaponry.chainblade_stone.name=Cuchillas Encadenadas de Piedra
+item.lethalweaponry.chainblade_iron.name=Cuchillas Encadenadas de Hierro
+item.lethalweaponry.chainblade_gold.name=Cuchillas Encadenadas de Oro
+item.lethalweaponry.chainblade_diamond.name=Cuchillas Encadenadas de Diamante
 
 itemGroup.lethalweaponry.hammers=Lethal Weaponry
 

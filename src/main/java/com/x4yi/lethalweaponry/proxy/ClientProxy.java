@@ -1,4 +1,5 @@
 package com.x4yi.lethalweaponry.proxy;
+import com.x4yi.lethalweaponry.LethalWeaponry;
 import com.x4yi.lethalweaponry.client.gui.GuiConfigScreen;
 import com.x4yi.lethalweaponry.client.input.ModKeybinds;
 import com.x4yi.lethalweaponry.client.particle.HammerParticleFactory;
@@ -24,6 +25,13 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.item.Item;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.fml.client.registry.RenderingRegistry;
+import com.x4yi.lethalweaponry.entity.EntityChainBlade;
+import com.x4yi.lethalweaponry.client.render.RenderChainBlade;
+import com.x4yi.lethalweaponry.entity.EntityEssenceOrb;
+import com.x4yi.lethalweaponry.client.render.entity.RenderEssenceOrb;
+import com.x4yi.lethalweaponry.entity.EntityScytheSlash;
+import com.x4yi.lethalweaponry.client.render.entity.RenderScytheSlash;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -36,6 +44,9 @@ public class ClientProxy extends CommonProxy {
         super.preInit(event);
         MinecraftForge.EVENT_BUS.register(this);
         ModKeybinds.register();
+        RenderingRegistry.registerEntityRenderingHandler(EntityChainBlade.class, manager -> new RenderChainBlade(manager, ModItems.chainblade_projectile));
+        RenderingRegistry.registerEntityRenderingHandler(EntityEssenceOrb.class, new RenderEssenceOrb.Factory());
+        RenderingRegistry.registerEntityRenderingHandler(EntityScytheSlash.class, new RenderScytheSlash.Factory());
         try {
             java.lang.reflect.Field field;
             try {
@@ -56,6 +67,7 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
         MinecraftForge.EVENT_BUS.register(new HammerClientHandler());
         MinecraftForge.EVENT_BUS.register(new GuiSkillOverlay());
+        MinecraftForge.EVENT_BUS.register(new com.x4yi.lethalweaponry.client.gui.overlay.GuiChainBladeCooldown());
         MinecraftForge.EVENT_BUS.register(new com.x4yi.lethalweaponry.event.MainMenuHandler());
         MinecraftForge.EVENT_BUS.register(ModKeybinds.class);
         registerParticles();
@@ -69,7 +81,7 @@ public class ClientProxy extends CommonProxy {
         for (Item item : ModItems.WARHAMMERS.values()) {
             if (item != null) {
                 String domain = item.getRegistryName().getResourceDomain();
-                String path = item.getRegistryName().getResourcePath().replace("_", "");
+                String path = "warhammer/" + item.getRegistryName().getResourcePath().replace("_", "");
                 ModelLoader.setCustomModelResourceLocation(item, 0,
                         new ModelResourceLocation(new net.minecraft.util.ResourceLocation(domain, path), "inventory"));
             }
@@ -77,11 +89,29 @@ public class ClientProxy extends CommonProxy {
         for (Item item : ModItems.KATANAS.values()) {
             if (item != null) {
                 String domain = item.getRegistryName().getResourceDomain();
-                String path = item.getRegistryName().getResourcePath().replace("_", "");
+                String path = "katana/" + item.getRegistryName().getResourcePath().replace("_", "");
                 ModelLoader.setCustomModelResourceLocation(item, 0,
                         new ModelResourceLocation(new net.minecraft.util.ResourceLocation(domain, path), "inventory"));
             }
         }
+        for (Item item : ModItems.SCYTHES.values()) {
+            if (item != null) {
+                String domain = item.getRegistryName().getResourceDomain();
+                String path = "scythe/" + item.getRegistryName().getResourcePath().replace("_", "");
+                ModelLoader.setCustomModelResourceLocation(item, 0,
+                        new ModelResourceLocation(new net.minecraft.util.ResourceLocation(domain, path), "inventory"));
+            }
+        }
+        for (Item item : ModItems.CHAINBLADES.values()) {
+            if (item != null) {
+                String domain = item.getRegistryName().getResourceDomain();
+                String path = "chainblade/" + item.getRegistryName().getResourcePath().replace("_", "");
+                ModelLoader.setCustomModelResourceLocation(item, 0,
+                        new ModelResourceLocation(new net.minecraft.util.ResourceLocation(domain, path), "inventory"));
+            }
+        }
+        ModelLoader.setCustomModelResourceLocation(ModItems.chainblade_projectile, 0,
+                new ModelResourceLocation(new net.minecraft.util.ResourceLocation(LethalWeaponry.MODID, "chainblade/chainblade_projectile"), "inventory"));
     }
     private void registerParticles() {
         net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().effectRenderer.registerParticle(
@@ -126,6 +156,8 @@ public class ClientProxy extends CommonProxy {
                 JsonObject serverObj = new JsonParser().parse(serverJson).getAsJsonObject();
                 WarHammerConfig.parse(itemsObj);
                 KatanaConfig.parse(itemsObj);
+                com.x4yi.lethalweaponry.config.ScytheConfig.parse(itemsObj);
+                com.x4yi.lethalweaponry.config.ChainBladeConfig.parse(itemsObj);
                 ServerConfig.parse(serverObj);
             } catch (Exception e) {
                 e.printStackTrace();

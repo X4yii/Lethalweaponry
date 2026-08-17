@@ -1,138 +1,107 @@
 # Technical Specifications & Formulas
 
-Comprehensive formulas, attribute modifiers, physics calculations, and packet specifications for **Hammers Unbound**.
+Comprehensive equations, attribute modifiers, impact physics, and networking architecture for **LethalWeaponry**.
 
 ---
 
-##  Bleeding Mechanics
+## 1. Bleeding Mechanics
 
-Processed on entities via `IBleedingCapability`. The bleed stack level ($L$) dictates three values: tick damage, duration, and tick interval.
+Computed via `IBleedingCapability`. The bleed stack level ($L$) dictates periodic damage, decay rates, and tick intervals.
 
-### 1. Tick Damage Calculation
-
+### Damage Per Tick Equation
 $$\text{Damage} = \text{damagePerLevel} \times \left(0.5 + 0.25 \times (L - 1)\right)$$
 
-### 2. Duration / Decay Calculation
+### Duration & Decay
 When `ticksUntilDecay` reaches zero, $L$ decreases by 1 and the timer resets:
-
 $$\text{ticksUntilDecay} = \text{baseDuration} \times \max\left(0.4, \; 2.0 - (L - 1) \times 0.3\right)$$
 
-### 3. Damage Tick Interval Calculation
-Controls the frequency of bleeding damage ticks:
-
+### Damage Tick Interval
 $$\text{ticksUntilDamage} = \max\left(5, \; \text{configTickInterval} \times \text{multiplier}\right)$$
 
-Where the multiplier is determined by:
+Where multiplier evaluates to:
 *   **Level 1:** $\times 4.0$
 *   **Level 2:** $\times 2.5$
 *   **Level 3:** $\times 1.5$
 *   **Level 4:** $\times 1.0$
-*   **Level 5+:** $\max\left(0.5, \; 1.0 - (L - 4) \times 0.1\right)$ (capped at a minimum of $\times 0.5$ at Level 9)
+*   **Level 5+:** $\max\left(0.5, \; 1.0 - (L - 4) \times 0.1\right)$ (minimum $\times 0.5$ at Level 9)
 
 ---
 
-##  Stun Mechanics
+## 2. Stun Mechanics
 
-Applied via the `lethalweaponry:stun` potion effect. Implemented server-side and client-side:
+Applied under `lethalweaponry:stun`.
 
-### 1. Server-Side Physics & AI Overrides
-*   **Attributes:** Applies a modifier on `SharedMonsterAttributes.MOVEMENT_SPEED` of $-100\%$ (Value: `-1.0D`, Operation: `2`).
-*   **Motion:** In `LivingUpdateEvent`, locks motion axes:
+### Server-Side Physics & AI
+*   **Attribute:** Modifies `SharedMonsterAttributes.MOVEMENT_SPEED` by $-100\%$ (Value: `-1.0D`, Operation: `2`).
+*   **Motion:** In `LivingUpdateEvent`, zeroes horizontal motion:
     *   `motionX = 0.0D`, `motionZ = 0.0D`
-    *   `motionY = \min(motionY, 0.0D)` (allows falling, prevents upward vertical velocity)
-*   **AI:** Triggers `living.getNavigator().clearPath()` and `living.setAttackTarget(null)`.
-*   **Angle Lock:** Entity rotation angles (`rotationYaw`, `rotationPitch`, etc.) are saved in NBT and forced back on update to prevent packet desynchronization.
+    *   `motionY = \min(motionY, 0.0D)` (allows gravitational fall, blocks jumping)
+*   **Mob AI:** Clears pathfinding navigator (`clearPath()`) and targets (`setAttackTarget(null)`).
+*   **Rotation:** Yaw and pitch angles are locked server-side and enforced via NBT.
 
-### 2. Client-Side Mouse Override
-*   **Mouse Capture:** `StunMouseHelper` replaces the default `MouseHelper`.
-*   **Interception:** Overrides `mouseXYChange()` to set raw mouse `deltaX = 0` and `deltaY = 0` when the stun potion is active, disabling camera looking.
-
----
-
-##  Skybreaker Mechanics (WarHammer)
-
-Triggered via `PacketSkybreaker` (client → server). Processed by `WarHammerItem.performSkybreaker()`.
-
-### 1. Leap Physics
-
-$$motionY = 2.0, \quad motionX = look_x \times 1.5, \quad motionZ = look_z \times 1.5$$
-
-The flag `SkybreakerImmunity` is set on the entity's data, which:
-*   **Cancels `LivingFallEvent`** to prevent fall damage.
-*   **Cancels `LivingKnockBackEvent`** to prevent mid-air knockback.
-
-### 2. Ground Slam on Landing
-Triggered by `LivingFallEvent` when `SkybreakerImmunity` is active and the player is sneaking:
-
-$$slamRadius = baseRadius \times 0.5 + fallDistance \times 0.25$$
-$$slamDamage = baseDamage \times 0.5 + fallDistance \times 0.5$$
-$$slamStun = (int)(baseStunDuration \times 0.5 + fallDistance \times 5.0)$$
-
-### 3. Critical Hit Bonus
-If the player was falling (`fallDistance > 0`) at the time of a critical hit:
-
-$$extraRadius = fallDistance \times 0.5$$
-$$extraDamage = fallDistance \times 1.0$$
-$$extraStun = (int)(fallDistance \times 10)$$
+### Client-Side Mouse Override
+*   `StunMouseHelper` intercepts `mouseXYChange()` to set raw mouse deltas to `deltaX = 0` and `deltaY = 0` while stunned.
 
 ---
 
-##  BloodPact Mechanics
+## 3. BloodPact Mechanics
 
-Tracked on the player using `IBloodPactCapability`.
+Stored on the player via `IBloodPactCapability`.
 
-### 1. Attribute Modifiers
-UUID modifiers applied to the player proportional to their **Madness** ($M$, ranges 0–100):
+### Madness-Based Modifiers ($M$, 0 to 100)
+*   **Movement Speed:** $\text{Boost} = \left(\frac{M}{100.0}\right) \times 0.20$ (Operation: `2`, up to $+20\%$).
+*   **Attack Speed:** $\text{Boost} = \left(\frac{M}{100.0}\right) \times 0.50$ (Operation: `2`, up to $+50\%$).
+*   **Reach Distance:** $+1.0D$ constant (Operation: `0`).
 
-*   **Movement Speed:**
-    *   **UUID:** `6d7f022b-2a71-46ab-a021-e0e56b4685ff`
-    *   **Equation:** $\text{Bonus} = \left(\frac{M}{100.0}\right) \times 0.20$ (Operation: `2`, up to $+20\%$).
-*   **Attack Speed:**
-    *   **UUID:** `a1b6a7b3-c15c-4d57-b088-348f9fa4ea88`
-    *   **Equation:** $\text{Bonus} = \left(\frac{M}{100.0}\right) \times 0.50$ (Operation: `2`, up to $+50\%$).
-*   **Attack Reach:**
-    *   **UUID:** `2d7d8e6a-5a91-4d37-88cc-f5e94b26715f`
-    *   **Equation:** $+1.0D$ constant (Operation: `0`).
-
-### 2. Physics Fields
-*   **Attraction (Linked Mobs):**
-    Adds acceleration towards the player:
-    
+### Blood Field Physics
+*   **Attraction (Linked Targets):**
     $$\Delta v = \text{attractionForce} \times \text{Normalize}(\vec{pos}_{\text{player}} - \vec{pos}_{\text{mob}})$$
-    
-    If the mob is a pathfinding entity, forces a target path destination with speed `1.25D`.
-*   **Repulsion (Non-Linked Mobs):**
-    For mobs inside the `fieldRadius` ($R$):
-    
+*   **Repulsion (Non-Linked Enemies within radius $R$):**
     $$\text{force} = \left(\frac{R - \text{dist}}{R}\right) \times \text{repulsionForce}$$
     $$\Delta v_x = \text{force} \times \frac{dx}{\text{dist}}, \quad \Delta v_z = \text{force} \times \frac{dz}{\text{dist}}, \quad v_y = \max(v_y, 0.08D)$$
 
-### 3. Burst Mechanic
-Every 200 ticks (10s), detonations deal magic damage:
-
+### Blood Burst Explosion
 $$\text{Burst Damage} = \frac{\text{accumulatedDamage}}{3.0}$$
-
-### 4. Ping-Pong Skill
-
-#### Phase 1 — Ping (timer: 8 ticks)
-*   **Velocity:** $mob.motion = direction \times 1.5D$ (where $direction$ is the player's normalized look vector at cast time)
-*   **Block Collision:** A raycast is performed each tick from the mob's center to its projected position. On a `BLOCK` hit:
-    *   $impactDamage = attackDamage \times 0.8$
-    *   Immediately transitions to Phase 2.
-
-#### Phase 2 — Pong (timer: 20 ticks)
-*   **Pull vector:** $\vec{pull} = \text{Normalize}(\vec{pos}_{\text{player\_eye}} - \vec{pos}_{\text{mob\_eye}})$
-*   **Velocity:** $mob.motion = \vec{pull} \times 1.8D$
-*   **Arrival condition:** If $dist(mob, player) < 1.5D$:
-    *   $finalDamage = attackDamage \times 1.2$
-    *   `cancelPingPong()`
-*   **Hit during Pong (`LivingHurtEvent`):** Damage multiplied by $\times 1.5$; `startPingPong()` is called again.
 
 ---
 
-##  Katana Sweep
+## 4. Scythe Mechanics — Slash Wave, Essence & E-Dash
+ 
+### Slash Wave (`EntityScytheSlash`)
+Triggered in `onEntitySwing` when `player.getCooledAttackStrength() >= 0.9F`. Creates a 4.0 × 1.0 × 1.5 block frontal bounding box dealing full weapon attack damage.
 
-Secondary sweep damage from the Katana is intercepted in the `LivingHurtEvent`.
-1.  **Sweep Condition:** Verifies if the damage received (`event.getAmount()`) by a secondary entity matches the vanilla sweep calculation (`1.0F + EnchantmentHelper.getSweepingDamageRatio(player) * baseDamage`).
-2.  **Damage Modifier:** If the condition is met, the sweep damage is overridden to `baseDamage * 2.0F`.
-3.  **Effect Application:** Immediately executes `applyBleeding(target)` on all targets hit by this amplified sweep damage.
+### Essence Orbs (`EntityEssenceOrb`)
+Spawned in `onLivingDeath` when slain with a Scythe. Orbs gravitate toward the player within an 8-block radius, awarding `essencePerHit * 3` essence points.
+
+### E-Dash & Execution
+Directional velocity boost `motion = look * 2.0`. If $\text{currentHp} / \text{maxHp} \le \text{executeThreshold}$, deals absolute execution damage:
+$$\text{Execution Damage} = \text{maxHp} \times 10.0$$
+Otherwise, deals $\text{baseDamage} \times \text{eDashDamageMultiplier}$ and applies Bleeding.
+
+---
+
+## 5. Chain Blade Mechanics — 3D Physics & Jump Hit
+
+### Homing Calculation
+Projectiles dynamically adjust trajectory toward targets within view angle:
+$$\vec{d}_{\text{new}} = \text{Normalize}\left(\vec{d}_{\text{current}} \times (1 - \alpha) + \vec{d}_{\text{target}} \times \alpha\right) \times |\vec{v}_{\text{current}}|$$
+Where $\alpha = 0.40$ (homing strength).
+
+### Reach & Return
+Projectiles automatically return when:
+$$\text{distance}^2(\text{thrower}, \text{projectile}) \ge \text{reach}^2$$
+
+### Jump Hit Physics
+When the primary blade strikes an entity:
+*   **Player Upward Leap (5 blocks):**
+    $$v_y = \sqrt{0.16 \times (1.25 + \text{jumpHeightBonus})}$$
+*   **Target Downward Pulldown:**
+    $$\vec{v}_{\text{mob}} = \text{Normalize}(\vec{pos}_{\text{player}} - \vec{pos}_{\text{mob}}) \times 2.0, \quad v_{y,\text{mob}} = -1.5D$$
+*   **Damage & Stun:** $\text{Damage} = \text{baseDamage} \times \text{damageMultiplier}$, Stun injected at 20 ticks.
+
+---
+
+## 6. Lethal Forge — Dynamic Geometry & RayTracing
+
+*   **Collision Boxes:** Extracted dynamically at startup by parsing `from`/`to` element coordinates in `lethal_forge.json`.
+*   **Hollow RayTracing:** `collisionRayTrace` iterates all individual component boxes, enabling precise crosshair targeting through the empty spaces between the forge's pillars.

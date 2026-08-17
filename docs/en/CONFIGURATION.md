@@ -1,6 +1,6 @@
-# Configuration Reference: Hammers Unbound
+# Configuration Reference: LethalWeaponry
 
-Configurations are located in:
+Configuration files are located in:
 
 ```text
 config/lethalweaponry/
@@ -12,89 +12,113 @@ config/lethalweaponry/
 
 | File | Scope | Purpose |
 | --- | --- | --- |
-| `items.json` | Balance | Weapon statistics (damage, speed, durability) and base values per material. |
+| `items.json` | Balance | Weapon statistics (damage, attack speed, durability) and base skill parameters per material for WarHammer, Katana, Scythe, and Chain Blade. |
 | `server.json` | Server | Mechanics toggles and global gameplay multipliers. |
-| `client.json` | Client | Particles, UI HUD overlay position, language, and warnings. |
+| `client.json` | Client | Particle rendering, HUD positioning, language selection, and UI alerts. |
 
 ---
 
 ## `items.json`
 
-Holds properties for each material (`wood`, `stone`, `iron`, `gold`, `diamond`) for both `warhammer` and `katana` types.
+Contains properties for each material tier (`wood`, `stone`, `iron`, `gold`, `diamond`) organized by weapon type.
+
+### Common Base Properties
+*   **`baseDamage`** *(float)*: Base attack damage.
+*   **`attackSpeed`** *(float)*: Base attack speed.
+*   **`durability`** *(int)*: Maximum durability.
+*   **`skillCooldownSeconds`** *(float)*: Primary skill cooldown in seconds.
 
 ### `warhammer` Properties
-*   **`baseDamage`** *(float)*: Base weapon damage.
-*   **`attackSpeed`** *(float)*: Attack speed value.
-*   **`durability`** *(int)*: Maximum durability.
-*   **`skillCooldownSeconds`** *(float)*: Cooldown of critical Ground Slam.
 *   **`abilities`**:
-    *   **`stunDurationSeconds`** *(float)*: Primary Stun duration.
-    *   **`stunAmplifier`** *(int)*: Stun potion level.
-    *   **`aoeRadius`** *(float)*: Slam radius.
-    *   **`aoeDamage`** *(float)*: Slam damage.
-    *   **`aoeStunDurationSeconds`** *(float)*: Secondary Stun duration.
-    *   **`aoeStunAmplifier`** *(int)*: Secondary Stun potion level.
+    *   **`stunDurationSeconds`** *(float)*: Primary target stun duration.
+    *   **`stunAmplifier`** *(int)*: Potion level for primary stun.
+    *   **`aoeRadius`** *(float)*: Ground Slam radius.
+    *   **`aoeDamage`** *(float)*: Ground Slam damage.
+    *   **`aoeStunDurationSeconds`** *(float)*: Secondary target stun duration.
+    *   **`aoeStunAmplifier`** *(int)*: Potion level for secondary stun.
 
 ### `katana` Properties
-*   **`baseDamage`**, **`attackSpeed`**, **`durability`**, **`skillCooldownSeconds`**: Same as WarHammer.
 *   **`bleeding`**:
-    *   **`maxLevels`** *(int)*: Max bleed stacks.
-    *   **`baseDurationSeconds`** *(float)*: Bleed stack duration.
-    *   **`damagePerLevel`** *(float)*: Bleed tick damage.
-    *   **`tickIntervalSeconds`** *(float)*: Seconds between bleed ticks.
-    *   **`decaySeconds`** *(float)*: Stack decay duration.
+    *   **`maxLevels`** *(int)*: Max bleeding stacks.
+    *   **`baseDurationSeconds`** *(float)*: Stack duration.
+    *   **`damagePerLevel`** *(float)*: Periodic damage per stack level.
+    *   **`tickIntervalSeconds`** *(float)*: Interval between damage ticks.
+    *   **`decaySeconds`** *(float)*: Duration before stacks decay.
 *   **`bloodPact`**:
-    *   **`range`** *(float)*: Maximum link activation range.
-    *   **`drainPercent`** *(float)*: Percentage of damage converted to lifesteal (0.0 to 1.0).
-    *   **`tetherBreakDistance`** *(float)*: Distance at which the link breaks.
+    *   **`range`** *(float)*: Max range to establish tether.
+    *   **`drainPercent`** *(float)*: Percentage of damage converted to healing (0.0 to 1.0).
+    *   **`tetherBreakDistance`** *(float)*: Max distance before tether snaps.
     *   **`maxTargets`** *(int)*: Max linked targets (capped at 3).
-    *   **`fieldRadius`** *(float)*: Repulsion field radius.
-    *   **`repulsionForce`** *(float)*: Repulsion physics force.
-    *   **`attractionForce`** *(float)*: Attraction pull force.
-    *   **`baseDurationSeconds`** *(float)*: Pact base duration.
-    *   **`hitBonusSeconds`** *(float)*: Time added to pact duration on hit.
-    *   **`damagePenaltySeconds`** *(float)*: Time deducted from pact duration when hit.
-    *   **`aoeAttackSize`** *(float)*: Frontal sweep AABB collision box size.
+    *   **`fieldRadius`** *(float)*: Radius of the repulsion field.
+    *   **`repulsionForce`** *(float)*: Physical push force on non-linked mobs.
+    *   **`attractionForce`** *(float)*: Physical pull force toward linked targets.
+    *   **`baseDurationSeconds`** *(float)*: Base pact duration.
+    *   **`hitBonusSeconds`** *(float)*: Extra time awarded per hit.
+    *   **`damagePenaltySeconds`** *(float)*: Time deducted when hit by linked targets.
+    *   **`aoeAttackSize`** *(float)*: AABB collision size for cleave.
+    *   **`fatalityMultiplier`** *(float)*: Damage multiplier on successful Fatality.
+
+### `scythe` Properties
+*   **`scythe`**:
+    *   **`maxEssence`** *(int)*: Max essence capacity.
+    *   **`essencePerKill`** *(int)*: Essence gained per kill.
+    *   **`essencePerHit`** *(int)*: Essence gained per hit.
+    *   **`executeThreshold`** *(float)*: HP threshold for instant execution (e.g. `0.35` = 35% HP).
+    *   **`slownessDurationTicks`** *(int)*: Slowness duration applied on hit.
+    *   **`slownessLevel`** *(int)*: Slowness amplifier.
+
+### `chainblade` Properties
+*   **`chainblade`**:
+    *   **`reach`** *(float)*: Max travel range in blocks before projectile returns.
+    *   **`pullForce`** *(float)*: Pull force applied to hooked enemies.
+    *   **`jumpHeightBonus`** *(float)*: Jump boost height bonus when dual-wielding.
+    *   **`stunDurationTicks`** *(int)*: Stun duration applied during Jump Hit skill.
+    *   **`damageMultiplier`** *(float)*: Impact damage multiplier for Jump Hit.
+    *   **`lateralSpeedBonus`** *(float)*: Lateral strafe movement speed multiplier.
 
 ---
 
 ## `server.json`
 
-Global settings synchronized on the server.
+Server-side logical toggles and multipliers.
 
 ### `warhammer`
-*   **`stunDurationMultiplier`** *(float, default: 1.0)*: Multiplier for primary and secondary stun durations.
-*   **`enableAOE`** *(boolean, default: true)*: Toggles ground slam damage.
-*   **`enableStun`** *(boolean, default: true)*: Toggles stun potion application.
-*   **`serverAoeParticleSyncDistance`** *(double, default: 64.0)*: Range for syncing impact particles.
+*   **`stunDurationMultiplier`** *(float, default: 1.0)*: Stun duration multiplier.
+*   **`enableAOE`** *(boolean, default: true)*: Enables Ground Slam shockwave.
+*   **`enableStun`** *(boolean, default: true)*: Enables Stun status effect.
+*   **`serverAoeParticleSyncDistance`** *(double, default: 64.0)*: Particle sync distance.
 
 ### `katana`
-*   **`bleedingDamageMultiplier`** *(float, default: 1.0)*: Multiplies tick damage.
-*   **`bleedingDurationMultiplier`** *(float, default: 1.0)*: Multiplies stack duration.
-*   **`bloodPactRangeMultiplier`** *(float, default: 1.0)*: Multiplies link and break distances.
-*   **`bloodPactDrainMultiplier`** *(float, default: 1.0)*: Multiplies lifesteal healing.
-*   **`enableBleeding`** *(boolean, default: true)*: Toggles bleeding mechanics.
-*   **`enableBloodPact`** *(boolean, default: true)*: Toggles link ability.
+*   **`bleedingDamageMultiplier`** *(float, default: 1.0)*: Multiplies bleed damage.
+*   **`bleedingDurationMultiplier`** *(float, default: 1.0)*: Multiplies bleed duration.
+*   **`bloodPactRangeMultiplier`** *(float, default: 1.0)*: Multiplies tether range.
+*   **`bloodPactDrainMultiplier`** *(float, default: 1.0)*: Multiplies lifesteal.
+*   **`enableBleeding`** *(boolean, default: true)*: Enables Bleeding.
+*   **`enableBloodPact`** *(boolean, default: true)*: Enables BloodPact.
+*   **`enableSRPBypass`** *(boolean, default: true)*: Bypasses Scape and Run Parasites adaptations.
+
+### `chainblade`
+*   **`chainBladeEnableJumpHit`** *(boolean, default: true)*: Enables Jump Hit active skill.
 
 ---
 
 ## `client.json`
 
-Local configuration for client rendering.
+Client-side visual and UI preferences.
 
 ### `aoeParticles`
-*   **`aoeEnabled`** *(boolean, default: true)*: Toggles slam particles.
-*   **`aoeParticleCountMultiplier`** *(float, default: 1.0)*: Slams particle count.
-*   **`aoeParticleDensityMultiplier`** *(float, default: 1.0)*: Concentrates particles.
-*   **`aoeHeightMultiplier`** *(float, default: 1.0)*: Vertical height and speed of particles.
+*   **`aoeEnabled`** *(boolean, default: true)*: Enables Ground Slam debris.
+*   **`aoeParticleCountMultiplier`** *(float, default: 1.0)*: Particle count multiplier.
+*   **`aoeParticleDensityMultiplier`** *(float, default: 1.0)*: Particle density multiplier.
+*   **`aoeHeightMultiplier`** *(float, default: 1.0)*: Upward debris velocity.
 
 ### `combatVisuals`
-*   **`bloodPactEnabled`** *(boolean, default: true)*: Toggles visual link tethers.
+*   **`bloodPactEnabled`** *(boolean, default: true)*: Enables tether visual lines.
 *   **`bloodPactParticleCount`** *(int, default: 5)*: Orbiting blood particle density.
-*   **`bleedingParticleEnabled`** *(boolean, default: true)*: Toggles bleeding splashes.
+*   **`bleedingParticleEnabled`** *(boolean, default: true)*: Enables bleed splash particles.
 
 ### `ui`
-*   **`uiOverlayPosition`** *(int, default: 0)*: HUD Position (`0`: Bottom Left, `1`: Bottom Right, `2`: Top Left, `3`: Top Right, `4`: Hidden).
-*   **`showDevWarning`** *(boolean, default: true)*: Toggles dev popup warnings.
-*   **`showGuideButton`** *(boolean, default: true)*: Toggles UI guide button.
-*   **`language`** *(string, default: "es")*: Preferred GUI language.
+*   **`uiOverlayPosition`** *(int, default: 0)*: HUD overlay position (`0`: Bottom-Right, `1`: Bottom-Center, `2`: Bottom-Left, `3`: Top-Right, `4`: Top-Left, `5`: Hidden).
+*   **`showDevWarning`** *(boolean, default: true)*: Enables warning popups.
+*   **`showGuideButton`** *(boolean, default: true)*: Displays the "LW Guide" button on the main menu.
+*   **`language`** *(string, default: "en")*: UI language (`"en"` or `"es"`).

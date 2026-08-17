@@ -1,0 +1,8 @@
+{
+    "parent": "lethalweaponry:item/katana/katana_base",
+    "textures": {
+        "handle": "minecraft:blocks/log_oak",
+        "guard": "minecraft:blocks/obsidian",
+        "blade": "minecraft:blocks/iron_block"
+    }
+}

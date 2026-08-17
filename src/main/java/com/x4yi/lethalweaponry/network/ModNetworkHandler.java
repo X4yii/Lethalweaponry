@@ -15,5 +15,6 @@ public class ModNetworkHandler {
         INSTANCE.registerMessage(PacketForgeHammer.Handler.class, PacketForgeHammer.class, 8, Side.SERVER);
         INSTANCE.registerMessage(PacketSkybreaker.Handler.class, PacketSkybreaker.class, 9, Side.SERVER);
         INSTANCE.registerMessage(PacketFatalityVisual.Handler.class, PacketFatalityVisual.class, 10, Side.CLIENT);
+        INSTANCE.registerMessage(PacketScytheSlash.Handler.class, PacketScytheSlash.class, 11, Side.SERVER);
     }
 }

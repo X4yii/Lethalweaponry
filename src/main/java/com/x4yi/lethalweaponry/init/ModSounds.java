@@ -8,10 +8,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Mod.EventBusSubscriber(modid = LethalWeaponry.MODID)
 public class ModSounds {
     public static SoundEvent FATALITY_TEAR;
+    public static SoundEvent CHAIN_THROW;
     @SubscribeEvent
     public static void registerSounds(RegistryEvent.Register<SoundEvent> event) {
         FATALITY_TEAR = registerSound("fatality_tear");
-        event.getRegistry().registerAll(FATALITY_TEAR);
+        CHAIN_THROW = registerSound("chain_throw");
+        event.getRegistry().registerAll(FATALITY_TEAR, CHAIN_THROW);
     }
     private static SoundEvent registerSound(String name) {
         ResourceLocation location = new ResourceLocation(LethalWeaponry.MODID, name);

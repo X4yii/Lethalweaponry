@@ -18,10 +18,14 @@ The primary target receives the `lethalweaponry:stun` effect:
 
 **2. Ground Slam (AoE)**
 A shockwave expands around the primary target:
-- Entities within the radius take damage.
-- Secondary targets receive a shorter Stun effect.
+- Entities within the radius take damage and receive a minor stun.
 - Block-breaking particles are spawned based on the block beneath the impact point.
 - Radius, damage, and stun durations scale with fall distance.
+
+## Native Fall Cancellation (Sneak Slam)
+Holding **Shift (Sneak)** upon landing from any fall while wielding a WarHammer:
+- **Completely negates all fall damage**.
+- Automatically unleashes a Ground Slam centered on your position, scaling in strength with fall distance.
 
 ## Skybreaker (Active Skill)
 
@@ -33,11 +37,7 @@ The **Skybreaker** ability launches the player upward.
 - The player is launched approximately 15 blocks upward.
 - Fall damage is **automatically cancelled**.
 - The player is immune to knockback while airborne.
-
-**Landing — Ground Slam:**
-If the player holds **Shift** when landing:
-- A Ground Slam is triggered centered on the **player**.
-- Slam radius, damage, and stun scale with fall distance.
+- Holding **Shift** upon landing unleashes a massive Ground Slam.
 
 **Cooldown:** Tracked per-material. Displayed in the HUD as the **"S" bar**.
 [/EN]
@@ -61,10 +61,14 @@ El objetivo primario recibe el efecto `lethalweaponry:stun`:
 
 **2. Ground Slam (AoE)**
 Una onda de choque se expande desde el objetivo primario:
-- Las entidades dentro del radio reciben daño.
-- Los objetivos secundarios reciben un efecto de Aturdimiento más corto.
+- Las entidades dentro del radio reciben daño y un aturdimiento menor.
 - Aparecen partículas de bloques rotos según el bloque bajo el impacto.
 - El radio, el daño y la duración del aturdimiento escalan con la distancia de caída.
+
+## Cancelación Nativa de Caída (Sneak Slam)
+Mantener presionado **Shift (Sneak)** al aterrizar de cualquier caída portando un WarHammer:
+- **Anula por completo el daño por caída**.
+- Desata automáticamente un Ground Slam centrado en tu posición, escalando en potencia con la distancia caída.
 
 ## Skybreaker (Habilidad Activa)
 
@@ -76,11 +80,7 @@ La habilidad **Skybreaker** lanza al jugador hacia arriba.
 - El jugador es lanzado aproximadamente 15 bloques hacia arriba.
 - El daño por caída se **cancela automáticamente**.
 - El jugador es inmune al empuje (knockback) mientras está en el aire.
-
-**Aterrizaje — Ground Slam:**
-Si el jugador mantiene **Shift** al aterrizar:
-- Se activa un Ground Slam centrado en el **jugador**.
-- El radio, daño y aturdimiento escalan con la distancia de caída.
+- Si mantienes **Shift** al aterrizar, desata un Ground Slam masivo.
 
 **Enfriamiento (Cooldown):** Se rastrea por material. Se muestra en el HUD como la **barra "S"**.
 [/ES]

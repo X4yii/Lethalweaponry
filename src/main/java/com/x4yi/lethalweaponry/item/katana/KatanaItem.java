@@ -103,15 +103,15 @@ public class KatanaItem extends ItemKatanaBase {
             if (cap != null) {
                 KatanaConfig.KatanaMaterialEntry entry = KatanaConfig.getMaterial(materialName);
                 if (entry != null) {
-                    BleedingConfig adjusted = new BleedingConfig(
+                    BleedingConfig katanaBleeding = new BleedingConfig(
                             entry.bleeding.maxLevels,
                             (int) (entry.bleeding.baseDuration * durationMultiplier),
                             entry.bleeding.damagePerLevel * damageMultiplier,
                             entry.bleeding.tickInterval,
                             entry.bleeding.decayTicks
                     );
-                    cap.getBleedingEffect().apply(target, adjusted);
-                    com.x4yi.lethalweaponry.event.HammerCombatHandler.activeBleedingEntities.add(target);
+                    cap.getBleedingEffect().apply(target, katanaBleeding);
+                    com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBleedingEntities.add(target);
                 }
             }
         }
@@ -145,12 +145,7 @@ public class KatanaItem extends ItemKatanaBase {
         
         player.world.playSound(null, player.posX, player.posY, player.posZ, net.minecraft.init.SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, player.getSoundCategory(), 1.0F, 1.0F);
         if (player.world instanceof net.minecraft.world.WorldServer) {
-            net.minecraft.util.math.Vec3d look = player.getLook(1.0F);
-            ((net.minecraft.world.WorldServer)player.world).spawnParticle(
-                net.minecraft.util.EnumParticleTypes.SWEEP_ATTACK,
-                player.posX + look.x, player.posY + (player.height * 0.5D) + look.y, player.posZ + look.z,
-                1, 0.0, 0.0, 0.0, 0.0
-            );
+            player.spawnSweepParticles();
         }
 
         // Vanilla sweep is too small for empty swings (it relies on being close to a hit target).
