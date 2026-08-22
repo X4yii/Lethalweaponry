@@ -64,12 +64,13 @@ public class EnchantmentCombatHandler {
             if (!weapon.isEmpty() && ModEnchantments.SOUL_HARVEST != null) {
                 int level = EnchantmentHelper.getEnchantmentLevel(ModEnchantments.SOUL_HARVEST, weapon);
                 if (level > 0) {
-                    float chance = 0f;
-                    chance = EnchantmentConfig.getSoulHarvestChanceForLevel(level);
+                    float chance = EnchantmentConfig.getSoulHarvestChanceForLevel(level);
+                    if (chance <= 0.0f) chance = 0.15f * level; // Fallback in case config is broken
                     if (Math.random() <= chance) {
                         EntityLivingBase target = event.getEntityLiving();
                         float minHeal = EnchantmentConfig.soulHarvestMinHeal;
                         float maxHeal = EnchantmentConfig.soulHarvestMaxHeal;
+                        if (maxHeal <= minHeal) maxHeal = minHeal + 0.1f;
                         float healPercent = minHeal + (float) Math.random() * (maxHeal - minHeal);
                         float healAmount = target.getMaxHealth() * healPercent;
                         if (healAmount < 1.0f) healAmount = 1.0f;
