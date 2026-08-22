@@ -231,7 +231,21 @@ public class GuiConfigScreen extends GuiBaseScreen {
             }
         };
         rootPanel.addChild(debugBtn);
-        contentScroll = new GuiScrollPanel(sidebarWidth, headerHeight, panelWidth, panelHeight);
+        contentScroll = new GuiScrollPanel(sidebarWidth, headerHeight, panelWidth, panelHeight) {
+            @Override
+            public void drawComponent(int mouseX, int mouseY, float partialTicks) {
+                if (!isMouseOver(mouseX, mouseY)) {
+                    super.drawComponent(-1, -1, partialTicks);
+                } else {
+                    super.drawComponent(mouseX, mouseY, partialTicks);
+                }
+            }
+            @Override
+            public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+                if (!isMouseOver(mouseX, mouseY)) return false;
+                return super.mouseClicked(mouseX, mouseY, mouseButton);
+            }
+        };
         contentScroll.setScrollY(savedScrollY);
         contentScroll.setTargetScrollY(savedTargetScrollY);
         windowPanel.addChild(contentScroll);
