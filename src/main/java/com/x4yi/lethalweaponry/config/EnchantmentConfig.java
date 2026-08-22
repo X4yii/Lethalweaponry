@@ -35,16 +35,16 @@ public class EnchantmentConfig {
         devolution.addProperty("maxLevel", devolutionMaxLevel);
         devolution.addProperty("chance", devolutionChance);
         JsonObject pointsMap = new JsonObject();
-        for (Map.Entry<Integer, Integer> entry : devolutionPointsPerLevel.entrySet()) {
-            pointsMap.addProperty(String.valueOf(entry.getKey()), entry.getValue());
+        for (int i = 1; i <= devolutionMaxLevel; i++) {
+            pointsMap.addProperty(String.valueOf(i), getDevolutionPointsForLevel(i));
         }
         devolution.add("pointsPerLevel", pointsMap);
         root.add("devolution", devolution);
         JsonObject hemophilia = new JsonObject();
         hemophilia.addProperty("maxLevel", hemophiliaMaxLevel);
                 JsonObject hemoDmgMap = new JsonObject();
-        for (Map.Entry<Integer, Float> entry : hemophiliaDamagePercentPerLevel.entrySet()) {
-            hemoDmgMap.addProperty(String.valueOf(entry.getKey()), entry.getValue());
+        for (int i = 1; i <= hemophiliaMaxLevel; i++) {
+            hemoDmgMap.addProperty(String.valueOf(i), getHemophiliaDamagePercentForLevel(i));
         }
         hemophilia.add("damagePercentPerLevel", hemoDmgMap);
         hemophilia.addProperty("bossModifier", hemophiliaBossModifier);
@@ -52,8 +52,8 @@ public class EnchantmentConfig {
         JsonObject soulHarvest = new JsonObject();
         soulHarvest.addProperty("maxLevel", soulHarvestMaxLevel);
                 JsonObject soulChanceMap = new JsonObject();
-        for (Map.Entry<Integer, Float> entry : soulHarvestChancePerLevel.entrySet()) {
-            soulChanceMap.addProperty(String.valueOf(entry.getKey()), entry.getValue());
+        for (int i = 1; i <= soulHarvestMaxLevel; i++) {
+            soulChanceMap.addProperty(String.valueOf(i), getSoulHarvestChanceForLevel(i));
         }
         soulHarvest.add("chancePerLevel", soulChanceMap);
         soulHarvest.addProperty("minHeal", soulHarvestMinHeal);
@@ -62,8 +62,8 @@ public class EnchantmentConfig {
         JsonObject severance = new JsonObject();
         severance.addProperty("maxLevel", severanceMaxLevel);
                 JsonObject sevDurMap = new JsonObject();
-        for (Map.Entry<Integer, Float> entry : severanceDurationPerLevel.entrySet()) {
-            sevDurMap.addProperty(String.valueOf(entry.getKey()), entry.getValue());
+        for (int i = 1; i <= severanceMaxLevel; i++) {
+            sevDurMap.addProperty(String.valueOf(i), getSeveranceDurationForLevel(i));
         }
         severance.add("durationPerLevel", sevDurMap);
         root.add("severance", severance);
@@ -128,16 +128,10 @@ public class EnchantmentConfig {
         }
     }
     public static int getDevolutionPointsForLevel(int level) {
-        if (devolutionPointsPerLevel.containsKey(level)) {
-            return devolutionPointsPerLevel.get(level);
-        }
-        int maxKey = -1;
-        int maxVal = 15;
+        if (devolutionPointsPerLevel.containsKey(level)) return devolutionPointsPerLevel.get(level);
+        int maxKey = -1; int maxVal = 15;
         for (Map.Entry<Integer, Integer> entry : devolutionPointsPerLevel.entrySet()) {
-            if (entry.getKey() > maxKey) {
-                maxKey = entry.getKey();
-                maxVal = entry.getValue();
-            }
+            if (entry.getKey() > maxKey) { maxKey = entry.getKey(); maxVal = entry.getValue(); }
         }
         return maxVal;
     }
