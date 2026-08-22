@@ -22,6 +22,12 @@ public class EnchantmentCombatHandler {
         if (event.getSource().getTrueSource() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
             ItemStack weapon = player.getHeldItemMainhand();
+            
+            if (event.getSource().getImmediateSource() instanceof com.x4yi.lethalweaponry.entity.EntityChainBlade) {
+                com.x4yi.lethalweaponry.entity.EntityChainBlade cb = (com.x4yi.lethalweaponry.entity.EntityChainBlade) event.getSource().getImmediateSource();
+                weapon = cb.isOffhand() ? player.getHeldItemOffhand() : player.getHeldItemMainhand();
+            }
+            
             if (!weapon.isEmpty() && ModEnchantments.DEVOLUTION != null) {
                 int level = EnchantmentHelper.getEnchantmentLevel(ModEnchantments.DEVOLUTION, weapon);
                 if (level > 0) {
@@ -49,6 +55,12 @@ public class EnchantmentCombatHandler {
         if (!event.getEntityLiving().world.isRemote && event.getSource().getTrueSource() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
             ItemStack weapon = player.getHeldItemMainhand();
+            
+            if (event.getSource().getImmediateSource() instanceof com.x4yi.lethalweaponry.entity.EntityChainBlade) {
+                com.x4yi.lethalweaponry.entity.EntityChainBlade cb = (com.x4yi.lethalweaponry.entity.EntityChainBlade) event.getSource().getImmediateSource();
+                weapon = cb.isOffhand() ? player.getHeldItemOffhand() : player.getHeldItemMainhand();
+            }
+            
             if (!weapon.isEmpty() && ModEnchantments.SOUL_HARVEST != null) {
                 int level = EnchantmentHelper.getEnchantmentLevel(ModEnchantments.SOUL_HARVEST, weapon);
                 if (level > 0) {
