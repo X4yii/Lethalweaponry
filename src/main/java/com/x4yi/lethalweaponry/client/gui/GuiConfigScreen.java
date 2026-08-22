@@ -327,14 +327,9 @@ public class GuiConfigScreen extends GuiBaseScreen {
                         return super.mouseClicked(mouseX, mouseY, mouseButton);
                     }
                     @Override
-                    public void mouseReleased(int mouseX, int mouseY, int state) {
-                        if (this.getHeight() <= 0) return;
-                        super.mouseReleased(mouseX, mouseY, state);
-                    }
-                    @Override
-                    public void mouseDragged(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
-                        if (this.getHeight() <= 0) return;
-                        super.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+                    public boolean mouseReleased(int mouseX, int mouseY, int state) {
+                        if (this.getHeight() <= 0) return false;
+                        return super.mouseReleased(mouseX, mouseY, state);
                     }
                     @Override
                     public void drawComponent(int mouseX, int mouseY, float partialTicks) {
