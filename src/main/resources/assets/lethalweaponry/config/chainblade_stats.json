@@ -3,10 +3,10 @@
     "wood": {
       "baseDamage": 4.0,
       "attackSpeed": 2.0,
-      "durability": 60,
+      "durability": 120,
       "skillCooldownSeconds": 15.0,
       "chainblade": {
-        "reach": 6.0,
+        "reach": 7.0,
         "pullForce": 0.5,
         "jumpHeightBonus": 2.0,
         "stunDurationTicks": 20,
@@ -17,10 +17,10 @@
     "stone": {
       "baseDamage": 5.0,
       "attackSpeed": 2.0,
-      "durability": 132,
+      "durability": 280,
       "skillCooldownSeconds": 15.0,
       "chainblade": {
-        "reach": 6.0,
+        "reach": 8.0,
         "pullForce": 0.55,
         "jumpHeightBonus": 2.0,
         "stunDurationTicks": 20,
@@ -31,10 +31,10 @@
     "iron": {
       "baseDamage": 7.0,
       "attackSpeed": 2.0,
-      "durability": 251,
+      "durability": 512,
       "skillCooldownSeconds": 12.0,
       "chainblade": {
-        "reach": 7.0,
+        "reach": 10.0,
         "pullForce": 0.6,
         "jumpHeightBonus": 2.0,
         "stunDurationTicks": 20,
@@ -45,10 +45,10 @@
     "gold": {
       "baseDamage": 5.0,
       "attackSpeed": 2.5,
-      "durability": 33,
+      "durability": 67,
       "skillCooldownSeconds": 10.0,
       "chainblade": {
-        "reach": 8.0,
+        "reach": 9.0,
         "pullForce": 0.7,
         "jumpHeightBonus": 2.0,
         "stunDurationTicks": 20,
@@ -59,10 +59,10 @@
     "diamond": {
       "baseDamage": 9.0,
       "attackSpeed": 2.0,
-      "durability": 1562,
+      "durability": 1762,
       "skillCooldownSeconds": 12.0,
       "chainblade": {
-        "reach": 9.0,
+        "reach": 11.0,
         "pullForce": 0.8,
         "jumpHeightBonus": 2.0,
         "stunDurationTicks": 20,

@@ -11,8 +11,16 @@ public class ClientConfig {
     public static int uiOverlayPosition = 0;
     public static boolean showDevWarning = true;
     public static boolean showGuideButton = true;
+    public static boolean debugModeEnabled = false;
     public static String language = "es";
-
+    public static int hudChainBladeX = 25;
+    public static int hudChainBladeY = -15;
+    public static int hudBloodPactX = -25;
+    public static int hudBloodPactY = -15;
+    public static int hudWarHammerX = 50;
+    public static int hudWarHammerY = 50;
+    public static int hudScytheX = 0;
+    public static int hudScytheY = 50;
     public static JsonObject toJson() {
         JsonObject root = new JsonObject();
         root.addProperty("configVersion", com.x4yi.lethalweaponry.LethalWeaponry.VERSION);
@@ -32,10 +40,17 @@ public class ClientConfig {
         ui.addProperty("showDevWarning", showDevWarning);
         ui.addProperty("showGuideButton", showGuideButton);
         ui.addProperty("language", language);
+        ui.addProperty("hudChainBladeX", hudChainBladeX);
+        ui.addProperty("hudChainBladeY", hudChainBladeY);
+        ui.addProperty("hudBloodPactX", hudBloodPactX);
+        ui.addProperty("hudBloodPactY", hudBloodPactY);
+        ui.addProperty("hudWarHammerX", hudWarHammerX);
+        ui.addProperty("hudWarHammerY", hudWarHammerY);
+        ui.addProperty("hudScytheX", hudScytheX);
+        ui.addProperty("hudScytheY", hudScytheY);
         root.add("ui", ui);
         return root;
     }
-
     public static void load() {
         JsonObject json = ConfigManager.loadClient();
         if (json == null) return;
@@ -64,11 +79,19 @@ public class ClientConfig {
             if (ui.has("showGuideButton")) {
                 showGuideButton = ui.get("showGuideButton").getAsBoolean();
             } else if (ui.has("showChangelogButton")) {
-                showGuideButton = ui.get("showChangelogButton").getAsBoolean(); // Legacy compat
+                showGuideButton = ui.get("showChangelogButton").getAsBoolean();
             }
             if (ui.has("language")) {
                 language = ui.get("language").getAsString();
             }
+            if (ui.has("hudChainBladeX")) hudChainBladeX = ui.get("hudChainBladeX").getAsInt();
+            if (ui.has("hudChainBladeY")) hudChainBladeY = ui.get("hudChainBladeY").getAsInt();
+            if (ui.has("hudBloodPactX")) hudBloodPactX = ui.get("hudBloodPactX").getAsInt();
+            if (ui.has("hudBloodPactY")) hudBloodPactY = ui.get("hudBloodPactY").getAsInt();
+            if (ui.has("hudWarHammerX")) hudWarHammerX = ui.get("hudWarHammerX").getAsInt();
+            if (ui.has("hudWarHammerY")) hudWarHammerY = ui.get("hudWarHammerY").getAsInt();
+            if (ui.has("hudScytheX")) hudScytheX = ui.get("hudScytheX").getAsInt();
+            if (ui.has("hudScytheY")) hudScytheY = ui.get("hudScytheY").getAsInt();
         }
     }
     private static void readAoeParticles(JsonObject json) {

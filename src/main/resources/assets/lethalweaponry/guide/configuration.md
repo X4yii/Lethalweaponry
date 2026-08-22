@@ -1,72 +1,58 @@
 [EN]
 # Configuration & HUD
 
-## HUD Overview
+**Index:**
+- [HUD Editor](#hud-editor)
+- [Debug Mode](#debug-mode)
+- [Materials & Crafting](#materials-crafting)
+- [Configuration Menu](#configuration-menu)
 
-When holding a WarHammer, Katana, Scythe, or Chain Blade, a specialized cooldown HUD appears on screen.
+## HUD Editor
+Access the **HUD Editor** via Mod Options to reposition UI elements (Cooldowns, Blood Pact).
+- Drag and drop panels freely.
+- Hold **Shift** to reveal hidden elements for setup.
 
-### Standard Weapon Cooldowns
-- **(no label)** (Dark): Vanilla attack cooldown (standard Minecraft)
-- **P** (Red): Ground Slam / critical skill cooldown
-- **S** (Blue): Skybreaker leap cooldown
-
-### Chain Blade Crosshair Cooldowns
-Dual-wielding Chain Blades displays animated meters directly adjacent to your center crosshair for instant hand-by-hand feedback.
-
-### BloodPact HUD (Katana only)
-- **Locura / Madness** — Current Madness level (0-100)
-- **Blood Clock** — Radial timer indicating remaining pact duration
+## Debug Mode
+Hold **Right CTRL** in Mod Options to reveal the **Debug Mode** button.
+Displays Hitscans, ChainBlade homing radius, WarHammer AoE, and Blood Pact bounds in real-time.
 
 ## Materials & Crafting
-
-All 4 weapon types are crafted exclusively in the **Lethal Forge** across 5 material tiers:
-- **Wood** (Tier 1): Lowest stats, fastest to obtain
-- **Stone** (Tier 2): Basic tier
-- **Iron** (Tier 3): Standard tier
-- **Gold** (Tier 4): High speed, low durability
-- **Diamond** (Tier 5): Highest statistics
+Weapons are forged exclusively in the **Lethal Forge** using Wood, Stone, Iron, Gold, or Diamond.
 
 ## Configuration Menu
-
-The in-game configuration screen is accessible from the mod list or via the **Config** button in the Changelog screen.
-
-- **Items:** Weapon statistics and ability values per material (`items.json`).
-- **Server:** Global server-side toggles (enable/disable abilities, SRP compatibility) and global multipliers (`server.json`).
-- **Client:** Client-side visual settings, including particle toggles, HUD overlay position, UI language selection, and developer warning popup toggle (`client.json`).
+Accessible in-game with collapsible sections and search bar. Includes:
+- **Items:** Stats and ability values (`items.json`).
+- **Enchants:** Damage, activation chances, limits (`enchants.json`).
+- **Server:** Global toggles and multipliers (`server.json`).
+- **Client:** Visual settings and language (`client.json`).
+- **HUD:** UI element coordinates (`hud.json`).
 [/EN]
 [ES]
 # Configuración & HUD
 
-## Resumen del HUD
+**Index:**
+- [HUD Editor](#hud-editor)
+- [Modo Debug](#modo-debug)
+- [Materiales y Forja](#materiales-y-forja)
+- [Menú de Configuración](#menu-de-configuracion)
 
-Al sostener un WarHammer, Katana, Scythe o Chain Blade, aparece una interfaz superpuesta en pantalla.
+## HUD Editor
+Accede al **HUD Editor** desde Mod Options para reubicar elementos de interfaz (Enfriamientos, Blood Pact).
+- Arrastra y suelta paneles libremente.
+- Mantén **Shift** para mostrar elementos ocultos y configurarlos.
 
-### Cooldowns de Armas Estándar
-- **(sin etiqueta)** (Oscuro): Cooldown de ataque vanilla (Minecraft estándar)
-- **P** (Rojo): Cooldown del Ground Slam / habilidad crítica
-- **S** (Azul): Cooldown del salto Skybreaker
-
-### Cooldowns de Cruceta (Chain Blades)
-Al empuñar Cuchillas de Cadena, se muestran indicadores animados directamente a los lados de la cruceta central para monitorear ambas manos.
-
-### HUD del BloodPact (solo Katana)
-- **Locura** — Nivel actual de Locura (0-100)
-- **Reloj de Sangre** — Temporizador circular radial con la duración restante del pacto
+## Modo Debug
+Mantén **CTRL Derecho** en Mod Options para revelar el botón de **Modo Debug**.
+Visualiza Hitscans, radio de autoapuntado, áreas de impacto e interacciones en tiempo real.
 
 ## Materiales y Forja
-
-Los 4 tipos de armas se forjan exclusivamente en la **Lethal Forge** en 5 niveles de materiales:
-- **Madera** (Nivel 1): Estadísticas más bajas, más fácil de obtener
-- **Piedra** (Nivel 2): Nivel básico
-- **Hierro** (Nivel 3): Nivel estándar
-- **Oro** (Nivel 4): Alta velocidad, baja durabilidad
-- **Diamante** (Nivel 5): Estadísticas más altas
+Las armas se crean exclusivamente en la **Lethal Forge** usando Madera, Piedra, Hierro, Oro o Diamante.
 
 ## Menú de Configuración
-
-La pantalla de configuración en el juego es accesible desde la lista de mods o mediante el botón **Config** en la pantalla de Changelog.
-
-- **Items:** Estadísticas de armas y valores de habilidades por material (`items.json`).
-- **Servidor:** Toggles globales del servidor (habilitar/deshabilitar habilidades, compatibilidad SRP) y multiplicadores globales (`server.json`).
-- **Cliente:** Ajustes visuales del cliente, incluyendo partículas, posición del HUD, idioma de la interfaz y alertas (`client.json`).
+Interfaz in-game con categorías y búsqueda. Incluye:
+- **Items:** Estadísticas y valores de habilidades (`items.json`).
+- **Enchants:** Probabilidades y límites de encantamientos (`enchants.json`).
+- **Servidor:** Ajustes mecánicos globales (`server.json`).
+- **Cliente:** Ajustes visuales (`client.json`).
+- **HUD:** Coordenadas de interfaz (`hud.json`).
 [/ES]

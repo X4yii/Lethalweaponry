@@ -1,26 +1,16 @@
 package com.x4yi.lethalweaponry.effects;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.potion.PotionEffect;
-
-/**
- * Handles the Fatality finisher logic for BloodPactEffect.
- * Extracted to satisfy SRP — BloodPactEffect delegates here.
- */
 public class BloodPactFatalityHandler {
-
     public static void execute(BloodPactEffect effect, EntityLivingBase target) {
         EntityPlayer player = effect.getPlayer();
         if (!effect.isActive() || player == null || target == null || target.isDead) return;
-
         float multiplier;
         boolean success = effect.getMadness() >= 60;
-
         if (success) {
             multiplier = 1.5f;
-            // Read configurable multiplier if available
             net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
             if (!stack.isEmpty() && stack.getItem() instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
                 com.x4yi.lethalweaponry.item.katana.KatanaItem katana =
@@ -32,15 +22,13 @@ public class BloodPactFatalityHandler {
                 }
             }
         } else {
-            multiplier = 0.5f; // penalty: no bonus, player gets stunned
+            multiplier = 0.5f;
         }
-
         float damage = effect.getAccumulatedDamage() * multiplier;
         if (!target.isNonBoss()) {
             damage *= 0.75f;
         }
         effect.setAccumulatedDamage(0.0f);
-
         if (success) {
             effect.setMadness(0);
             if (damage > 0) {
@@ -62,11 +50,15 @@ public class BloodPactFatalityHandler {
                 target.addPotionEffect(new PotionEffect(
                         com.x4yi.lethalweaponry.init.ModPotions.STUN, 20, 0, false, true));
             }
+            net.minecraft.util.math.Vec3d dashDir = target.getPositionVector().subtract(player.getPositionVector()).normalize();
+            player.motionX = dashDir.x * 1.5;
+            player.motionY = 0.2;
+            player.motionZ = dashDir.z * 1.5;
+            player.velocityChanged = true;
+            player.addPotionEffect(new PotionEffect(net.minecraft.init.MobEffects.RESISTANCE, 20, 4, false, false));
             effect.syncToTrackingAndSelf();
         } else {
             target.attackEntityFrom(com.x4yi.lethalweaponry.util.SRPDamageHelper.getKatanaDamageSource(player, target), damage);
-            player.addPotionEffect(new PotionEffect(
-                    com.x4yi.lethalweaponry.init.ModPotions.STUN, 20, 0, false, true));
             effect.deactivate();
         }
     }

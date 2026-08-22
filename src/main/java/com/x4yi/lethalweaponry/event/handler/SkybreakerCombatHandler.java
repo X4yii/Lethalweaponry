@@ -1,5 +1,4 @@
 package com.x4yi.lethalweaponry.event.handler;
-
 import com.x4yi.lethalweaponry.capability.ICombatStateCapability;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -7,9 +6,7 @@ import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
-
 public class SkybreakerCombatHandler {
-
     @SubscribeEvent
     public void onLivingKnockBack(LivingKnockBackEvent event) {
         if (event.getEntityLiving() instanceof EntityPlayer) {
@@ -22,7 +19,6 @@ public class SkybreakerCombatHandler {
             }
         }
     }
-
     @SubscribeEvent
     public void onLivingJump(LivingEvent.LivingJumpEvent event) {
         if (event.getEntityLiving() instanceof EntityPlayer) {
@@ -40,7 +36,6 @@ public class SkybreakerCombatHandler {
             }
         }
     }
-
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
@@ -58,13 +53,10 @@ public class SkybreakerCombatHandler {
             }
         }
     }
-
     @SubscribeEvent
     public void onLivingFall(LivingFallEvent event) {
         if (event.getEntityLiving() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) event.getEntityLiving();
-            
-            // Check for Skybreaker immunity
             boolean hasImmunity = false;
             ICombatStateCapability cap = null;
             if (player.hasCapability(ICombatStateCapability.CAPABILITY, null)) {
@@ -73,25 +65,23 @@ public class SkybreakerCombatHandler {
                     hasImmunity = true;
                 }
             }
-
-            // Check if player is holding a WarHammer and sneaking
             boolean isGroundSlam = false;
             net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
             if (player.isSneaking() && !stack.isEmpty() && stack.getItem() instanceof com.x4yi.lethalweaponry.item.warhammer.WarHammerItem) {
                 isGroundSlam = true;
             }
-
-            if (hasImmunity || isGroundSlam) {
-                // Cancel fall damage
+            float f = 0.0F;
+            if (player.isPotionActive(net.minecraft.init.MobEffects.JUMP_BOOST)) {
+                f = (float)(player.getActivePotionEffect(net.minecraft.init.MobEffects.JUMP_BOOST).getAmplifier() + 1);
+            }
+            int expectedDamage = net.minecraft.util.math.MathHelper.ceil((event.getDistance() - 3.0F - f) * event.getDamageMultiplier());
+            boolean wouldTakeDamage = expectedDamage > 0;
+            if (hasImmunity || (isGroundSlam && wouldTakeDamage)) {
                 event.setCanceled(true);
-                
-                // Consume immunity if it was present
                 if (hasImmunity && cap != null) {
                     cap.setSkybreakerImmunity(false);
                 }
-                
-                // Trigger ground slam if sneaking with a WarHammer
-                if (isGroundSlam && event.getDistance() > 1.0F) {
+                if (isGroundSlam && wouldTakeDamage) {
                     ((com.x4yi.lethalweaponry.item.warhammer.WarHammerItem) stack.getItem()).performGroundSlam(player, event.getDistance());
                 }
             }

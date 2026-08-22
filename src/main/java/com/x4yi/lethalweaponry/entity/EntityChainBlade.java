@@ -1,5 +1,4 @@
 package com.x4yi.lethalweaponry.entity;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.util.math.RayTraceResult;
@@ -10,14 +9,11 @@ import net.minecraft.util.DamageSource;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
-
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
-
 public class EntityChainBlade extends EntityThrowable implements IEntityAdditionalSpawnData {
     private static final DataParameter<Integer> HOOKED_ENTITY_ID = EntityDataManager.createKey(EntityChainBlade.class, DataSerializers.VARINT);
-
     private static final double HOMING_SEARCH_RADIUS = 8.0;
     private static final double GROUND_HOOK_RADIUS = 2.0;
     private static final double HOMING_ANGLE_TOLERANCE = 0.9;
@@ -26,19 +22,16 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
     private static final int HOOK_SUSPENSION_TICKS = 5;
     private static final int HOOK_TOTAL_TICKS = 10;
     private static final double LIFT_VELOCITY = 0.85;
-
     private String materialName = "iron";
     private boolean isOffhand = false;
     private boolean returning = false;
     private EntityLivingBase hookedTarget = null;
     private int hookTicks = 0;
-    
     public float initialYaw = 0.0f;
     public float initialPitch = 0.0f;
     private int throwerId = -1;
     public boolean isJumpHitMain = false;
     public boolean isJumpHitOffhand = false;
-
     @Override
     public EntityLivingBase getThrower() {
         EntityLivingBase t = super.getThrower();
@@ -51,17 +44,14 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
         }
         return null;
     }
-
     @Override
     protected void entityInit() {
         super.entityInit();
         this.dataManager.register(HOOKED_ENTITY_ID, 0);
     }
-
     public EntityChainBlade(World worldIn) {
         super(worldIn);
     }
-
     public EntityChainBlade(World worldIn, EntityLivingBase throwerIn, String materialName, boolean isOffhand) {
         super(worldIn, throwerIn);
         this.materialName = materialName;
@@ -69,31 +59,22 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
         this.initialYaw = throwerIn.rotationYaw;
         this.initialPitch = throwerIn.rotationPitch;
     }
-
     public boolean isOffhand() {
         return this.isOffhand;
     }
-
     public boolean isReturning() {
         return this.returning;
     }
-
     @Override
     public void onUpdate() {
         super.onUpdate();
-
         EntityLivingBase thrower = this.getThrower();
         if (thrower == null || thrower.isDead) {
             if (!this.world.isRemote) this.setDead();
             return;
         }
-
-        // Homing and other logic
         if (!this.world.isRemote) {
-            // (Lógica de caída y retención de servidor eliminada de aquí)
         }
-
-        // Sincronizar el target del cliente usando el DataManager
         if (this.world.isRemote) {
             int hookedId = this.dataManager.get(HOOKED_ENTITY_ID);
             if (hookedId > 0 && this.hookedTarget == null) {
@@ -105,8 +86,6 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                 this.hookedTarget = null;
             }
         }
-
-        // Lógica de Gancho: Se ejecuta en ambos lados (Cliente y Servidor) para sincronización visual
         if (this.hookedTarget != null) {
             int maxTicks = (isJumpHitMain || isJumpHitOffhand) ? 20 : HOOK_TOTAL_TICKS;
             if (this.hookedTarget.isDead || this.hookTicks >= maxTicks) {
@@ -125,41 +104,31 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                 this.returning = true;
                 this.setNoGravity(false);
             } else {
-                // Sincronización visual en Cliente y Servidor (estilo caña de pescar)
-                // Centramos en el porcentaje de altura para compensar el tamaño del modelo en Blockbench
                 this.setPosition(this.hookedTarget.posX, this.hookedTarget.posY + this.hookedTarget.height * ANCHOR_HEIGHT_PERCENTAGE, this.hookedTarget.posZ);
                 this.motionX = 0;
                 this.motionY = 0;
                 this.motionZ = 0;
-
-                // Las físicas y el daño sólo se aplican en el Servidor
                 if (!this.world.isRemote && !(isJumpHitMain || isJumpHitOffhand)) {
                     if (this.hookTicks == HOOK_SUSPENSION_TICKS) {
-                        // Fase 2: Latigazo (Vuela hacia el jugador)
                         ChainBladeConfig.ChainBladeMaterialEntry entry = ChainBladeConfig.getMaterial(materialName);
                         if (entry != null) {
                             net.minecraft.util.math.Vec3d throwerLook = thrower.getLookVec();
                             net.minecraft.util.math.Vec3d rightVec = throwerLook.crossProduct(new net.minecraft.util.math.Vec3d(0, 1, 0)).normalize();
                             net.minecraft.util.math.Vec3d pullDir = thrower.getPositionVector().subtract(this.hookedTarget.getPositionVector()).normalize();
-                            
-                            double sideForce = 1.0; // Reducido para que sea más directo
+                            double sideForce = 1.0;
                             if (isOffhand) {
                                 pullDir = pullDir.addVector(-rightVec.x * sideForce, 0, -rightVec.z * sideForce).normalize();
                             } else {
                                 pullDir = pullDir.addVector(rightVec.x * sideForce, 0, rightVec.z * sideForce).normalize();
                             }
-                            
                             float pullForce = entry.chainblade.pullForce;
                             this.hookedTarget.motionX = pullDir.x * pullForce * 1.8;
-                            this.hookedTarget.motionY = 0.2; // Arco suave
+                            this.hookedTarget.motionY = 0.2;
                             this.hookedTarget.motionZ = pullDir.z * pullForce * 1.8;
                             this.hookedTarget.velocityChanged = true;
-                            
-                            // Sonido de latigazo
                             this.world.playSound(null, this.posX, this.posY, this.posZ, net.minecraft.init.SoundEvents.ENTITY_ENDERDRAGON_FLAP, net.minecraft.util.SoundCategory.PLAYERS, 1.0f, 2.0f);
                         }
                     } else if (this.hookTicks < HOOK_SUSPENSION_TICKS) {
-                        // Suspensión en el aire mientras se levanta
                         this.hookedTarget.motionX *= 0.8;
                         this.hookedTarget.motionZ *= 0.8;
                         this.hookedTarget.velocityChanged = true;
@@ -169,34 +138,29 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                 return;
             }
         }
-
-            double maxDistanceSq = 36.0; // Fallback (6.0 reach)
+            double maxDistanceSq = 36.0;
             ChainBladeConfig.ChainBladeMaterialEntry reachEntry = ChainBladeConfig.getMaterial(materialName);
             if (reachEntry != null) {
                 maxDistanceSq = reachEntry.chainblade.reach * reachEntry.chainblade.reach;
             }
-
             if (!this.returning && this.hookedTarget == null && (this.ticksExisted > 60 || this.getDistanceSq(thrower) >= maxDistanceSq)) {
                 this.returning = true;
             }
-
             if (!this.returning && this.hookedTarget == null) {
-                // Auto-aim (Homing) inteligente hacia el enemigo en la mira
-                java.util.List<EntityLivingBase> targets = this.world.getEntitiesWithinAABB(EntityLivingBase.class, this.getEntityBoundingBox().grow(HOMING_SEARCH_RADIUS));
+                net.minecraft.util.math.AxisAlignedBB searchAABB = this.getEntityBoundingBox().grow(HOMING_SEARCH_RADIUS);
+                if (!this.world.isRemote && this.world instanceof net.minecraft.world.WorldServer) {
+                    com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToAllTracking(new com.x4yi.lethalweaponry.network.PacketDebugAABB(searchAABB, 0xFF00AAFF, 2), this);
+                }
+                java.util.List<EntityLivingBase> targets = this.world.getEntitiesWithinAABB(EntityLivingBase.class, searchAABB);
                 EntityLivingBase bestTarget = null;
                 double bestScore = -Double.MAX_VALUE;
-                
                 net.minecraft.util.math.Vec3d currentMotion = new net.minecraft.util.math.Vec3d(this.motionX, this.motionY, this.motionZ).normalize();
-                
                 for (EntityLivingBase e : targets) {
                     if (e != thrower && e.isEntityAlive()) {
                         net.minecraft.util.math.Vec3d toEntity = e.getPositionVector().addVector(0, e.height / 2.0, 0).subtract(this.getPositionVector()).normalize();
                         double dot = currentMotion.dotProduct(toEntity);
-                        
-                        // Solo considerar entidades que están aproximadamente frente al proyectil
                         if (dot > HOMING_ANGLE_TOLERANCE) {
                             double dist = this.getDistance(e);
-                            // Score: Prioriza estar más centrado en la mira (dot cercano a 1.0) y más cerca en distancia
                             double score = (dot * 100.0) - dist;
                             if (score > bestScore) {
                                 bestScore = score;
@@ -205,30 +169,23 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                         }
                     }
                 }
-                
                 if (bestTarget != null) {
                     double targetX = bestTarget.posX;
                     double targetY = bestTarget.posY + bestTarget.height / 2.0;
                     net.minecraft.util.math.Vec3d currentDir = new net.minecraft.util.math.Vec3d(this.motionX, this.motionY, this.motionZ);
                     net.minecraft.util.math.Vec3d targetDir = bestTarget.getPositionVector().addVector(0, bestTarget.height / 2, 0).subtract(this.getPositionVector()).normalize();
-                    
-                    // Mezclar direcciones para suavidad
                     net.minecraft.util.math.Vec3d newDir = currentDir.normalize().scale(1.0 - HOMING_CORRECTION_STRENGTH).add(targetDir.scale(HOMING_CORRECTION_STRENGTH)).normalize().scale(currentDir.lengthVector());
-                    
                     this.motionX = newDir.x;
                     this.motionY = newDir.y;
                     this.motionZ = newDir.z;
                 }
             }
-
             if (this.returning) {
                 this.noClip = true;
-                
                 double dx = thrower.posX - this.posX;
                 double dy = (thrower.posY + thrower.height / 2.0) - this.posY;
                 double dz = thrower.posZ - this.posZ;
                 net.minecraft.util.math.Vec3d dir = new net.minecraft.util.math.Vec3d(dx, dy, dz);
-                
                 if (dir.lengthVector() < 2.0) {
                     if (thrower instanceof EntityPlayer) {
                         EntityPlayer player = (EntityPlayer) thrower;
@@ -242,12 +199,10 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                     this.setDead();
                     return;
                 }
-                
                 dir = dir.normalize().scale(1.5);
                 this.motionX = dir.x;
                 this.motionY = dir.y;
                 this.motionZ = dir.z;
-                
                 if (!this.world.isRemote) {
                     java.util.List<net.minecraft.entity.Entity> list = this.world.getEntitiesWithinAABBExcludingEntity(this, this.getEntityBoundingBox().grow(1.0));
                     for (net.minecraft.entity.Entity e : list) {
@@ -264,51 +219,39 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                     }
                 }
             }
-        // Eliminada la llave extra que cerraba el onUpdate prematuramente
     }
-
     @Override
     protected void onImpact(RayTraceResult result) {
         if (!this.world.isRemote && !this.returning && this.hookedTarget == null) {
             if (result.entityHit != null && result.entityHit instanceof EntityLivingBase && result.entityHit != this.getThrower()) {
                 EntityLivingBase target = (EntityLivingBase) result.entityHit;
                 EntityLivingBase thrower = this.getThrower();
-
                 if (thrower != null) {
                     ChainBladeConfig.ChainBladeMaterialEntry entry = ChainBladeConfig.getMaterial(materialName);
                     if (entry != null) {
-                        // Asignar gancho y sincronizar con DataManager
                         this.hookedTarget = target;
                         this.dataManager.set(HOOKED_ENTITY_ID, target.getEntityId());
                         this.hookTicks = 0;
                         this.setNoGravity(true);
-                        
                         if (isJumpHitMain || isJumpHitOffhand) {
                             if (isJumpHitMain && thrower instanceof EntityPlayer) {
                                 EntityPlayer playerThrower = (EntityPlayer) thrower;
                                 ChainBladeConfig.ChainBladeSpecificConfig bestStats = ChainBladeConfig.getBestDualWieldStats(playerThrower);
                                 if (bestStats != null) {
-                                    // Player jumps
                                     playerThrower.motionY = Math.sqrt(0.16 * (1.25 + bestStats.jumpHeightBonus));
                                     playerThrower.velocityChanged = true;
-                                    
-                                    // Damage x2
                                     if (!this.world.isRemote) {
                                         float damage = entry.data.baseDamage * bestStats.damageMultiplier;
                                         target.attackEntityFrom(DamageSource.causeThrownDamage(this, thrower), damage);
                                     }
                                 }
                             }
-                            
-                            // Pull the target towards the player but downwards (-5)
                             net.minecraft.util.math.Vec3d throwerPos = thrower.getPositionVector();
                             net.minecraft.util.math.Vec3d pullDir = throwerPos.subtract(target.getPositionVector()).normalize();
-                            
                             target.motionX = pullDir.x * 2.0;
-                            target.motionY = -1.5; // Brutalmente jalado hacia abajo
+                            target.motionY = -1.5;
                             target.motionZ = pullDir.z * 2.0;
                             target.velocityChanged = true;
-                            
                             if (!this.world.isRemote) {
                                 damageItem(thrower);
                                 if (this.world instanceof net.minecraft.world.WorldServer) {
@@ -319,22 +262,17 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                                 }
                             }
                         } else {
-                            // Fase 1: Agarra y Levanta inmediatamente (Anula el knockback del arma)
                             target.motionY = LIFT_VELOCITY;
                             target.motionX *= 0.2;
                             target.motionZ *= 0.2;
                             target.velocityChanged = true;
-                            
-                            // Físicas, Daño y Partículas SOLO en el Servidor
                             if (!this.world.isRemote) {
                                 float damage = entry.data.baseDamage;
                                 target.attackEntityFrom(DamageSource.causeThrownDamage(this, thrower), damage);
                                 damageItem(thrower);
-                                
                                 if (this.world instanceof net.minecraft.world.WorldServer) {
                                     ((net.minecraft.world.WorldServer) this.world).spawnParticle(net.minecraft.util.EnumParticleTypes.CRIT, target.posX, target.posY + target.height - 0.3, target.posZ, 15, 0.3, 0.3, 0.3, 0.1);
                                 }
-
                                 if (thrower instanceof EntityPlayer) {
                                     applyBleedingChainBlade(target, (EntityPlayer) thrower);
                                 }
@@ -343,7 +281,6 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                     }
                 }
             } else if (result.typeOfHit == RayTraceResult.Type.BLOCK) {
-                // Si toca el suelo, buscar un enemigo cercano
                 java.util.List<EntityLivingBase> nearby = this.world.getEntitiesWithinAABB(EntityLivingBase.class, this.getEntityBoundingBox().grow(GROUND_HOOK_RADIUS));
                 EntityLivingBase closest = null;
                 double closestDistSq = GROUND_HOOK_RADIUS * GROUND_HOOK_RADIUS;
@@ -356,7 +293,6 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                         }
                     }
                 }
-                
                 if (closest != null) {
                     EntityLivingBase thrower = this.getThrower();
                     if (thrower != null) {
@@ -366,16 +302,13 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                             this.dataManager.set(HOOKED_ENTITY_ID, closest.getEntityId());
                             this.hookTicks = 0;
                             this.setNoGravity(true);
-                            
                             closest.motionY = LIFT_VELOCITY;
                             closest.motionX *= 0.2;
                             closest.motionZ *= 0.2;
                             closest.velocityChanged = true;
-                            
                             float damage = entry.data.baseDamage;
                             closest.attackEntityFrom(DamageSource.causeThrownDamage(this, thrower), damage);
                             damageItem(thrower);
-                            
                             if (this.world instanceof net.minecraft.world.WorldServer) {
                                 ((net.minecraft.world.WorldServer) this.world).spawnParticle(net.minecraft.util.EnumParticleTypes.CRIT, closest.posX, closest.posY + closest.height - 0.3, closest.posZ, 15, 0.3, 0.3, 0.3, 0.1);
                             }
@@ -392,7 +325,6 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
             }
         }
     }
-
     private void damageItem(EntityLivingBase thrower) {
         if (thrower instanceof EntityPlayer && !this.world.isRemote) {
             EntityPlayer player = (EntityPlayer) thrower;
@@ -402,13 +334,10 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
             }
         }
     }
-
     private void applyBleedingChainBlade(EntityLivingBase target, EntityPlayer player) {
         if (com.x4yi.lethalweaponry.capability.IBleedingCapability.CAPABILITY != null) {
             com.x4yi.lethalweaponry.capability.IBleedingCapability cap = target.getCapability(com.x4yi.lethalweaponry.capability.IBleedingCapability.CAPABILITY, null);
             if (cap != null) {
-                // Tracking hits could be done via NBT on the player or target. For simplicity, 50% chance to bleed or just apply 1 level of short bleeding.
-                // Or use NBT on the target "ChainBladeHits".
                 int hits = target.getEntityData().getInteger("ChainBladeHits");
                 hits++;
                 if (hits >= 2) {
@@ -421,12 +350,10 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
             }
         }
     }
-
     @Override
     protected float getGravityVelocity() {
         return this.returning ? 0.0F : 0.03F;
     }
-
     @Override
     public void writeSpawnData(ByteBuf buffer) {
         buffer.writeBoolean(this.isOffhand);
@@ -437,7 +364,6 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
         buffer.writeBoolean(this.isJumpHitMain);
         buffer.writeBoolean(this.isJumpHitOffhand);
     }
-
     @Override
     public void readSpawnData(ByteBuf additionalData) {
         this.isOffhand = additionalData.readBoolean();

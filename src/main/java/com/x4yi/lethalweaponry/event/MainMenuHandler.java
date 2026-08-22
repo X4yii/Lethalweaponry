@@ -1,5 +1,4 @@
 package com.x4yi.lethalweaponry.event;
-
 import com.x4yi.lethalweaponry.client.gui.DevWarningOverlay;
 import com.x4yi.lethalweaponry.config.ClientConfig;
 import net.minecraft.client.Minecraft;
@@ -9,15 +8,8 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-
-/**
- * Handles main-menu UI injection: "LW Guide" button and dev-warning overlay.
- * Extracted from HammerClientHandler to satisfy SRP.
- */
 public class MainMenuHandler {
-
     private boolean devWarningShownThisSession = false;
-
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         if (event.getGui() instanceof GuiMainMenu && ClientConfig.showDevWarning && !devWarningShownThisSession) {
@@ -25,7 +17,6 @@ public class MainMenuHandler {
             event.setGui(new DevWarningOverlay(event.getGui()));
         }
     }
-
     @SubscribeEvent
     public void onInitGui(GuiScreenEvent.InitGuiEvent.Post event) {
         if (event.getGui() instanceof GuiMainMenu && ClientConfig.showGuideButton) {
@@ -51,7 +42,6 @@ public class MainMenuHandler {
                     mc.fontRenderer.drawString("\u00A7lLW", this.x + 7, this.y + 4, accent);
                     mc.fontRenderer.drawString("Guide", this.x + 30, this.y + 4, text);
                 }
-
                 @Override
                 public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
                     if (super.mousePressed(mc, mouseX, mouseY)) {

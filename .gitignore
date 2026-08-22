@@ -40,8 +40,7 @@ Thumbs.db
 
 # Forge MDK
 forge*changelog.txt
-docs/changelogs/*.md
 c.md
 d.md
 backups/
-docs/INDEX.mdd.md
+INDEX.md

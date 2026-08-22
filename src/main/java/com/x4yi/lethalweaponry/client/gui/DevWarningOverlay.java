@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 public class DevWarningOverlay extends GuiBaseScreen {
     private static final String POPUP_MD_PATH = "/assets/lethalweaponry/dev/popup.md";
-    private static final String ISSUES_URL = "https://github.com/x4yi/LethalWeaponrys/issues";
+    private static final String ISSUES_URL = "https://github.com/X4yii/Lethalweaponry/issues";
     private static final ResourceLocation FLAG_US = new ResourceLocation("lethalweaponry", "textures/gui/flag_us.png");
     private static final ResourceLocation FLAG_ES = new ResourceLocation("lethalweaponry", "textures/gui/flag_es.png");
     private final List<String> contentLines = new ArrayList<>();
@@ -65,7 +65,7 @@ public class DevWarningOverlay extends GuiBaseScreen {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         if (parentScreen != null) {
-            if (parentScreen.mc == null) {
+            if (parentScreen.mc == null || parentScreen.width != this.width || parentScreen.height != this.height) {
                 parentScreen.setWorldAndResolution(this.mc, this.width, this.height);
             }
             parentScreen.drawScreen(mouseX, mouseY, partialTicks);

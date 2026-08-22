@@ -56,7 +56,8 @@ public class PacketRequestSyncConfig implements IMessage {
                 Gson gson = new Gson();
                 String itemsStr = gson.toJson(itemsJson);
                 String serverStr = gson.toJson(serverJson);
-                ModNetworkHandler.INSTANCE.sendTo(new PacketSyncConfig(itemsStr, serverStr), player);
+                String enchantsStr = com.x4yi.lethalweaponry.config.EnchantmentConfig.toJson().toString();
+                ModNetworkHandler.INSTANCE.sendTo(new PacketSyncConfig(itemsStr, serverStr, enchantsStr), player);
             });
             return null;
         }

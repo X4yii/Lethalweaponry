@@ -33,6 +33,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
     @Override
     protected void drawTitle() {
     }
+    private int lastDownloadedCount = -1;
     @Override
     public void updateScreen() {
         super.updateScreen();
@@ -40,9 +41,10 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         synchronized (UpdateChecker.cachedReleases) {
             currentSize = UpdateChecker.cachedReleases.size();
         }
-        if (currentSize != lastCacheSize || UpdateChecker.isChecking != wasChecking) {
+        if (currentSize != lastCacheSize || UpdateChecker.isChecking != wasChecking || UpdateChecker.downloadedCount != lastDownloadedCount) {
             lastCacheSize = currentSize;
             wasChecking = UpdateChecker.isChecking;
+            lastDownloadedCount = UpdateChecker.downloadedCount;
             initComponents();
         }
     }
@@ -70,6 +72,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         int panelWidth = totalWidth - sidebarWidth;
         int panelHeight = totalHeight - headerHeight - footerHeight;
         GuiButton langPill = new GuiButton(startX + totalWidth - 35, startY + 20, 35, 22, "", () -> {
+            if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return;
             playClickSound();
             currentLanguage = currentLanguage.equals("es") ? "en" : "es";
             ClientConfig.language = currentLanguage;
@@ -128,26 +131,52 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                 drawRect(absX, absY + headerHeight, absX + sidebarWidth, absY + height - footerHeight, 0xFF0F0F12);
                 drawRect(absX + sidebarWidth - 1, absY + headerHeight, absX + sidebarWidth, absY + height - footerHeight, 0xFF222228);
                 drawRect(absX + sidebarWidth, absY + headerHeight, absX + width, absY + height - footerHeight, 0xFF070708);
-                if (UpdateChecker.isChecking) {
+                if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) {
+                } else if (UpdateChecker.isChecking) {
                     mc.fontRenderer.drawString(TextFormatting.YELLOW + "Connecting...", absX + 165, absY + height - footerHeight + 8, 0xFFFFFFFF);
                 } else if (!UpdateChecker.checkStatus.isEmpty()) {
                     mc.fontRenderer.drawString(UpdateChecker.checkStatus, absX + 165, absY + height - footerHeight + 8, 0xFFFFFFFF);
                 }
                 synchronized (UpdateChecker.cachedReleases) {
                     if (UpdateChecker.cachedReleases.isEmpty()) {
-                        if (UpdateChecker.isChecking) {
+                        if (UpdateChecker.isChecking && UpdateChecker.totalToDownload == 0) {
                             mc.fontRenderer.drawString("Fetching from GitHub...", absX + sidebarWidth + 20, absY + headerHeight + 20, 0xFFFFFFFF);
-                        } else if (!UpdateChecker.checkStatus.contains("Synced")) {
+                        } else if (!UpdateChecker.checkStatus.contains("Synced") && !UpdateChecker.isChecking) {
                             mc.fontRenderer.drawString("Sync failed. Check connection.", absX + sidebarWidth + 20, absY + headerHeight + 20, 0xFFE53935);
-                        } else {
+                        } else if (!UpdateChecker.isChecking) {
                             mc.fontRenderer.drawString("No releases loaded.", absX + sidebarWidth + 20, absY + headerHeight + 20, 0xFF888892);
                         }
                     }
+                }
+                if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) {
+                    drawRect(absX, absY, absX + width, absY + height, 0xAA000000);
+                    int boxW = 260;
+                    int boxH = 60;
+                    int boxX = absX + (width - boxW) / 2;
+                    int boxY = absY + (height - boxH) / 2;
+                    drawRect(boxX - 1, boxY - 1, boxX + boxW + 1, boxY + boxH + 1, 0xFF2C2C35);
+                    drawRect(boxX, boxY, boxX + boxW, boxY + boxH, 0xFF121217);
+                    String title = "Sincronizando Changelogs...";
+                    drawString(title, boxX + (boxW - mc.fontRenderer.getStringWidth(title)) / 2, boxY + 10, 0xFFFFFFFF);
+                    String details = "Descargando: " + UpdateChecker.currentDownloadName + " (" + UpdateChecker.downloadedCount + "/" + UpdateChecker.totalToDownload + ")";
+                    drawString(details, boxX + (boxW - mc.fontRenderer.getStringWidth(details)) / 2, boxY + 25, 0xFF888892);
+                    int barX = boxX + 20;
+                    int barY = boxY + 40;
+                    int barW = boxW - 40;
+                    int barH = 6;
+                    drawRect(barX, barY, barX + barW, barY + barH, 0xFF08080C);
+                    drawRect(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, 0xFF2C2C35);
+                    drawRect(barX, barY, barX + barW, barY + barH, 0xFF08080C);
+                    float progress = (float) UpdateChecker.downloadedCount / (float) UpdateChecker.totalToDownload;
+                    if (progress > 1.0f) progress = 1.0f;
+                    int fillW = (int) (barW * progress);
+                    drawRect(barX, barY, barX + fillW, barY + barH, 0xFF00C853);
                 }
             }
         };
         rootPanel.addChild(windowPanel);
         GuiButton closeBtn = new GuiButton(totalWidth - 18, 4, 12, 12, "x", () -> {
+            if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return;
             playClickSound();
             closeScreen();
         }) {
@@ -159,7 +188,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         };
         windowPanel.addChild(closeBtn);
         int btnY = totalHeight - footerHeight + 4;
-        GuiButton backBtn = new GuiButton(8, btnY, 70, 18, "Back", () -> { playClickSound(); closeScreen(); }) {
+        GuiButton backBtn = new GuiButton(8, btnY, 70, 18, "Back", () -> { if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return; playClickSound(); closeScreen(); }) {
             @Override
             protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
@@ -171,6 +200,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         };
         windowPanel.addChild(backBtn);
         GuiButton refreshBtn = new GuiButton(85, btnY, 70, 18, "Refresh", () -> {
+            if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return;
             playClickSound();
             UpdateChecker.hasChecked = false;
             UpdateChecker.check();
@@ -185,7 +215,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
             }
         };
         windowPanel.addChild(refreshBtn);
-        GuiButton configBtn = new GuiButton(totalWidth - 78, btnY, 70, 18, "Config", () -> { playClickSound(); mc.displayGuiScreen(new GuiConfigScreen(parentScreen)); }) {
+        GuiButton configBtn = new GuiButton(totalWidth - 78, btnY, 70, 18, "Config", () -> { if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return; playClickSound(); mc.displayGuiScreen(new GuiConfigScreen(parentScreen)); }) {
             @Override
             protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
@@ -196,7 +226,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
             }
         };
         windowPanel.addChild(configBtn);
-        GuiButton guideBtn = new GuiButton(totalWidth - 155, btnY, 70, 18, "Guide", () -> { playClickSound(); mc.displayGuiScreen(new GuiGuideScreen(parentScreen)); }) {
+        GuiButton guideBtn = new GuiButton(totalWidth - 155, btnY, 70, 18, "Guide", () -> { if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return; playClickSound(); mc.displayGuiScreen(new GuiGuideScreen(parentScreen)); }) {
             @Override
             protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
@@ -209,6 +239,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         windowPanel.addChild(guideBtn);
         if (UpdateChecker.updateAvailable) {
             GuiButton updateBadge = new GuiButton(totalWidth - 65, totalHeight - footerHeight + 6, 57, 14, "+ " + UpdateChecker.latestVersion, () -> {
+                if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return;
                 playClickSound();
                 new Thread(() -> {
                     try {
@@ -234,7 +265,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                     String line1 = TextFormatting.GREEN + "" + TextFormatting.BOLD + "Update Available!";
                     String line2 = TextFormatting.GRAY + "Version: " + TextFormatting.WHITE + UpdateChecker.latestVersion;
                     String line3 = TextFormatting.GRAY + "Type: " + TextFormatting.WHITE + UpdateChecker.latestType;
-                    String line4 = TextFormatting.GRAY + "Link: " + TextFormatting.AQUA + "github.com/X4yi/LethalWeaponry";
+                    String line4 = TextFormatting.GRAY + "Link: " + TextFormatting.AQUA + "github.com/X4yii/Lethalweaponry";
                     String line5 = TextFormatting.YELLOW + "Click to download!";
                     int w1 = mc.fontRenderer.getStringWidth(line1);
                     int w2 = mc.fontRenderer.getStringWidth(line2);
@@ -271,6 +302,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                 if (active) activeRelease = entry;
                 GuiButton tabBtn = new GuiButton(6, 0, sidebarWidth - 12, 18, entry.version + (entry.isLocal ? " (Offline)" : ""), () -> {
                     if (!active) {
+                        if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return;
                         playClickSound();
                         selectedReleaseIndex = index;
                         initComponents();
@@ -322,7 +354,8 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         drawRect(right - 1, top + 1, right, bottom - 1, color);
     }
     private String getChangelogText(UpdateChecker.CachedRelease entry, String lang) {
-        if (entry == null || entry.body == null) return "";
+        if (entry == null) return "";
+        if (entry.body == null) return "Downloading...";
         String body = entry.body;
         String startTag = "[" + lang.toUpperCase() + "]";
         String endTag = "[/" + lang.toUpperCase() + "]";

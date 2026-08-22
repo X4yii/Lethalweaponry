@@ -11,12 +11,15 @@ import net.minecraftforge.registries.IForgeRegistry;
 public class ModPotions {
     public static Potion STUN;
     public static Potion TORN;
+    public static Potion SEVERED;
     @SubscribeEvent
     public static void onPotionRegister(RegistryEvent.Register<Potion> event) {
         IForgeRegistry<Potion> registry = event.getRegistry();
         STUN = new StunPotion();
         TORN = new TornPotion();
+        SEVERED = new com.x4yi.lethalweaponry.potion.PotionSevered();
         registry.register(STUN);
         registry.register(TORN);
+        registry.register(SEVERED);
     }
 }

@@ -20,8 +20,8 @@ public class AOEParticleSpawner {
     public static void spawnAOEParticles(World world, Vec3d center, float radius, int particleCount, ImpactType type) {
         if (world == null || !world.isRemote) return;
         if (!ClientConfig.aoeEnabled) return;
-        int adjustedCount = (int) Math.ceil(particleCount * 2.0 * ClientConfig.aoeParticleCountMultiplier * ClientConfig.aoeParticleDensityMultiplier);
-        adjustedCount = Math.max(adjustedCount, (int) Math.ceil(radius * 35.0f));
+        int adjustedCount = (int) Math.ceil(particleCount * 4.0 * ClientConfig.aoeParticleCountMultiplier * ClientConfig.aoeParticleDensityMultiplier);
+        adjustedCount = Math.max(adjustedCount, (int) Math.ceil(radius * 75.0f));
         if (adjustedCount <= 0) return;
         BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
         int numRings = Math.max(3, (int) Math.ceil(radius / 0.75));

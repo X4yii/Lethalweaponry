@@ -99,7 +99,6 @@ public class ModItems {
         katana_diamond.setUnlocalizedName(LethalWeaponry.MODID + ".katana_diamond");
         registry.register(katana_diamond);
         KATANAS.put(HammerMaterialType.DIAMOND, katana_diamond);
-
         scythe_wood = new ScytheItem("wood", ScytheConfig.getAllMaterials().get("wood").data);
         scythe_wood.setRegistryName("scythe_wood");
         scythe_wood.setUnlocalizedName(LethalWeaponry.MODID + ".scythe_wood");
@@ -125,7 +124,6 @@ public class ModItems {
         scythe_diamond.setUnlocalizedName(LethalWeaponry.MODID + ".scythe_diamond");
         registry.register(scythe_diamond);
         SCYTHES.put(HammerMaterialType.DIAMOND, scythe_diamond);
-
         chainblade_wood = new ChainBladeItem("wood", ChainBladeConfig.getAllMaterials().get("wood").data);
         chainblade_wood.setRegistryName("chainblade_wood");
         chainblade_wood.setUnlocalizedName(LethalWeaponry.MODID + ".chainblade_wood");

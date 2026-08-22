@@ -21,10 +21,8 @@ import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 public class BlockLethalForge extends Block {
     public static final String NAME = "lethal_forge";
-    
     private static final List<AxisAlignedBB> AABBS = new ArrayList<>();
     private static AxisAlignedBB FULL_OUTLINE_AABB = new AxisAlignedBB(0, 0, 0, 1, 1, 1);
-
     static {
         try {
             java.io.InputStream is = LethalWeaponry.class.getResourceAsStream("/assets/lethalweaponry/models/block/lethal_forge.json");
@@ -53,7 +51,6 @@ public class BlockLethalForge extends Block {
             e.printStackTrace();
         }
     }
-
     public BlockLethalForge() {
         super(Material.IRON);
         this.setRegistryName(LethalWeaponry.MODID, NAME);
@@ -64,35 +61,29 @@ public class BlockLethalForge extends Block {
         this.setSoundType(net.minecraft.block.SoundType.STONE);
         this.setCreativeTab(ModCreativeTabs.HAMMERS_UNBOUND);
     }
-
     @Override
     public boolean isOpaqueCube(IBlockState state) {
         return false;
     }
-
     @Override
     public boolean isFullCube(IBlockState state) {
         return false;
     }
-
     @Override
     public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
         return FULL_OUTLINE_AABB;
     }
-
     @Override
     public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, @Nullable Entity entityIn, boolean isActualState) {
         for (AxisAlignedBB aabb : AABBS) {
             addCollisionBoxToList(pos, entityBox, collidingBoxes, aabb);
         }
     }
-
     @Override
     @Nullable
     public net.minecraft.util.math.RayTraceResult collisionRayTrace(IBlockState blockState, World worldIn, BlockPos pos, net.minecraft.util.math.Vec3d start, net.minecraft.util.math.Vec3d end) {
         net.minecraft.util.math.RayTraceResult closestResult = null;
         double closestDistance = Double.MAX_VALUE;
-
         for (AxisAlignedBB aabb : AABBS) {
             net.minecraft.util.math.RayTraceResult result = this.rayTrace(pos, start, end, aabb);
             if (result != null) {
@@ -105,7 +96,6 @@ public class BlockLethalForge extends Block {
         }
         return closestResult;
     }
-
     @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
         if (!worldIn.isRemote) {

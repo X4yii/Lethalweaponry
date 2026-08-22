@@ -11,6 +11,7 @@ public class BleedingEffect {
     private float damagePerLevel;
     private int tickInterval;
     private int decayTicks;
+    private int hemophiliaLevel;
     public BleedingEffect() {
         this.level = 0;
         this.ticksUntilDecay = 0;
@@ -38,6 +39,12 @@ public class BleedingEffect {
         this.ticksUntilDamage = getTickIntervalForLevel(level, tickInterval);
         sync(target);
     }
+    public void apply(EntityLivingBase target, BleedingConfig config, int hemophiliaLevel) {
+        if (this.hemophiliaLevel < hemophiliaLevel) {
+            this.hemophiliaLevel = hemophiliaLevel;
+        }
+        apply(target, config);
+    }
     public void tick(EntityLivingBase target) {
         if (level <= 0) return;
         ticksUntilDecay--;
@@ -57,7 +64,13 @@ public class BleedingEffect {
         ticksUntilDamage--;
         if (ticksUntilDamage <= 0) {
             float damage = getDamageForLevel(level, damagePerLevel);
-            if (!target.isNonBoss()) {
+            if (this.hemophiliaLevel > 0) {
+                float percentDamage = target.getMaxHealth() * (0.05f * this.hemophiliaLevel);
+                if (!target.isNonBoss()) {
+                    percentDamage *= com.x4yi.lethalweaponry.config.EnchantmentConfig.hemophiliaBossModifier;
+                }
+                damage += percentDamage;
+            } else if (!target.isNonBoss()) {
                 damage *= 0.75f;
             }
             int prevHurtResistantTime = target.hurtResistantTime;
@@ -111,6 +124,9 @@ public class BleedingEffect {
     public boolean isActive() {
         return level > 0;
     }
+    public int getHemophiliaLevel() {
+        return hemophiliaLevel;
+    }
     public NBTTagCompound serializeNBT() {
         NBTTagCompound nbt = new NBTTagCompound();
         nbt.setInteger("level", level);
@@ -121,6 +137,7 @@ public class BleedingEffect {
         nbt.setFloat("damagePerLevel", damagePerLevel);
         nbt.setInteger("tickInterval", tickInterval);
         nbt.setInteger("decayTicks", decayTicks);
+        nbt.setInteger("hemophiliaLevel", hemophiliaLevel);
         return nbt;
     }
     public void deserializeNBT(NBTTagCompound nbt) {
@@ -132,5 +149,6 @@ public class BleedingEffect {
         damagePerLevel = nbt.getFloat("damagePerLevel");
         tickInterval = nbt.getInteger("tickInterval");
         decayTicks = nbt.getInteger("decayTicks");
+        hemophiliaLevel = nbt.getInteger("hemophiliaLevel");
     }
 }

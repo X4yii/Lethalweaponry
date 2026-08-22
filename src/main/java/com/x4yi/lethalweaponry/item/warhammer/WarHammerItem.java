@@ -112,6 +112,13 @@ public class WarHammerItem extends ItemHammer {
             player.fallDistance = 0;
             player.getEntityData().setBoolean("SkybreakerImmunity", true);
         }
+        if (com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE != null) {
+            int severanceLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE, stack);
+            if (severanceLevel > 0 && com.x4yi.lethalweaponry.init.ModPotions.SEVERED != null) {
+                int sevDur = (int)(com.x4yi.lethalweaponry.config.EnchantmentConfig.getSeveranceDurationForLevel(severanceLevel) * 20);
+                target.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.SEVERED, sevDur, severanceLevel - 1));
+            }
+        }
         if (ServerConfig.warhammerEnableStun) {
             int stunDuration = (int) (entry.abilities.stunDuration * ServerConfig.warhammerStunDurationMultiplier) + extraStun;
             applyStunToTarget(target, stunDuration, entry.abilities.stunAmplifier);
@@ -139,6 +146,16 @@ public class WarHammerItem extends ItemHammer {
                                 float radius, float aoeDamage, int aoeStunDuration, int aoeStunAmplifier) {
         if (attacker == null || attacker.world == null || attacker.world.isRemote) return;
         Vec3d center = new Vec3d(primaryTarget.posX, primaryTarget.posY, primaryTarget.posZ);
+        if (attacker.world instanceof net.minecraft.world.WorldServer) {
+            net.minecraft.util.math.AxisAlignedBB aabb = new net.minecraft.util.math.AxisAlignedBB(
+                    center.x - radius, center.y - radius, center.z - radius,
+                    center.x + radius, center.y + radius, center.z + radius
+            );
+            com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToAllTracking(new com.x4yi.lethalweaponry.network.PacketDebugAABB(aabb, 0xFFFFAA00, 20), attacker);
+            if (attacker instanceof EntityPlayerMP) {
+                com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendTo(new com.x4yi.lethalweaponry.network.PacketDebugAABB(aabb, 0xFFFFAA00, 20), (EntityPlayerMP)attacker);
+            }
+        }
         List<EntityLivingBase> entities = getEntitiesInRadius(attacker.world, center, radius, primaryTarget, attacker);
         for (EntityLivingBase entity : entities) {
             if (entity == primaryTarget) continue;

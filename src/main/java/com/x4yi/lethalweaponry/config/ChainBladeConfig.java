@@ -1,23 +1,18 @@
 package com.x4yi.lethalweaponry.config;
-
 import com.google.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
-
 public class ChainBladeConfig {
     private static final Map<String, ChainBladeMaterialEntry> materials = new HashMap<>();
-
     public static void load() {
         parse(ConfigManager.loadItems());
     }
-
     public static void parse(JsonObject json) {
         materials.clear();
         if (json == null) {
             loadFromAssets();
             return;
         }
-
         JsonObject chainblade = json.getAsJsonObject("chainblade");
         if (chainblade == null) {
             JsonObject mats = json.getAsJsonObject("materials");
@@ -30,17 +25,14 @@ public class ChainBladeConfig {
         }
         parseMaterials(chainblade);
     }
-
     private static void loadFromAssets() {
         JsonObject json = ConfigLoader.loadConfig("assets/lethalweaponry/config/chainblade_stats.json");
         if (json == null) return;
         parseMaterials(json);
     }
-
     private static void parseMaterials(JsonObject json) {
         JsonObject mats = json.getAsJsonObject("materials");
         if (mats == null) return;
-
         for (Map.Entry<String, com.google.gson.JsonElement> entry : mats.entrySet()) {
             String name = entry.getKey();
             JsonObject matJson = entry.getValue().getAsJsonObject();
@@ -49,33 +41,26 @@ public class ChainBladeConfig {
             materials.put(name, new ChainBladeMaterialEntry(data, chainblade));
         }
     }
-
     public static ChainBladeMaterialEntry getMaterial(String name) {
         if (materials.isEmpty()) loadFromAssets();
         return materials.get(name);
     }
-
     public static Map<String, ChainBladeMaterialEntry> getAllMaterials() {
         if (materials.isEmpty()) loadFromAssets();
         return materials;
     }
-
     public static ChainBladeSpecificConfig getBestDualWieldStats(net.minecraft.entity.player.EntityPlayer player) {
         net.minecraft.item.ItemStack main = player.getHeldItemMainhand();
         net.minecraft.item.ItemStack off = player.getHeldItemOffhand();
-        
-        if (!(main.getItem() instanceof com.x4yi.lethalweaponry.item.chainblade.ChainBladeItem) || 
+        if (!(main.getItem() instanceof com.x4yi.lethalweaponry.item.chainblade.ChainBladeItem) ||
             !(off.getItem() instanceof com.x4yi.lethalweaponry.item.chainblade.ChainBladeItem)) {
             return null;
         }
-
         ChainBladeMaterialEntry e1 = getMaterial(((com.x4yi.lethalweaponry.item.chainblade.ChainBladeItem)main.getItem()).getMaterialName());
         ChainBladeMaterialEntry e2 = getMaterial(((com.x4yi.lethalweaponry.item.chainblade.ChainBladeItem)off.getItem()).getMaterialName());
-
         if (e1 == null && e2 == null) return null;
         if (e1 == null) return e2.chainblade;
         if (e2 == null) return e1.chainblade;
-
         return new ChainBladeSpecificConfig(
             Math.max(e1.chainblade.reach, e2.chainblade.reach),
             Math.max(e1.chainblade.pullForce, e2.chainblade.pullForce),
@@ -85,7 +70,6 @@ public class ChainBladeConfig {
             Math.max(e1.chainblade.lateralSpeedBonus, e2.chainblade.lateralSpeedBonus)
         );
     }
-
     public static class ChainBladeSpecificConfig {
         public float reach;
         public float pullForce;
@@ -93,7 +77,6 @@ public class ChainBladeConfig {
         public int stunDurationTicks;
         public float damageMultiplier;
         public float lateralSpeedBonus;
-
         public ChainBladeSpecificConfig(float reach, float pullForce, float jumpHeightBonus, int stunDurationTicks, float damageMultiplier, float lateralSpeedBonus) {
             this.reach = reach;
             this.pullForce = pullForce;
@@ -102,7 +85,6 @@ public class ChainBladeConfig {
             this.damageMultiplier = damageMultiplier;
             this.lateralSpeedBonus = lateralSpeedBonus;
         }
-
         public static ChainBladeSpecificConfig fromJson(JsonObject json) {
             if (json == null) return new ChainBladeSpecificConfig(6.0f, 0.5f, 2.0f, 20, 2.0f, 1.4f);
             return new ChainBladeSpecificConfig(
@@ -114,7 +96,6 @@ public class ChainBladeConfig {
                     json.has("lateralSpeedBonus") ? json.get("lateralSpeedBonus").getAsFloat() : 1.4f
             );
         }
-
         public JsonObject toJson() {
             JsonObject json = new JsonObject();
             json.addProperty("reach", reach);
@@ -126,16 +107,13 @@ public class ChainBladeConfig {
             return json;
         }
     }
-
     public static class ChainBladeMaterialEntry {
         public HammerMaterialData data;
         public ChainBladeSpecificConfig chainblade;
-
         public ChainBladeMaterialEntry(HammerMaterialData data, ChainBladeSpecificConfig chainblade) {
             this.data = data;
             this.chainblade = chainblade;
         }
-
         public JsonObject toJson() {
             JsonObject json = new JsonObject();
             json.addProperty("baseDamage", data.baseDamage);

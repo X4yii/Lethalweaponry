@@ -38,7 +38,7 @@ public class ParticleBloodPact extends Particle {
         this.particleMaxAge = isExplosion ? 60 + rand.nextInt(20) : 999999;
         this.particleScale = 0.5f + rand.nextFloat() * 0.5f;
         this.currentAngle = rand.nextFloat() * (float) Math.PI * 2.0f;
-        this.currentHeight = rand.nextFloat() * (float) Math.PI * 2.0f; // Use as phase offset for sine wave
+        this.currentHeight = rand.nextFloat() * (float) Math.PI * 2.0f;
         float madnessMult = 1.0f + (madness / 100.0f) * 2.0f;
         this.orbitSpeed = (0.05f + rand.nextFloat() * 0.1f) * madnessMult;
         this.heightSpeed = (0.05f + rand.nextFloat() * 0.1f) * (rand.nextBoolean() ? 1 : -1) * madnessMult;
@@ -100,8 +100,7 @@ public class ParticleBloodPact extends Particle {
                 this.particleScale = 1.5f;
             } else {
                 this.currentAngle += this.orbitSpeed;
-                // currentHeight is now used as the phase for a sine wave to oscillate smoothly
-                float oscillation = (float) Math.sin((this.particleAge * 0.05f) + this.currentHeight) * 2.0f; 
+                float oscillation = (float) Math.sin((this.particleAge * 0.05f) + this.currentHeight) * 2.0f;
                 float radius = baseRadius * (1.5f - Math.abs(oscillation) / 5.0f);
                 targetX = targetPlayer.posX + Math.cos(currentAngle) * radius;
                 targetZ = targetPlayer.posZ + Math.sin(currentAngle) * radius;

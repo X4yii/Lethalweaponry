@@ -1,0 +1,111 @@
+item.lethalweaponry.warhammer_wood.name=WarHammer de Madera
+item.lethalweaponry.warhammer_stone.name=WarHammer de Piedra
+item.lethalweaponry.warhammer_iron.name=WarHammer de Hierro
+item.lethalweaponry.warhammer_gold.name=WarHammer de Oro
+item.lethalweaponry.warhammer_diamond.name=WarHammer de Diamante
+
+item.lethalweaponry.katana_wood.name=Katana de Madera
+item.lethalweaponry.katana_stone.name=Katana de Piedra
+item.lethalweaponry.katana_iron.name=Katana de Hierro
+item.lethalweaponry.katana_gold.name=Katana de Oro
+item.lethalweaponry.katana_diamond.name=Katana de Diamante
+
+item.lethalweaponry.scythe_wood.name=Scythe de Madera
+item.lethalweaponry.scythe_stone.name=Scythe de Piedra
+item.lethalweaponry.scythe_iron.name=Scythe de Hierro
+item.lethalweaponry.scythe_gold.name=Scythe de Oro
+item.lethalweaponry.scythe_diamond.name=Scythe de Diamante
+
+item.lethalweaponry.chainblade_wood.name=Chain Blade de Madera
+item.lethalweaponry.chainblade_stone.name=Chain Blade de Piedra
+item.lethalweaponry.chainblade_iron.name=Chain Blade de Hierro
+item.lethalweaponry.chainblade_gold.name=Chain Blade de Oro
+item.lethalweaponry.chainblade_diamond.name=Chain Blade de Diamante
+
+itemGroup.lethalweaponry.hammers=Lethal Weaponry
+
+key.category.lethalweaponry=Lethal Weaponry
+key.lethalweaponry.open_config=Abrir menú de Configuración
+
+gui.lethalweaponry.title=Lethal Weaponry
+gui.lethalweaponry.save_close=Guardar y Cerrar
+gui.lethalweaponry.cancel=Cancelar
+gui.lethalweaponry.changelog=Registro de Cambios
+gui.lethalweaponry.section.items=Objetos
+gui.lethalweaponry.section.server=Servidor
+gui.lethalweaponry.section.client=Cliente
+gui.lethalweaponry.section.enchants=Encantamientos
+
+gui.lethalweaponry.tooltip.damage=Daño base del arma
+gui.lethalweaponry.tooltip.speed=Velocidad de ataque
+gui.lethalweaponry.tooltip.durability=Usos máximos del arma
+gui.lethalweaponry.tooltip.skill_cooldown=Tiempo de recarga de la habilidad especial
+gui.lethalweaponry.tooltip.aoe_radius=Radio del área de efecto
+gui.lethalweaponry.tooltip.aoe_damage=Daño del área de efecto
+gui.lethalweaponry.tooltip.stun_duration=Duración de aturdimiento directo
+gui.lethalweaponry.tooltip.aoe_stun_duration=Duración de aturdimiento en área
+gui.lethalweaponry.tooltip.bleed_damage=Daño de sangrado por nivel
+gui.lethalweaponry.tooltip.bleed_duration=Duración base de sangrado
+gui.lethalweaponry.tooltip.bleed_tick_interval=Frecuencia de ticks de sangrado
+gui.lethalweaponry.tooltip.bleed_decay=Tiempo para perder un nivel de sangrado
+gui.lethalweaponry.tooltip.blood_pact_range=Distancia máxima del Blood Pact
+gui.lethalweaponry.tooltip.blood_pact_drain_percent=Porcentaje de daño curado
+gui.lethalweaponry.tooltip.blood_pact_tether_break_distance=Distancia para romper el Blood Pact
+gui.lethalweaponry.tooltip.blood_pact_max_targets=Máximo de objetivos simultáneos de Blood Pact
+gui.lethalweaponry.tooltip.blood_pact_field_radius=Radio de explosión del Blood Pact
+gui.lethalweaponry.tooltip.blood_pact_repulsion_force=Fuerza de repulsión final
+gui.lethalweaponry.tooltip.blood_pact_attraction_force=Fuerza de atracción de enemigos
+gui.lethalweaponry.tooltip.blood_pact_hit_bonus=Tiempo ganado por golpes cargados
+gui.lethalweaponry.tooltip.blood_pact_damage_penalty=Penalización al recibir daño del objetivo
+gui.lethalweaponry.tooltip.blood_pact_aoe_attack_size=Tamaño del barrido aéreo
+gui.lethalweaponry.tooltip.stun_duration_mult=Multiplicador global de aturdimiento
+gui.lethalweaponry.tooltip.enable_aoe=Habilita el daño en área
+gui.lethalweaponry.tooltip.enable_stun=Habilita aturdimientos
+gui.lethalweaponry.tooltip.server_aoe_particle_sync_distance=Distancia máxima para sincronizar partículas de área
+gui.lethalweaponry.tooltip.bleed_damage_mult=Multiplicador global de daño por sangrado
+gui.lethalweaponry.tooltip.bleed_duration_mult=Multiplicador global de duración de sangrado
+gui.lethalweaponry.tooltip.blood_pact_range_mult=Multiplicador de rango del Blood Pact
+gui.lethalweaponry.tooltip.blood_pact_drain_mult=Multiplicador de curación del Blood Pact
+gui.lethalweaponry.tooltip.enable_bleeding=Habilita el sangrado
+gui.lethalweaponry.tooltip.enable_blood_pact=Habilita la mecánica Blood Pact
+gui.lethalweaponry.tooltip.blood_pact_base_duration=Límite máximo de tiempo del Blood Pact
+gui.lethalweaponry.tooltip.ignores_adaptation=Ignora adaptaciones de Scape and Run
+gui.lethalweaponry.tooltip.aoe_enabled=Habilita efectos visuales en área
+gui.lethalweaponry.tooltip.aoe_count_multiplier=Multiplicador de cantidad de partículas
+gui.lethalweaponry.tooltip.aoe_density_multiplier=Multiplicador de densidad de partículas
+gui.lethalweaponry.tooltip.aoe_height_multiplier=Altura de rebote de partículas
+gui.lethalweaponry.tooltip.blood_pact_enabled=Habilita efectos visuales del Blood Pact
+
+gui.lethalweaponry.tooltip.devolution_max_level=Nivel máximo obtenible para Devolution
+gui.lethalweaponry.tooltip.devolution_chance=Probabilidad por golpe de activar Devolution
+gui.lethalweaponry.tooltip.hemophilia_max_level=Nivel máximo obtenible para Hemophilia
+gui.lethalweaponry.tooltip.hemophilia_damage_percent=Porcentaje de la vida máxima del enemigo infligida como daño de sangrado por nivel
+gui.lethalweaponry.tooltip.hemophilia_boss_modifier=Reducción de daño contra jefes
+gui.lethalweaponry.tooltip.soulharvest_max_level=Nivel máximo obtenible para Soul Harvest
+gui.lethalweaponry.tooltip.soulharvest_chance_1=Probabilidad de activar Soul Harvest en Nivel 1
+gui.lethalweaponry.tooltip.soulharvest_chance_2=Probabilidad de activar Soul Harvest en Nivel 2
+gui.lethalweaponry.tooltip.soulharvest_chance_3=Probabilidad de activar Soul Harvest en Nivel 3
+gui.lethalweaponry.tooltip.soulharvest_min_heal=Mínimo % curado basado en vida máxima
+gui.lethalweaponry.tooltip.soulharvest_max_heal=Máximo % curado basado en vida máxima
+gui.lethalweaponry.tooltip.severance_max_level=Nivel máximo obtenible para Severance
+gui.lethalweaponry.tooltip.severance_duration=Duración en segundos de la penalización de armadura
+
+enchantment.devolution=Devolution
+enchantment.devolution.desc=Tiene probabilidad por golpe de reducir la adaptación SRP.
+enchantment.lethalweaponry.hemophilia=Hemophilia
+enchantment.lethalweaponry.hemophilia.desc=Aumenta enormemente el daño de sangrado según la HP máxima.
+enchantment.lethalweaponry.soul_harvest=Soul Harvest
+enchantment.lethalweaponry.soul_harvest.desc=Matar enemigos otorga orbes de curación según su HP máximo.
+enchantment.lethalweaponry.severance=Severance
+enchantment.lethalweaponry.severance.desc=Los golpes críticos reducen drásticamente la armadura y dureza enemiga.
+
+tooltip.lethalweaponry.weapon.damage=Daño: %s
+tooltip.lethalweaponry.weapon.speed=Velocidad: %s
+tooltip.lethalweaponry.weapon.durability=Durabilidad: %s/%s
+tooltip.lethalweaponry.hold_shift=Mantén SHIFT para más detalles
+tooltip.lethalweaponry.desc.warhammer=Ataque Pesado: Aturde.\nGolpe Crítico: Onda de choque en área.\nMirar abajo + Clic Derecho: Salto Skybreaker.
+tooltip.lethalweaponry.desc.katana=Ataques: Sangrado continuo.\nClic Derecho: Establecer Blood Pact (drena salud).
+tooltip.lethalweaponry.desc.scythe=Clic Derecho + Movimiento lateral: E-Dash.\nEjecuta enemigos bajo un umbral de salud.
+tooltip.lethalweaponry.desc.chainblade=Clic Derecho: Lanza la hoja para atraer enemigos.\nShift + Clic Derecho (Arma doble): Jump Hit.
+item.lethalweaponry.chainblade_projectile.name=Proyectil de Espada Cadena
+tile.lethalweaponry.lethal_forge.name=Lethal Forge

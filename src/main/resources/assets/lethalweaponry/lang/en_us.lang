@@ -73,3 +73,42 @@ gui.lethalweaponry.tooltip.aoe_count_multiplier=Particle count multiplier
 gui.lethalweaponry.tooltip.aoe_density_multiplier=Particle density multiplier
 gui.lethalweaponry.tooltip.aoe_height_multiplier=Particle bounce height
 gui.lethalweaponry.tooltip.blood_pact_enabled=Enables pact visual effects
+enchantment.devolution=Devolution
+enchantment.devolution.desc=Has a chance per strike to reduce SRP adaptation.
+
+tooltip.lethalweaponry.weapon.damage=Damage: %s
+tooltip.lethalweaponry.weapon.speed=Speed: %s
+tooltip.lethalweaponry.weapon.durability=Durability: %s/%s
+tooltip.lethalweaponry.hold_shift=Hold SHIFT for details
+tooltip.lethalweaponry.desc.warhammer=Heavy Attack: Stuns.\nCritical Hit: AoE Shockwave.\nLook Down + Right-Click: Skybreaker leap.
+tooltip.lethalweaponry.desc.katana=Attacks: Continuous Bleeding.\nRight-Click: Establish Blood Pact (drains health).
+tooltip.lethalweaponry.desc.scythe=Right-Click + Strafe: E-Dash.\nExecutes enemies below health threshold.
+tooltip.lethalweaponry.desc.chainblade=Right-Click: Throw blade to pull enemies.\nShift + Right-Click (Dual Wield): Jump Hit.
+
+gui.lethalweaponry.section.enchants=Enchants
+gui.lethalweaponry.tooltip.devolution_max_level=Maximum obtainable level for Devolution
+gui.lethalweaponry.tooltip.devolution_chance=Chance per strike to trigger Devolution
+gui.lethalweaponry.tooltip.hemophilia_max_level=Maximum obtainable level for Hemophilia
+gui.lethalweaponry.tooltip.hemophilia_damage_percent=Percentage of enemy's max HP dealt as bleed damage per level
+gui.lethalweaponry.tooltip.hemophilia_boss_modifier=Damage reduction when fighting bosses
+gui.lethalweaponry.tooltip.soulharvest_max_level=Maximum obtainable level for Soul Harvest
+gui.lethalweaponry.tooltip.soulharvest_chance_1=Chance to trigger Soul Harvest at Level 1
+gui.lethalweaponry.tooltip.soulharvest_chance_2=Chance to trigger Soul Harvest at Level 2
+gui.lethalweaponry.tooltip.soulharvest_chance_3=Chance to trigger Soul Harvest at Level 3
+gui.lethalweaponry.tooltip.soulharvest_min_heal=Minimum % of enemy max HP healed
+gui.lethalweaponry.tooltip.soulharvest_max_heal=Maximum % of enemy max HP healed
+gui.lethalweaponry.tooltip.severance_max_level=Maximum obtainable level for Severance
+gui.lethalweaponry.tooltip.severance_duration=Duration in seconds of the armor debuff
+
+enchantment.lethalweaponry.hemophilia=Hemophilia
+enchantment.lethalweaponry.hemophilia.desc=Greatly increases bleed damage based on max HP.
+enchantment.lethalweaponry.soul_harvest=Soul Harvest
+enchantment.lethalweaponry.soul_harvest.desc=Killing enemies grants healing orbs based on their max HP.
+enchantment.lethalweaponry.severance=Severance
+enchantment.lethalweaponry.severance.desc=Critical hits drastically reduce enemy armor and toughness.
+item.lethalweaponry.chainblade_projectile.name=Chain Blade Projectile
+tile.lethalweaponry.lethal_forge.name=Lethal Forge
+
+gui.lethalweaponry.restart.game=Requires Game Restart
+gui.lethalweaponry.restart.world=Requires World Restart
+gui.lethalweaponry.restart.server=Requires Server Restart

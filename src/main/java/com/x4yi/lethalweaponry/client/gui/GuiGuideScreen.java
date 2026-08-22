@@ -22,7 +22,8 @@ public class GuiGuideScreen extends GuiBaseScreen {
         KATANA("Katana", "katana"),
         SCYTHE("Scythe", "scythe"),
         CHAINBLADE("Chain Blade", "chainblade"),
-        CONFIGURATION("Configuration", "configuration");
+        CONFIGURATION("Configuration", "configuration"),
+        ENCHANTS("Enchantments", "enchants");
         public final String displayName;
         public final String fileId;
         GuideSection(String displayName, String fileId) {
@@ -36,6 +37,7 @@ public class GuiGuideScreen extends GuiBaseScreen {
     private GuideSection currentSection = GuideSection.WARHAMMER;
     private final Map<GuideSection, String> cachedMarkdown = new HashMap<>();
     private GuiScrollPanel contentScroll;
+    
     public GuiGuideScreen(GuiScreen parent) {
         super(parent, "LethalWeaponry - Guide");
     }
@@ -93,16 +95,18 @@ public class GuiGuideScreen extends GuiBaseScreen {
     protected void initComponents() {
         components.clear();
         if (rootPanel != null) rootPanel.clearChildren();
-        int startX = width / 2 - 240;
-        int startY = height / 2 - 130;
-        int totalWidth = 480;
-        int totalHeight = 260;
+        int totalWidth = 520;
+        int totalHeight = 320;
+        int startX = width / 2 - totalWidth / 2;
+        int startY = height / 2 - totalHeight / 2;
         int headerHeight = 22;
         int footerHeight = 26;
-        int sidebarWidth = 120;
+        int sidebarWidth = 140;
         int panelWidth = totalWidth - sidebarWidth;
         int panelHeight = totalHeight - headerHeight - footerHeight;
-        GuiButton langPill = new GuiButton(startX + totalWidth - 35, startY + 20, 35, 22, "", () -> {
+
+
+        GuiButton langPill = new GuiButton(startX + totalWidth - 35, startY - 22, 35, 22, "", () -> {
             playClickSound();
             ClientConfig.language = ClientConfig.language.equals("es") ? "en" : "es";
             try { ConfigManager.save(); } catch (Exception ignored) {}
@@ -112,36 +116,14 @@ public class GuiGuideScreen extends GuiBaseScreen {
             @Override
             protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
-                langPillProgress += (hovered ? 0.15f : -0.15f);
-                if (langPillProgress > 1f) langPillProgress = 1f;
-                if (langPillProgress < 0f) langPillProgress = 0f;
-                int maxExtrusion = width;
-                int minExtrusion = 8;
-                int currentExtrusion = minExtrusion + (int)(langPillProgress * (maxExtrusion - minExtrusion));
-                int rightEdge = startX + totalWidth;
-                int pillX = rightEdge + currentExtrusion - maxExtrusion;
-                int pillY = getAbsoluteY();
-                drawRect(pillX, pillY, pillX + width, pillY + height, hovered ? 0xFF2C2C36 : 0xFF1E1E24);
-                drawBorder(pillX, pillY, pillX + width, pillY + height, 0xFF2C2C36);
+                int absX = getAbsoluteX();
+                int absY = getAbsoluteY();
+                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF2C2C36 : 0xFF1E1E24);
+                drawBorder(absX, absY, absX + width, absY + height, 0xFF101014);
                 boolean isES = ClientConfig.language.equals("es");
                 mc.getTextureManager().bindTexture(isES ? FLAG_MX : FLAG_US);
                 GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-                drawModalRectWithCustomSizedTexture(pillX + 3, pillY + 4, 0, 0, 29, 14, 32, 22);
-            }
-            protected void drawBorder(int left, int top, int right, int bottom, int color) {
-                drawRect(left, top, right, top + 1, color);
-                drawRect(left, bottom - 1, right, bottom, color);
-                drawRect(left, top + 1, left + 1, bottom - 1, color);
-                drawRect(right - 1, top + 1, right, bottom - 1, color);
-            }
-            @Override
-            public boolean isMouseOver(int mouseX, int mouseY) {
-                int rightEdge = startX + totalWidth;
-                int maxExtrusion = width;
-                int minExtrusion = 8;
-                int currentExtrusion = minExtrusion + (int)(langPillProgress * (maxExtrusion - minExtrusion));
-                return mouseX >= rightEdge && mouseX <= rightEdge + currentExtrusion &&
-                       mouseY >= getAbsoluteY() && mouseY <= getAbsoluteY() + height;
+                drawModalRectWithCustomSizedTexture(absX + 3, absY + 4, 0, 0, 29, 14, 32, 22);
             }
         };
         rootPanel.addChild(langPill);
@@ -150,16 +132,11 @@ public class GuiGuideScreen extends GuiBaseScreen {
             protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
-                drawRect(absX - 2, absY - 2, absX + width + 2, absY + height + 2, 0x55000000);
-                drawRect(absX, absY, absX + width, absY + height, 0xFF0B0B0D);
-                drawRect(absX, absY, absX + width, absY + headerHeight, 0xFF08080A);
-                drawRect(absX, absY + headerHeight - 1, absX + width, absY + headerHeight, 0xFF222228);
-                mc.fontRenderer.drawString("LethalWeaponry - Guide", absX + 8, absY + 7, 0xFFFFFFFF);
-                drawRect(absX, absY + height - footerHeight, absX + width, absY + height, 0xFF08080A);
-                drawRect(absX, absY + height - footerHeight, absX + width, absY + height - footerHeight + 1, 0xFF222228);
-                drawRect(absX, absY + headerHeight, absX + sidebarWidth, absY + height - footerHeight, 0xFF0F0F12);
-                drawRect(absX + sidebarWidth - 1, absY + headerHeight, absX + sidebarWidth, absY + height - footerHeight, 0xFF222228);
-                drawRect(absX + sidebarWidth, absY + headerHeight, absX + width, absY + height - footerHeight, 0xFF070708);
+                drawRect(absX, absY, absX + width, absY + height, 0xFF0E0E12);
+                drawBorder(absX, absY, absX + width, absY + height, 0xFF000000);
+                drawBorder(absX + 1, absY + 1, absX + width - 1, absY + height - 1, 0xFF1C1C24);
+                drawRect(absX + sidebarWidth - 1, absY, absX + sidebarWidth, absY + height, 0xFF000000);
+                mc.fontRenderer.drawString("LethalWeaponry", absX + sidebarWidth + 10, absY + 8, 0xFF555566);
             }
         };
         rootPanel.addChild(windowPanel);
@@ -170,53 +147,43 @@ public class GuiGuideScreen extends GuiBaseScreen {
             @Override
             protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
-                mc.fontRenderer.drawString(getText(), getAbsoluteX() + 4, getAbsoluteY() + 2, hovered ? 0xFFFF3D00 : 0xFF888892);
+                mc.fontRenderer.drawString(getText(), getAbsoluteX() + 4, getAbsoluteY() + 2, hovered ? 0xFFFF3333 : 0xFF555566);
             }
         };
         windowPanel.addChild(closeBtn);
         int btnY = totalHeight - footerHeight + 4;
-        GuiButton backBtn = new GuiButton(8, btnY, 70, 18, "Back", () -> { playClickSound(); closeScreen(); }) {
+        GuiButton configBtn = new GuiButton(sidebarWidth + 10, btnY, 70, 18, "Config", () -> { playClickSound(); mc.displayGuiScreen(new GuiConfigScreen(parentScreen)); }) {
             @Override
             protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX(); int absY = getAbsoluteY();
-                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF00C853 : 0xFF16161E);
-                drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFFFFFFFF : 0xFF2C2C36);
-                drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 5, hovered ? 0xFFFFFFFF : 0xFFE0E0E6);
-            }
-        };
-        windowPanel.addChild(backBtn);
-        GuiButton changelogBtn = new GuiButton(85, btnY, 70, 18, "Changelog", () -> { playClickSound(); mc.displayGuiScreen(new GuiChangelogScreen(parentScreen)); }) {
-            @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
-                boolean hovered = isMouseOver(mouseX, mouseY);
-                int absX = getAbsoluteX(); int absY = getAbsoluteY();
-                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF6A1B9A : 0xFF16161E);
-                drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFFFFFFFF : 0xFF2C2C36);
-                drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 5, hovered ? 0xFFFFFFFF : 0xFFB580D8);
-            }
-        };
-        windowPanel.addChild(changelogBtn);
-        GuiButton configBtn = new GuiButton(totalWidth - 78, btnY, 70, 18, "Config", () -> { playClickSound(); mc.displayGuiScreen(new GuiConfigScreen(parentScreen)); }) {
-            @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
-                boolean hovered = isMouseOver(mouseX, mouseY);
-                int absX = getAbsoluteX(); int absY = getAbsoluteY();
-                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF1565C0 : 0xFF16161E);
-                drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFFFFFFFF : 0xFF2C2C36);
-                drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 5, hovered ? 0xFFFFFFFF : 0xFF90CAF9);
+                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF1A1A24 : 0xFF111116);
+                drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFF444455 : 0xFF000000);
+                drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 5, hovered ? 0xFF90CAF9 : 0xFF555566);
             }
         };
         windowPanel.addChild(configBtn);
-        GuiPanel sidebarPanel = new GuiPanel(0, headerHeight + 6, sidebarWidth, totalHeight - headerHeight - footerHeight - 6);
+        GuiButton changelogBtn = new GuiButton(sidebarWidth + 90, btnY, 70, 18, "Changelog", () -> { playClickSound(); mc.displayGuiScreen(new GuiChangelogScreen(parentScreen)); }) {
+            @Override
+            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                boolean hovered = isMouseOver(mouseX, mouseY);
+                int absX = getAbsoluteX(); int absY = getAbsoluteY();
+                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF1A1A24 : 0xFF111116);
+                drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFF444455 : 0xFF000000);
+                drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 5, hovered ? 0xFFB580D8 : 0xFF555566);
+            }
+        };
+        windowPanel.addChild(changelogBtn);
+        GuiPanel sidebarPanel = new GuiPanel(0, 30, sidebarWidth, totalHeight - 30);
         sidebarPanel.setFlexDirection(FlexDirection.VERTICAL);
-        sidebarPanel.setGap(2);
+        sidebarPanel.setGap(0);
         windowPanel.addChild(sidebarPanel);
         for (GuideSection section : GuideSection.values()) {
             boolean active = section == currentSection;
-            GuiButton tabBtn = new GuiButton(0, 0, sidebarWidth, 22, section.displayName, () -> {
+            GuiButton tabBtn = new GuiButton(0, 0, sidebarWidth, 26, section.displayName, () -> {
                 if (!active) {
                     playClickSound();
+
                     currentSection = section;
                     initComponents();
                 }
@@ -227,14 +194,15 @@ public class GuiGuideScreen extends GuiBaseScreen {
                     int absY = getAbsoluteY();
                     boolean hovered = isMouseOver(mouseX, mouseY);
                     if (active) {
-                        drawRect(absX, absY, absX + width - 1, absY + height, 0xFF18181F);
-                        drawRect(absX, absY, absX + 2, absY + height, 0xFF00C853);
-                        drawString(getText(), absX + 12, absY + 7, 0xFFFFFFFF);
+                        drawRect(absX, absY, absX + width - 1, absY + height, 0xFF18181E);
+                        drawRect(absX + width - 3, absY, absX + width - 1, absY + height, 0xFFE91E63);
+                        drawString(getText(), absX + 16, absY + 9, 0xFFE0E0E6);
                     } else {
                         if (hovered) {
-                            drawRect(absX, absY, absX + width - 1, absY + height, 0xFF121217);
+                            drawRect(absX, absY, absX + width - 1, absY + height, 0xFF111115);
+                            drawRect(absX + width - 3, absY, absX + width - 1, absY + height, 0xFF555566);
                         }
-                        drawString(getText(), absX + 12, absY + 7, hovered ? 0xFFE0E0E6 : 0xFF888892);
+                        drawString(getText(), absX + 16, absY + 9, hovered ? 0xFFCCCCCC : 0xFF555566);
                     }
                 }
             };
@@ -244,11 +212,27 @@ public class GuiGuideScreen extends GuiBaseScreen {
         windowPanel.addChild(contentScroll);
         String text = getSectionText(currentSection);
         GuiMarkdown md = new GuiMarkdown(15, 10, panelWidth - 30, text);
+        md.textColor = 0xFFCCCCCC;
+        md.colorH1 = 0xFFFF4444;
+        md.colorH2 = 0xFFFFAA00;
+        md.colorH3 = 0xFF55FF55;
+        md.onLinkClicked = (target) -> {
+            if (target.startsWith("#")) {
+                int anchorY = md.getAnchorY(target.substring(1));
+                contentScroll.setTargetScrollY(anchorY);
+            }
+        };
         GuiPanel mdWrap = new GuiPanel(0, 0, panelWidth, panelHeight) {
             @Override
             public void update() {
                 super.update();
                 this.height = md.getHeight() + 20;
+            }
+            @Override
+            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                int absX = getAbsoluteX();
+                int absY = getAbsoluteY();
+                drawPaperNoise(absX, absY, panelWidth, this.getHeight());
             }
         };
         mdWrap.setFlexDirection(FlexDirection.ABSOLUTE);
@@ -261,10 +245,47 @@ public class GuiGuideScreen extends GuiBaseScreen {
         drawRect(left, top + 1, left + 1, bottom - 1, color);
         drawRect(right - 1, top + 1, right, bottom - 1, color);
     }
+    
+    private void drawPaperNoise(int x, int y, int width, int height) {
+        com.x4yi.lethalweaponry.client.shader.ShaderHelper.init();
+        if (com.x4yi.lethalweaponry.client.shader.ShaderHelper.paperNoiseProgram != 0) {
+            int prog = com.x4yi.lethalweaponry.client.shader.ShaderHelper.paperNoiseProgram;
+            com.x4yi.lethalweaponry.client.shader.ShaderHelper.useShader(prog);
+            
+            int timeLoc = net.minecraft.client.renderer.OpenGlHelper.glGetUniformLocation(prog, "time");
+            int resLoc = net.minecraft.client.renderer.OpenGlHelper.glGetUniformLocation(prog, "resolution");
+            int offsetLoc = net.minecraft.client.renderer.OpenGlHelper.glGetUniformLocation(prog, "offset");
+            int scaleLoc = net.minecraft.client.renderer.OpenGlHelper.glGetUniformLocation(prog, "scale");
+            
+            long time = System.currentTimeMillis() % 1000000L;
+            org.lwjgl.opengl.ARBShaderObjects.glUniform1fARB(timeLoc, time / 1000.0f);
+            org.lwjgl.opengl.ARBShaderObjects.glUniform2fARB(resLoc, mc.displayWidth, mc.displayHeight);
+            
+            // Adjust offset to stay consistent as the panel scrolls
+            float scrollOffset = contentScroll != null ? contentScroll.getScrollY() : 0;
+            org.lwjgl.opengl.ARBShaderObjects.glUniform2fARB(offsetLoc, 0, scrollOffset * 2.0f);
+            org.lwjgl.opengl.ARBShaderObjects.glUniform1fARB(scaleLoc, 1.0f);
+            
+            GlStateManager.enableBlend();
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+            
+            net.minecraft.client.renderer.Tessellator tessellator = net.minecraft.client.renderer.Tessellator.getInstance();
+            net.minecraft.client.renderer.BufferBuilder buffer = tessellator.getBuffer();
+            buffer.begin(org.lwjgl.opengl.GL11.GL_QUADS, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX);
+            buffer.pos(x, y + height, 0).tex(0, 1).endVertex();
+            buffer.pos(x + width, y + height, 0).tex(1, 1).endVertex();
+            buffer.pos(x + width, y, 0).tex(1, 0).endVertex();
+            buffer.pos(x, y, 0).tex(0, 0).endVertex();
+            tessellator.draw();
+            
+            com.x4yi.lethalweaponry.client.shader.ShaderHelper.releaseShader();
+        }
+    }
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
         updateAnimation();
+        
         GlStateManager.pushMatrix();
         if (animationProgress < 1.0f) {
             float scale = 0.9f + (0.1f * animationProgress);
@@ -272,7 +293,14 @@ public class GuiGuideScreen extends GuiBaseScreen {
             GlStateManager.scale(scale, scale, 1.0f);
             GlStateManager.translate(-width / 2.0f, -height / 2.0f, 0);
         }
+        
         super.drawScreen(mouseX, mouseY, partialTicks);
+        
         GlStateManager.popMatrix();
+    }
+    
+    @Override
+    public void onGuiClosed() {
+        super.onGuiClosed();
     }
 }

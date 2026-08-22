@@ -10,7 +10,8 @@ public class ConfigSection {
     public enum Section {
         ITEMS("Items"),
         SERVER("Server"),
-        CLIENT("Client");
+        CLIENT("Client"),
+        ENCHANTS("Enchants");
         private final String displayName;
         Section(String displayName) {
             this.displayName = displayName;
@@ -23,16 +24,26 @@ public class ConfigSection {
         private final String id;
         private final String displayName;
         private final Section parentSection;
-        private final List<ConfigField> fields;
-        public SubSection(String id, String displayName, Section parentSection, List<ConfigField> fields) {
+        private final List<ConfigGroup> groups;
+        public SubSection(String id, String displayName, Section parentSection, List<ConfigGroup> groups) {
             this.id = id;
             this.displayName = displayName;
             this.parentSection = parentSection;
-            this.fields = fields;
+            this.groups = groups;
         }
         public String getId() { return id; }
         public String getDisplayName() { return displayName; }
         public Section getParentSection() { return parentSection; }
+        public List<ConfigGroup> getGroups() { return groups; }
+    }
+    public static class ConfigGroup {
+        private final String title;
+        private final List<ConfigField> fields;
+        public ConfigGroup(String title, List<ConfigField> fields) {
+            this.title = title;
+            this.fields = fields;
+        }
+        public String getTitle() { return title; }
         public List<ConfigField> getFields() { return fields; }
     }
     public static class ConfigField {
@@ -42,6 +53,18 @@ public class ConfigSection {
         private final Type type;
         private final float minValue;
         private final float maxValue;
+                public enum RequiresRestart {
+            NONE(""),
+            GAME("gui.lethalweaponry.restart.game"),
+            WORLD("gui.lethalweaponry.restart.world"),
+            SERVER("gui.lethalweaponry.restart.server");
+            private final String langKey;
+            RequiresRestart(String langKey) { this.langKey = langKey; }
+            public String getLangKey() { return langKey; }
+        }
+        private RequiresRestart restartReq = RequiresRestart.NONE;
+        public RequiresRestart getRestartReq() { return restartReq; }
+        public ConfigField requiresRestart(RequiresRestart req) { this.restartReq = req; return this; }
         private String tooltip = "";
         private Supplier<Float> floatGetter;
         private Consumer<Float> floatSetter;
@@ -103,6 +126,7 @@ public class ConfigSection {
         public void resetToDefault() { if (resetter != null) resetter.run(); }
     }
     private static final Map<Section, List<SubSection>> sections = new LinkedHashMap<>();
+    public static Runnable onStructureChanged = null;
     public static void buildSections() {
         sections.clear();
         com.google.gson.JsonObject defaultWh = ConfigLoader.loadConfig("assets/lethalweaponry/config/warhammer_stats.json");
@@ -126,7 +150,7 @@ public class ConfigSection {
             fields.add(ConfigField.floatField("aoeDamage", "AOE Damage", 0, 50, () -> entry.abilities.aoeDamage, v -> entry.abilities.aoeDamage = v, () -> entry.abilities.aoeDamage = defAbilities.aoeDamage).withTooltip("gui.lethalweaponry.tooltip.aoe_damage"));
             fields.add(ConfigField.floatField("stunDuration", "Stun Duration (s)", 0, 20, () -> HammerMaterialData.ticksToSeconds(entry.abilities.stunDuration), v -> entry.abilities.stunDuration = HammerMaterialData.secondsToTicks(v), () -> entry.abilities.stunDuration = defAbilities.stunDuration).withTooltip("gui.lethalweaponry.tooltip.stun_duration"));
             fields.add(ConfigField.floatField("aoeStunDuration", "AOE Stun Duration (s)", 0, 20, () -> HammerMaterialData.ticksToSeconds(entry.abilities.aoeStunDuration), v -> entry.abilities.aoeStunDuration = HammerMaterialData.secondsToTicks(v), () -> entry.abilities.aoeStunDuration = defAbilities.aoeStunDuration).withTooltip("gui.lethalweaponry.tooltip.aoe_stun_duration"));
-            itemSubs.add(new SubSection("warhammer_" + material, "WarHammer " + capitalize(material), Section.ITEMS, fields));
+            itemSubs.add(new SubSection("warhammer_" + material, "WarHammer " + capitalize(material), Section.ITEMS, java.util.Collections.singletonList(new ConfigGroup("General", fields))));
         }
         for (String material : orderedMaterials) {
             KatanaConfig.KatanaMaterialEntry entry = KatanaConfig.getMaterial(material);
@@ -154,7 +178,7 @@ public class ConfigSection {
             fields.add(ConfigField.floatField("bloodPactHitBonus", "Pact Hit Bonus (s)", 0, 10, () -> HammerMaterialData.ticksToSeconds(entry.bloodPact.hitBonusTicks), v -> entry.bloodPact.hitBonusTicks = HammerMaterialData.secondsToTicks(v), () -> entry.bloodPact.hitBonusTicks = defPact.hitBonusTicks).withTooltip("gui.lethalweaponry.tooltip.blood_pact_hit_bonus"));
             fields.add(ConfigField.floatField("bloodPactDamagePenalty", "Pact Damage Penalty (s)", 0, 10, () -> HammerMaterialData.ticksToSeconds(entry.bloodPact.damagePenaltyTicks), v -> entry.bloodPact.damagePenaltyTicks = HammerMaterialData.secondsToTicks(v), () -> entry.bloodPact.damagePenaltyTicks = defPact.damagePenaltyTicks).withTooltip("gui.lethalweaponry.tooltip.blood_pact_damage_penalty"));
             fields.add(ConfigField.floatField("bloodPactAoeAttackSize", "Pact AoE Attack Size", 0.1f, 10, () -> entry.bloodPact.aoeAttackSize, v -> entry.bloodPact.aoeAttackSize = v, () -> entry.bloodPact.aoeAttackSize = defPact.aoeAttackSize).withTooltip("gui.lethalweaponry.tooltip.blood_pact_aoe_attack_size"));
-            itemSubs.add(new SubSection("katana_" + material, "Katana " + capitalize(material), Section.ITEMS, fields));
+            itemSubs.add(new SubSection("katana_" + material, "Katana " + capitalize(material), Section.ITEMS, java.util.Collections.singletonList(new ConfigGroup("General", fields))));
         }
         for (String material : orderedMaterials) {
             ScytheConfig.ScytheMaterialEntry entry = ScytheConfig.getMaterial(material);
@@ -173,7 +197,7 @@ public class ConfigSection {
             fields.add(ConfigField.floatField("eDashDamageMult", "E-Dash Damage Mult", 0.1f, 10.0f, () -> entry.scythe.eDashDamageMultiplier, v -> entry.scythe.eDashDamageMultiplier = v, () -> entry.scythe.eDashDamageMultiplier = defScythe.eDashDamageMultiplier));
             fields.add(ConfigField.intField("eDashBleedLevel", "E-Dash Bleed Level", 0, 10, () -> entry.scythe.eDashBleedLevel, v -> entry.scythe.eDashBleedLevel = v, () -> entry.scythe.eDashBleedLevel = defScythe.eDashBleedLevel));
             fields.add(ConfigField.floatField("eDashThreshold", "E-Dash Threshold", 0.0f, 1.0f, () -> entry.scythe.executeThreshold, v -> entry.scythe.executeThreshold = v, () -> entry.scythe.executeThreshold = defScythe.executeThreshold));
-            itemSubs.add(new SubSection("scythe_" + material, "Scythe " + capitalize(material), Section.ITEMS, fields));
+            itemSubs.add(new SubSection("scythe_" + material, "Scythe " + capitalize(material), Section.ITEMS, java.util.Collections.singletonList(new ConfigGroup("General", fields))));
         }
         for (String material : orderedMaterials) {
             ChainBladeConfig.ChainBladeMaterialEntry entry = ChainBladeConfig.getMaterial(material);
@@ -192,7 +216,7 @@ public class ConfigSection {
             fields.add(ConfigField.intField("stunDuration", "Stun Duration Ticks", 0, 100, () -> entry.chainblade.stunDurationTicks, v -> entry.chainblade.stunDurationTicks = v, () -> entry.chainblade.stunDurationTicks = defCb.stunDurationTicks));
             fields.add(ConfigField.floatField("damageMult", "Damage Multiplier", 0.1f, 10.0f, () -> entry.chainblade.damageMultiplier, v -> entry.chainblade.damageMultiplier = v, () -> entry.chainblade.damageMultiplier = defCb.damageMultiplier));
             fields.add(ConfigField.floatField("lateralSpeed", "Lateral Speed Bonus", 0.1f, 5.0f, () -> entry.chainblade.lateralSpeedBonus, v -> entry.chainblade.lateralSpeedBonus = v, () -> entry.chainblade.lateralSpeedBonus = defCb.lateralSpeedBonus));
-            itemSubs.add(new SubSection("chainblade_" + material, "ChainBlade " + capitalize(material), Section.ITEMS, fields));
+            itemSubs.add(new SubSection("chainblade_" + material, "ChainBlade " + capitalize(material), Section.ITEMS, java.util.Collections.singletonList(new ConfigGroup("General", fields))));
         }
         sections.put(Section.ITEMS, itemSubs);
         List<SubSection> serverSubs = new ArrayList<>();
@@ -201,7 +225,7 @@ public class ConfigSection {
         whServerFields.add(ConfigField.boolField("enableAOE", "Enable AOE", () -> ServerConfig.warhammerEnableAOE, v -> ServerConfig.warhammerEnableAOE = v, () -> ServerConfig.warhammerEnableAOE = true).withTooltip("gui.lethalweaponry.tooltip.enable_aoe"));
         whServerFields.add(ConfigField.boolField("enableStun", "Enable Stun", () -> ServerConfig.warhammerEnableStun, v -> ServerConfig.warhammerEnableStun = v, () -> ServerConfig.warhammerEnableStun = true).withTooltip("gui.lethalweaponry.tooltip.enable_stun"));
         whServerFields.add(ConfigField.floatField("serverAoeParticleSyncDistance", "AOE Particle Sync Distance", 1.0f, 256.0f, () -> (float)ServerConfig.serverAoeParticleSyncDistance, v -> ServerConfig.serverAoeParticleSyncDistance = (double)v, () -> ServerConfig.serverAoeParticleSyncDistance = 64.0).withTooltip("gui.lethalweaponry.tooltip.server_aoe_particle_sync_distance"));
-        serverSubs.add(new SubSection("server_warhammer", "WarHammer (Server)", Section.SERVER, whServerFields));
+        serverSubs.add(new SubSection("server_warhammer", "WarHammer (Server)", Section.SERVER, java.util.Collections.singletonList(new ConfigGroup("WarHammer Settings", whServerFields))));
         List<ConfigField> shServerFields = new ArrayList<>();
         shServerFields.add(ConfigField.floatField("bleedDamageMult", "Bleed Damage Multiplier", 0.1f, 5, () -> ServerConfig.katanaBleedingDamageMultiplier, v -> ServerConfig.katanaBleedingDamageMultiplier = v, () -> ServerConfig.katanaBleedingDamageMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.bleed_damage_mult"));
         shServerFields.add(ConfigField.floatField("bleedDurationMult", "Bleed Duration Multiplier", 0.1f, 5, () -> ServerConfig.katanaBleedingDurationMultiplier, v -> ServerConfig.katanaBleedingDurationMultiplier = v, () -> ServerConfig.katanaBleedingDurationMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.bleed_duration_mult"));
@@ -211,36 +235,102 @@ public class ConfigSection {
         shServerFields.add(ConfigField.boolField("enableBloodPact", "Enable Blood Pact", () -> ServerConfig.katanaEnableBloodPact, v -> ServerConfig.katanaEnableBloodPact = v, () -> ServerConfig.katanaEnableBloodPact = true).withTooltip("gui.lethalweaponry.tooltip.enable_blood_pact"));
         shServerFields.add(ConfigField.floatField("bloodPactBaseDuration", "Blood Pact Base Duration (s)", 1, 300, () -> ServerConfig.katanaBloodPactBaseDurationSeconds, v -> ServerConfig.katanaBloodPactBaseDurationSeconds = v, () -> ServerConfig.katanaBloodPactBaseDurationSeconds = 100.0f).withTooltip("gui.lethalweaponry.tooltip.blood_pact_base_duration"));
         shServerFields.add(ConfigField.boolField("ignoresAdaptation", "Ignores SRP Adaptation", () -> ServerConfig.katanaIgnoresAdaptation, v -> ServerConfig.katanaIgnoresAdaptation = v, () -> ServerConfig.katanaIgnoresAdaptation = true).withTooltip("gui.lethalweaponry.tooltip.ignores_adaptation"));
-        serverSubs.add(new SubSection("server_katana", "Katana (Server)", Section.SERVER, shServerFields));
-        
+        serverSubs.add(new SubSection("server_katana", "Katana (Server)", Section.SERVER, java.util.Collections.singletonList(new ConfigGroup("Katana Settings", shServerFields))));
         List<ConfigField> scServerFields = new ArrayList<>();
         scServerFields.add(ConfigField.boolField("enableExecution", "Enable Execution", () -> ServerConfig.scytheEnableExecution, v -> ServerConfig.scytheEnableExecution = v, () -> ServerConfig.scytheEnableExecution = true));
         scServerFields.add(ConfigField.boolField("enableEssence", "Enable Essence", () -> ServerConfig.scytheEnableEssence, v -> ServerConfig.scytheEnableEssence = v, () -> ServerConfig.scytheEnableEssence = true));
         scServerFields.add(ConfigField.floatField("scytheKnockbackMult", "Global Knockback Multiplier", 0.0f, 5.0f, () -> ServerConfig.scytheKnockbackMultiplier, v -> ServerConfig.scytheKnockbackMultiplier = v, () -> ServerConfig.scytheKnockbackMultiplier = 1.0f));
-        serverSubs.add(new SubSection("server_scythe", "Scythe (Server)", Section.SERVER, scServerFields));
-
+        serverSubs.add(new SubSection("server_scythe", "Scythe (Server)", Section.SERVER, java.util.Collections.singletonList(new ConfigGroup("Scythe Settings", scServerFields))));
         List<ConfigField> cbServerFields = new ArrayList<>();
         cbServerFields.add(ConfigField.boolField("enableJumpHit", "Enable JumpHit", () -> ServerConfig.chainBladeEnableJumpHit, v -> ServerConfig.chainBladeEnableJumpHit = v, () -> ServerConfig.chainBladeEnableJumpHit = true));
-        serverSubs.add(new SubSection("server_chainblade", "ChainBlade (Server)", Section.SERVER, cbServerFields));
-        
+        serverSubs.add(new SubSection("server_chainblade", "ChainBlade (Server)", Section.SERVER, java.util.Collections.singletonList(new ConfigGroup("ChainBlade Settings", cbServerFields))));
         sections.put(Section.SERVER, serverSubs);
+        List<SubSection> enchantsSubs = new ArrayList<>();
+        List<ConfigField> devFields = new ArrayList<>();
+        devFields.add(ConfigField.intField("devolutionMaxLevel", "Devolution Max Level", 1, 10, () -> EnchantmentConfig.devolutionMaxLevel, v -> {
+            if (EnchantmentConfig.devolutionMaxLevel != v) {
+                EnchantmentConfig.devolutionMaxLevel = v;
+                if (onStructureChanged != null) onStructureChanged.run();
+            }
+        }, () -> EnchantmentConfig.devolutionMaxLevel = 4).withTooltip("gui.lethalweaponry.tooltip.devolution_max_level").requiresRestart(ConfigField.RequiresRestart.GAME));
+        devFields.add(ConfigField.floatField("devolutionChance", "Devolution Chance", 0.0f, 1.0f, () -> (float)EnchantmentConfig.devolutionChance, v -> EnchantmentConfig.devolutionChance = v, () -> EnchantmentConfig.devolutionChance = 0.10f).withTooltip("gui.lethalweaponry.tooltip.devolution_chance"));
+        for (int i = 1; i <= EnchantmentConfig.devolutionMaxLevel; i++) {
+            int lvl = i;
+            devFields.add(ConfigField.intField("devolutionPointsL" + lvl, "Points (Lv " + lvl + ")", 1, 100,
+                () -> EnchantmentConfig.getDevolutionPointsForLevel(lvl),
+                v -> EnchantmentConfig.devolutionPointsPerLevel.put(lvl, v),
+                () -> EnchantmentConfig.devolutionPointsPerLevel.put(lvl, 5 + (lvl-1)*3)
+            ));
+        }
+        enchantsSubs.add(new SubSection("enchant_devolution", "Devolution", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Devolution Settings", devFields))));
+        List<ConfigField> hemoFields = new ArrayList<>();
+        hemoFields.add(ConfigField.intField("hemophiliaMaxLevel", "Max Level", 1, 10, () -> EnchantmentConfig.hemophiliaMaxLevel, v -> {
+            if (EnchantmentConfig.hemophiliaMaxLevel != v) {
+                EnchantmentConfig.hemophiliaMaxLevel = v;
+                if (onStructureChanged != null) onStructureChanged.run();
+            }
+        }, () -> EnchantmentConfig.hemophiliaMaxLevel = 2).withTooltip("gui.lethalweaponry.tooltip.hemophilia_max_level").requiresRestart(ConfigField.RequiresRestart.GAME));
+        hemoFields.add(ConfigField.floatField("hemophiliaBossModifier", "Boss Modifier", 0.1f, 1.0f, () -> EnchantmentConfig.hemophiliaBossModifier, v -> EnchantmentConfig.hemophiliaBossModifier = v, () -> EnchantmentConfig.hemophiliaBossModifier = 0.6f).withTooltip("gui.lethalweaponry.tooltip.hemophilia_boss_modifier"));
+        for (int i = 1; i <= EnchantmentConfig.hemophiliaMaxLevel; i++) {
+            int lvl = i;
+            hemoFields.add(ConfigField.floatField("hemophiliaDamagePercentL" + lvl, "Damage % (Lv " + lvl + ")", 0.01f, 1.0f,
+                () -> EnchantmentConfig.getHemophiliaDamagePercentForLevel(lvl),
+                v -> EnchantmentConfig.hemophiliaDamagePercentPerLevel.put(lvl, v),
+                () -> EnchantmentConfig.hemophiliaDamagePercentPerLevel.put(lvl, 0.05f)
+            ));
+        }
+        enchantsSubs.add(new SubSection("enchant_hemophilia", "Hemophilia", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Hemophilia Settings", hemoFields))));
+        List<ConfigField> soulFields = new ArrayList<>();
+        soulFields.add(ConfigField.intField("soulHarvestMaxLevel", "Max Level", 1, 10, () -> EnchantmentConfig.soulHarvestMaxLevel, v -> {
+            if (EnchantmentConfig.soulHarvestMaxLevel != v) {
+                EnchantmentConfig.soulHarvestMaxLevel = v;
+                if (onStructureChanged != null) onStructureChanged.run();
+            }
+        }, () -> EnchantmentConfig.soulHarvestMaxLevel = 3).withTooltip("gui.lethalweaponry.tooltip.soulharvest_max_level").requiresRestart(ConfigField.RequiresRestart.GAME));
+        soulFields.add(ConfigField.floatField("soulHarvestMinHeal", "Min Heal %", 0.01f, 1.0f, () -> EnchantmentConfig.soulHarvestMinHeal, v -> EnchantmentConfig.soulHarvestMinHeal = v, () -> EnchantmentConfig.soulHarvestMinHeal = 0.10f).withTooltip("gui.lethalweaponry.tooltip.soulharvest_min_heal"));
+        soulFields.add(ConfigField.floatField("soulHarvestMaxHeal", "Max Heal %", 0.01f, 1.0f, () -> EnchantmentConfig.soulHarvestMaxHeal, v -> EnchantmentConfig.soulHarvestMaxHeal = v, () -> EnchantmentConfig.soulHarvestMaxHeal = 0.25f).withTooltip("gui.lethalweaponry.tooltip.soulharvest_max_heal"));
+        for (int i = 1; i <= EnchantmentConfig.soulHarvestMaxLevel; i++) {
+            int lvl = i;
+            soulFields.add(ConfigField.floatField("soulHarvestChanceL" + lvl, "Chance (Lv " + lvl + ")", 0.0f, 1.0f,
+                () -> EnchantmentConfig.getSoulHarvestChanceForLevel(lvl),
+                v -> EnchantmentConfig.soulHarvestChancePerLevel.put(lvl, v),
+                () -> EnchantmentConfig.soulHarvestChancePerLevel.put(lvl, 0.15f)
+            ));
+        }
+        enchantsSubs.add(new SubSection("enchant_soul_harvest", "Soul Harvest", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Soul Harvest Settings", soulFields))));
+        List<ConfigField> sevFields = new ArrayList<>();
+        sevFields.add(ConfigField.intField("severanceMaxLevel", "Max Level", 1, 10, () -> EnchantmentConfig.severanceMaxLevel, v -> {
+            if (EnchantmentConfig.severanceMaxLevel != v) {
+                EnchantmentConfig.severanceMaxLevel = v;
+                if (onStructureChanged != null) onStructureChanged.run();
+            }
+        }, () -> EnchantmentConfig.severanceMaxLevel = 2).withTooltip("gui.lethalweaponry.tooltip.severance_max_level").requiresRestart(ConfigField.RequiresRestart.GAME));
+        for (int i = 1; i <= EnchantmentConfig.severanceMaxLevel; i++) {
+            int lvl = i;
+            sevFields.add(ConfigField.floatField("severanceDurationL" + lvl, "Duration (s) (Lv " + lvl + ")", 0.5f, 60.0f,
+                () -> EnchantmentConfig.getSeveranceDurationForLevel(lvl),
+                v -> EnchantmentConfig.severanceDurationPerLevel.put(lvl, v),
+                () -> EnchantmentConfig.severanceDurationPerLevel.put(lvl, 3.0f)
+            ));
+        }
+        enchantsSubs.add(new SubSection("enchant_severance", "Severance", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Severance Settings", sevFields))));
+        sections.put(Section.ENCHANTS, enchantsSubs);
         List<SubSection> clientSubs = new ArrayList<>();
         List<ConfigField> aoeParticleFields = new ArrayList<>();
         aoeParticleFields.add(ConfigField.boolField("aoeEnabled", "AOE Particles Enabled", () -> ClientConfig.aoeEnabled, v -> ClientConfig.aoeEnabled = v, () -> ClientConfig.aoeEnabled = true).withTooltip("gui.lethalweaponry.tooltip.aoe_enabled"));
         aoeParticleFields.add(ConfigField.floatField("aoeCountMultiplier", "AOE Particle Count Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleCountMultiplier, v -> ClientConfig.aoeParticleCountMultiplier = v, () -> ClientConfig.aoeParticleCountMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_count_multiplier"));
         aoeParticleFields.add(ConfigField.floatField("aoeDensityMultiplier", "AOE Particle Density Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleDensityMultiplier, v -> ClientConfig.aoeParticleDensityMultiplier = v, () -> ClientConfig.aoeParticleDensityMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_density_multiplier"));
         aoeParticleFields.add(ConfigField.floatField("aoeHeightMultiplier", "AOE Particle Height Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleHeightMultiplier, v -> ClientConfig.aoeParticleHeightMultiplier = v, () -> ClientConfig.aoeParticleHeightMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_height_multiplier"));
-        clientSubs.add(new SubSection("client_aoe_particles", "AOE Particles", Section.CLIENT, aoeParticleFields));
+        clientSubs.add(new SubSection("client_aoe_particles", "AOE Particles", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("Particles", aoeParticleFields))));
         List<ConfigField> combatVisualFields = new ArrayList<>();
         combatVisualFields.add(ConfigField.boolField("bloodPactEnabled", "Blood Pact Visual", () -> ClientConfig.bloodPactEnabled, v -> ClientConfig.bloodPactEnabled = v, () -> ClientConfig.bloodPactEnabled = true).withTooltip("gui.lethalweaponry.tooltip.blood_pact_enabled"));
         combatVisualFields.add(ConfigField.intField("bloodPactParticleCount", "Pact Particle Density", 1, 100, () -> ClientConfig.bloodPactParticleCount, v -> ClientConfig.bloodPactParticleCount = v, () -> ClientConfig.bloodPactParticleCount = 5));
         combatVisualFields.add(ConfigField.boolField("bleedingParticles", "Bleeding Particles", () -> ClientConfig.bleedingParticleEnabled, v -> ClientConfig.bleedingParticleEnabled = v, () -> ClientConfig.bleedingParticleEnabled = true));
-        clientSubs.add(new SubSection("client_combat_visuals", "Combat Visuals", Section.CLIENT, combatVisualFields));
+        clientSubs.add(new SubSection("client_combat_visuals", "Combat Visuals", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("Visuals", combatVisualFields))));
         List<ConfigField> uiFields = new ArrayList<>();
         uiFields.add(ConfigField.boolField("showGuideButton", "Main Menu Guide Button", () -> ClientConfig.showGuideButton, v -> ClientConfig.showGuideButton = v, () -> ClientConfig.showGuideButton = true));
-        uiFields.add(ConfigField.intField("uiOverlayPosition", "UI Position (0-4)", 0, 4, () -> ClientConfig.uiOverlayPosition, v -> ClientConfig.uiOverlayPosition = v, () -> ClientConfig.uiOverlayPosition = 0));
         uiFields.add(ConfigField.boolField("showDevWarning", "Show Dev Warning Popup", () -> ClientConfig.showDevWarning, v -> ClientConfig.showDevWarning = v, () -> ClientConfig.showDevWarning = true));
-        clientSubs.add(new SubSection("client_ui", "UI", Section.CLIENT, uiFields));
+        clientSubs.add(new SubSection("client_ui", "UI", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("UI", uiFields))));
         sections.put(Section.CLIENT, clientSubs);
     }
     public static Map<Section, List<SubSection>> getSections() {

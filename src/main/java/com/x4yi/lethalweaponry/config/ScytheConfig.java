@@ -1,23 +1,18 @@
 package com.x4yi.lethalweaponry.config;
-
 import com.google.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
-
 public class ScytheConfig {
     private static final Map<String, ScytheMaterialEntry> materials = new HashMap<>();
-
     public static void load() {
         parse(ConfigManager.loadItems());
     }
-
     public static void parse(JsonObject json) {
         materials.clear();
         if (json == null) {
             loadFromAssets();
             return;
         }
-
         JsonObject scythe = json.getAsJsonObject("scythe");
         if (scythe == null) {
             JsonObject mats = json.getAsJsonObject("materials");
@@ -30,17 +25,14 @@ public class ScytheConfig {
         }
         parseMaterials(scythe);
     }
-
     private static void loadFromAssets() {
         JsonObject json = ConfigLoader.loadConfig("assets/lethalweaponry/config/scythe_stats.json");
         if (json == null) return;
         parseMaterials(json);
     }
-
     private static void parseMaterials(JsonObject json) {
         JsonObject mats = json.getAsJsonObject("materials");
         if (mats == null) return;
-
         for (Map.Entry<String, com.google.gson.JsonElement> entry : mats.entrySet()) {
             String name = entry.getKey();
             JsonObject matJson = entry.getValue().getAsJsonObject();
@@ -49,17 +41,14 @@ public class ScytheConfig {
             materials.put(name, new ScytheMaterialEntry(data, scythe));
         }
     }
-
     public static ScytheMaterialEntry getMaterial(String name) {
         if (materials.isEmpty()) loadFromAssets();
         return materials.get(name);
     }
-
     public static Map<String, ScytheMaterialEntry> getAllMaterials() {
         if (materials.isEmpty()) loadFromAssets();
         return materials;
     }
-
     public static class ScytheSpecificConfig {
         public int maxEssence;
         public int essencePerKill;
@@ -70,7 +59,6 @@ public class ScytheConfig {
         public float knockbackMultiplier;
         public float eDashDamageMultiplier;
         public int eDashBleedLevel;
-
         public ScytheSpecificConfig(int maxEssence, int essencePerKill, int essencePerHit, float executeThreshold, int slownessDurationTicks, int slownessLevel, float knockbackMultiplier, float eDashDamageMultiplier, int eDashBleedLevel) {
             this.maxEssence = maxEssence;
             this.essencePerKill = essencePerKill;
@@ -82,7 +70,6 @@ public class ScytheConfig {
             this.eDashDamageMultiplier = eDashDamageMultiplier;
             this.eDashBleedLevel = eDashBleedLevel;
         }
-
         public static ScytheSpecificConfig fromJson(JsonObject json) {
             if (json == null) return new ScytheSpecificConfig(100, 20, 5, 0.35f, 20, 0, 0.0f, 2.0f, 3);
             return new ScytheSpecificConfig(
@@ -97,7 +84,6 @@ public class ScytheConfig {
                     json.has("eDashBleedLevel") ? json.get("eDashBleedLevel").getAsInt() : 3
             );
         }
-
         public JsonObject toJson() {
             JsonObject json = new JsonObject();
             json.addProperty("maxEssence", maxEssence);
@@ -112,16 +98,13 @@ public class ScytheConfig {
             return json;
         }
     }
-
     public static class ScytheMaterialEntry {
         public HammerMaterialData data;
         public ScytheSpecificConfig scythe;
-
         public ScytheMaterialEntry(HammerMaterialData data, ScytheSpecificConfig scythe) {
             this.data = data;
             this.scythe = scythe;
         }
-
         public JsonObject toJson() {
             JsonObject json = new JsonObject();
             json.addProperty("baseDamage", data.baseDamage);

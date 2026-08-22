@@ -66,13 +66,23 @@ $$\text{Daño Burst} = \frac{\text{accumulatedDamage}}{3.0}$$
 
 ---
 
-## 4. Mecánica Scythe — Slash Wave, Esencia y E-Dash
+## 4. Scythe Slash (Onda de Corte)
 
-### Onda de Corte (`EntityScytheSlash`)
-Generada en `onEntitySwing` al tener `player.getCooledAttackStrength() >= 0.9F`. Crea una caja de colisión frontal de 4.0 × 1.0 × 1.5 bloques que aplica daño completo a todos los objetivos.
+Proyectil físico (`EntityHitSlash`) generado por la **Scythe** y la **Katana** al atacar con enfriamiento máximo (`>= 0.9F`).
+
+### Detección de Colisiones y Efectos
+*   Crea una caja de colisión (`AxisAlignedBB`) frontal que escanea entidades vivas. Aplica daño completo equivalente al daño base del arma portadora.
+*   Si el arma generadora es una Katana (`isKatana`), inyecta Sangrado a los objetivos procesados.
+
+### Destrucción de Entorno
+Escanea todos los bloques dentro del área de efecto de la onda. Si encuentra bloques frágiles (enredaderas, plantas, telarañas) o bloques con dureza equivalente a `0.0F` (instantánea), los destruye automáticamente.
+
+---
+
+## 5. Orbes de Esencia y E-Dash (Scythe)
 
 ### Orbes de Esencia (`EntityEssenceOrb`)
-Generados en `onLivingDeath` de un objetivo al ser asesinado con Scythe. Se sienten atraídos hacia el jugador a un radio de 8 bloques y otorgan `essencePerHit * 3` puntos de esencia.
+Generados en `onLivingDeath` de un objetivo asesinado con la Scythe. Son atraídos hacia el jugador a un radio de 8 bloques, otorgando esencia.
 
 ### E-Dash y Ejecución
 Impulso direccional `motion = look * 2.0`. Si $\text{saludActual} / \text{saludMax} \le \text{executeThreshold}$, aplica daño absoluto ignorando armaduras:
@@ -81,7 +91,7 @@ De lo contrario, aplica $\text{baseDamage} \times \text{eDashDamageMultiplier}$ 
 
 ---
 
-## 5. Mecánica Chain Blade — Físicas 3D y Jump Hit
+## 6. Mecánica Chain Blade — Físicas 3D y Jump Hit
 
 ### Auto-Aim (Homing)
 El proyectil ajusta su vector de dirección en tiempo real hacia el objetivo más centrado en la mira:
@@ -102,7 +112,7 @@ Al conectar el proyectil principal en un mob:
 
 ---
 
-## 6. Lethal Forge — Geometría y RayTracing Dinámico
+## 7. Lethal Forge — Geometría y RayTracing Dinámico
 
 *   **Colisiones:** En el inicio (`static`), se parsean todas las cajas `from`/`to` del JSON `lethal_forge.json` escaladas a coordenadas `[0.0, 1.0]`.
 *   **RayTrace:** `collisionRayTrace` itera cada `AxisAlignedBB` individual para devolver la intersección más cercana, permitiendo apuntar a través de los huecos vacíos del bloque.

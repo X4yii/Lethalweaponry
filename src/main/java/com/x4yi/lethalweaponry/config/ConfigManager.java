@@ -10,10 +10,12 @@ public class ConfigManager {
     public static final String ITEMS_CFG = "items.json";
     public static final String SERVER_CFG = "server.json";
     public static final String CLIENT_CFG = "client.json";
+    public static final String ENCHANTS_CFG = "enchants.json";
     private static File configDir;
     private static File itemsFile;
     private static File serverFile;
     private static File clientFile;
+    private static File enchantsFile;
     public static void init(FMLPreInitializationEvent event) {
         configDir = new File(event.getModConfigurationDirectory(), CONFIG_DIR);
         if (!configDir.exists()) {
@@ -22,6 +24,7 @@ public class ConfigManager {
         itemsFile = new File(configDir, ITEMS_CFG);
         serverFile = new File(configDir, SERVER_CFG);
         clientFile = new File(configDir, CLIENT_CFG);
+        enchantsFile = new File(configDir, ENCHANTS_CFG);
         copyDefaultsIfMissing();
         ConfigUpdater.updateConfigs(configDir, com.x4yi.lethalweaponry.LethalWeaponry.VERSION);
         WarHammerConfig.load();
@@ -30,6 +33,7 @@ public class ConfigManager {
         ChainBladeConfig.load();
         ServerConfig.load();
         ClientConfig.load();
+        EnchantmentConfig.load();
     }
     private static void copyDefaultsIfMissing() {
         if (!itemsFile.exists()) {
@@ -37,6 +41,7 @@ public class ConfigManager {
         }
         createDefaultServer();
         createDefaultClient();
+        createDefaultEnchants();
     }
     private static void createDefaultItems() {
         JsonObject items = new JsonObject();
@@ -103,6 +108,11 @@ public class ConfigManager {
             saveJson(clientFile, client);
         }
     }
+    private static void createDefaultEnchants() {
+        if (!enchantsFile.exists()) {
+            saveJson(enchantsFile, EnchantmentConfig.toJson());
+        }
+    }
     public static void reload() {
         WarHammerConfig.load();
         KatanaConfig.load();
@@ -110,6 +120,7 @@ public class ConfigManager {
         ChainBladeConfig.load();
         ServerConfig.load();
         ClientConfig.load();
+        EnchantmentConfig.load();
     }
     public static void resetAll() {
         if (serverFile != null && serverFile.exists()) {
@@ -120,6 +131,9 @@ public class ConfigManager {
         }
         if (itemsFile != null && itemsFile.exists()) {
             itemsFile.delete();
+        }
+        if (enchantsFile != null && enchantsFile.exists()) {
+            enchantsFile.delete();
         }
         reload();
     }
@@ -140,6 +154,12 @@ public class ConfigManager {
             createDefaultClient();
         }
         return loadJson(clientFile);
+    }
+    public static JsonObject loadEnchants() {
+        if (enchantsFile != null && !enchantsFile.exists()) {
+            createDefaultEnchants();
+        }
+        return loadJson(enchantsFile);
     }
     private static JsonObject loadJson(File file) {
         if (file == null || !file.exists())
@@ -179,7 +199,7 @@ public class ConfigManager {
         }
     }
     public static void save() {
-        if (configDir == null || itemsFile == null || serverFile == null || clientFile == null) {
+        if (configDir == null || itemsFile == null || serverFile == null || clientFile == null || enchantsFile == null) {
             File baseDir = new File("config");
             configDir = new File(baseDir, CONFIG_DIR);
             if (!configDir.exists()) {
@@ -188,8 +208,8 @@ public class ConfigManager {
             itemsFile = new File(configDir, ITEMS_CFG);
             serverFile = new File(configDir, SERVER_CFG);
             clientFile = new File(configDir, CLIENT_CFG);
+            enchantsFile = new File(configDir, ENCHANTS_CFG);
         }
-        // Items: delegate to each weapon config's toJson()
         JsonObject items = new JsonObject();
         items.addProperty("configVersion", com.x4yi.lethalweaponry.LethalWeaponry.VERSION);
         JsonObject warhammerJson = new JsonObject();
@@ -206,7 +226,6 @@ public class ConfigManager {
         }
         katanaJson.add("materials", katanaMats);
         items.add("katana", katanaJson);
-
         JsonObject scytheJson = new JsonObject();
         JsonObject scytheMats = new JsonObject();
         for (java.util.Map.Entry<String, ScytheConfig.ScytheMaterialEntry> entry : ScytheConfig.getAllMaterials().entrySet()) {
@@ -214,7 +233,6 @@ public class ConfigManager {
         }
         scytheJson.add("materials", scytheMats);
         items.add("scythe", scytheJson);
-
         JsonObject cbJson = new JsonObject();
         JsonObject cbMats = new JsonObject();
         for (java.util.Map.Entry<String, ChainBladeConfig.ChainBladeMaterialEntry> entry : ChainBladeConfig.getAllMaterials().entrySet()) {
@@ -222,11 +240,10 @@ public class ConfigManager {
         }
         cbJson.add("materials", cbMats);
         items.add("chainblade", cbJson);
-
         saveJson(itemsFile, items);
-        // Server and Client: fully delegated to each config
         saveJson(serverFile, ServerConfig.toJson());
         saveJson(clientFile, ClientConfig.toJson());
+        saveJson(enchantsFile, EnchantmentConfig.toJson());
     }
     public static File getConfigDir() {
         return configDir;

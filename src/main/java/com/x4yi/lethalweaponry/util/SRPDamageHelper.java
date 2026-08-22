@@ -1,15 +1,11 @@
 package com.x4yi.lethalweaponry.util;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityDamageSource;
 import net.minecraftforge.fml.common.Loader;
-
 public class SRPDamageHelper {
-
-    public static final String SRP_DAMAGE_TYPE = "srparasites:bleed"; // Nativo de SRP para evitar adaptación
-
+    public static final String SRP_DAMAGE_TYPE = "srparasites:bleed";
     public static boolean isParasite(EntityLivingBase entity) {
         if (entity == null) return false;
         if (Loader.isModLoaded("srparasites")) {
@@ -17,17 +13,14 @@ public class SRPDamageHelper {
         }
         return false;
     }
-
     public static DamageSource getKatanaDamageSource(EntityPlayer player, EntityLivingBase target) {
         if (com.x4yi.lethalweaponry.config.ServerConfig.katanaIgnoresAdaptation && isParasite(target)) {
             return new EntityDamageSource(SRP_DAMAGE_TYPE, player).setDamageBypassesArmor().setDamageIsAbsolute();
         }
         return DamageSource.causePlayerDamage(player);
     }
-    
     public static DamageSource getKatanaMagicSource(EntityPlayer player, EntityLivingBase target) {
         if (com.x4yi.lethalweaponry.config.ServerConfig.katanaIgnoresAdaptation && isParasite(target)) {
-            // El Daño Mágico originado por un jugador.
             if (player != null) {
                 return new EntityDamageSource(SRP_DAMAGE_TYPE, player).setDamageBypassesArmor().setDamageIsAbsolute().setMagicDamage();
             } else {
@@ -39,7 +32,6 @@ public class SRPDamageHelper {
         }
         return DamageSource.MAGIC;
     }
-
     public static boolean isSRPDamage(DamageSource source) {
         return source != null && SRP_DAMAGE_TYPE.equals(source.getDamageType());
     }

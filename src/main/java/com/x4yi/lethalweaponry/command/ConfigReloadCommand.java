@@ -58,7 +58,6 @@ public class ConfigReloadCommand extends CommandBase {
                     }
                 }
                 if (op4Count == 0) {
-                    // Fallback if triggered via console when no players are online
                     executeReset(server);
                 }
             } else if (sub.equals("confirm_reset")) {
@@ -81,7 +80,7 @@ public class ConfigReloadCommand extends CommandBase {
                         sender.sendMessage(new TextComponentString(TextFormatting.RED + "You have already voted or are not eligible."));
                     }
                 } else {
-                    executeReset(server); // Console auto-accepts
+                    executeReset(server);
                 }
             } else {
                 sender.sendMessage(new TextComponentString(TextFormatting.YELLOW + "Usage: /lethalweaponry <reload|reset|confirm_reset>"));
@@ -90,7 +89,6 @@ public class ConfigReloadCommand extends CommandBase {
             sender.sendMessage(new TextComponentString(TextFormatting.YELLOW + "Usage: /lethalweaponry <reload|reset|confirm_reset>"));
         }
     }
-    
     private void executeReset(MinecraftServer server) {
         resetVoteActive = false;
         pendingApprovals.clear();
@@ -98,7 +96,6 @@ public class ConfigReloadCommand extends CommandBase {
         syncConfigs(server);
         server.getPlayerList().sendMessage(new TextComponentString(TextFormatting.GOLD + "[LethalWeaponry] " + TextFormatting.WHITE + "Server configuration has been restored to defaults."));
     }
-
     private void syncConfigs(ICommandSender sender) {
         ServerConfig.load();
         JsonObject itemsJson = new JsonObject();
@@ -116,7 +113,6 @@ public class ConfigReloadCommand extends CommandBase {
         JsonObject katanaJson = new JsonObject();
         katanaJson.add("materials", shMats);
         itemsJson.add("katana", katanaJson);
-        
         JsonObject scytheMats = new JsonObject();
         for (java.util.Map.Entry<String, com.x4yi.lethalweaponry.config.ScytheConfig.ScytheMaterialEntry> entry : com.x4yi.lethalweaponry.config.ScytheConfig.getAllMaterials().entrySet()) {
             scytheMats.add(entry.getKey(), entry.getValue().toJson());
@@ -124,7 +120,6 @@ public class ConfigReloadCommand extends CommandBase {
         JsonObject scytheJson = new JsonObject();
         scytheJson.add("materials", scytheMats);
         itemsJson.add("scythe", scytheJson);
-        
         JsonObject cbMats = new JsonObject();
         for (java.util.Map.Entry<String, com.x4yi.lethalweaponry.config.ChainBladeConfig.ChainBladeMaterialEntry> entry : com.x4yi.lethalweaponry.config.ChainBladeConfig.getAllMaterials().entrySet()) {
             cbMats.add(entry.getKey(), entry.getValue().toJson());
@@ -132,7 +127,6 @@ public class ConfigReloadCommand extends CommandBase {
         JsonObject cbJson = new JsonObject();
         cbJson.add("materials", cbMats);
         itemsJson.add("chainblade", cbJson);
-
         JsonObject serverJson = new JsonObject();
         serverJson.addProperty("configVersion", com.x4yi.lethalweaponry.LethalWeaponry.VERSION);
         JsonObject whServer = new JsonObject();
@@ -151,9 +145,9 @@ public class ConfigReloadCommand extends CommandBase {
         Gson gson = new Gson();
         String itemsStr = gson.toJson(itemsJson);
         String serverStr = gson.toJson(serverJson);
-        ModNetworkHandler.INSTANCE.sendToAll(new PacketSyncConfig(itemsStr, serverStr));
+        String enchantsStr = com.x4yi.lethalweaponry.config.EnchantmentConfig.toJson().toString();
+        ModNetworkHandler.INSTANCE.sendToAll(new PacketSyncConfig(itemsStr, serverStr, enchantsStr));
     }
-
     @Override
     public int getRequiredPermissionLevel() {
         return 2;

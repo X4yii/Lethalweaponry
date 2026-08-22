@@ -16,7 +16,7 @@ public class LethalWeaponry {
     public static LethalWeaponry instance;
     public static final String MODID = "lethalweaponry";
     public static final String NAME = "LethalWeaponry";
-    public static final String VERSION = "r1.0b7";
+    public static final String VERSION = "r1.0b8";
     @SidedProxy(clientSide = "com.x4yi.lethalweaponry.proxy.ClientProxy", serverSide = "com.x4yi.lethalweaponry.proxy.CommonProxy")
     public static CommonProxy proxy;
     @Mod.EventHandler

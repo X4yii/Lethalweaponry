@@ -26,6 +26,13 @@ public class KatanaItem extends ItemKatanaBase {
         setCreativeTab(ModCreativeTabs.HAMMERS_UNBOUND);
     }
     @Override
+    public boolean onEntitySwing(EntityLivingBase entityLiving, net.minecraft.item.ItemStack stack) {
+        if (!entityLiving.world.isRemote && entityLiving instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) entityLiving;
+        }
+        return super.onEntitySwing(entityLiving, stack);
+    }
+    @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
         if (attacker instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) attacker;
@@ -34,14 +41,21 @@ public class KatanaItem extends ItemKatanaBase {
             }
         }
         if (ServerConfig.katanaEnableBleeding) {
-            applyBleeding(target, ServerConfig.katanaBleedingDurationMultiplier, ServerConfig.katanaBleedingDamageMultiplier);
+            int hemophiliaLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.HEMOPHILIA, stack);
+            applyBleeding(target, ServerConfig.katanaBleedingDurationMultiplier, ServerConfig.katanaBleedingDamageMultiplier, hemophiliaLevel);
         }
         stack.damageItem(1, attacker);
         return true;
     }
     @Override
     public void onCriticalHit(EntityLivingBase target, EntityLivingBase attacker, ItemStack stack) {
-        // Bleeding is now handled universally in hitEntity.
+        if (com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE != null) {
+            int severanceLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE, stack);
+            if (severanceLevel > 0 && com.x4yi.lethalweaponry.init.ModPotions.SEVERED != null) {
+                int sevDur = (int)(com.x4yi.lethalweaponry.config.EnchantmentConfig.getSeveranceDurationForLevel(severanceLevel) * 20);
+                target.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.SEVERED, sevDur, severanceLevel - 1));
+            }
+        }
     }
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
@@ -55,12 +69,16 @@ public class KatanaItem extends ItemKatanaBase {
         float adjustedRange = config.range * ServerConfig.katanaBloodPactRangeMultiplier;
         if (player.hasCapability(IBloodPactCapability.CAPABILITY, null)) {
             IBloodPactCapability cap = player.getCapability(IBloodPactCapability.CAPABILITY, null);
-            if (cap != null && cap.getBloodPactEffect() != null && cap.getBloodPactEffect().isActive()) {
-                EntityLivingBase target = findTargetInFront(player, adjustedRange, true);
-                if (target != null && cap.getBloodPactEffect().getTargetEntityIds().contains(target.getEntityId())) {
-                    cap.getBloodPactEffect().executeFatality(target);
-                    return new ActionResult<>(EnumActionResult.SUCCESS, stack);
-                } else {
+            if (cap != null && cap.getBloodPactEffect() != null) {
+                if (cap.getBloodPactEffect().isActive()) {
+                    EntityLivingBase target = findTargetInFront(player, adjustedRange, true);
+                    if (target != null && cap.getBloodPactEffect().getTargetEntityIds().contains(target.getEntityId())) {
+                        cap.getBloodPactEffect().executeFatality(target);
+                        return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+                    } else {
+                        return new ActionResult<>(EnumActionResult.FAIL, stack);
+                    }
+                } else if (cap.getBloodPactEffect().getCooldownTicks() > 0) {
                     return new ActionResult<>(EnumActionResult.FAIL, stack);
                 }
             }
@@ -97,6 +115,14 @@ public class KatanaItem extends ItemKatanaBase {
         return closest;
     }
     public void applyBleeding(EntityLivingBase target, float durationMultiplier, float damageMultiplier) {
+        applyBleeding(target, durationMultiplier, damageMultiplier, 0, 0);
+    }
+
+    public void applyBleeding(EntityLivingBase target, float durationMultiplier, float damageMultiplier, int hemophiliaLevel) {
+        applyBleeding(target, durationMultiplier, damageMultiplier, hemophiliaLevel, 0);
+    }
+
+    public void applyBleeding(EntityLivingBase target, float durationMultiplier, float damageMultiplier, int hemophiliaLevel, int bonusLevels) {
         if (target == null || target.isDead) return;
         if (target.hasCapability(IBleedingCapability.CAPABILITY, null)) {
             IBleedingCapability cap = target.getCapability(IBleedingCapability.CAPABILITY, null);
@@ -110,7 +136,12 @@ public class KatanaItem extends ItemKatanaBase {
                             entry.bleeding.tickInterval,
                             entry.bleeding.decayTicks
                     );
-                    cap.getBleedingEffect().apply(target, katanaBleeding);
+                    for (int i = 0; i < bonusLevels; i++) {
+                        if (cap.getBleedingEffect().getLevel() < katanaBleeding.maxLevels) {
+                            cap.getBleedingEffect().setLevel(cap.getBleedingEffect().getLevel() + 1);
+                        }
+                    }
+                    cap.getBleedingEffect().apply(target, katanaBleeding, hemophiliaLevel);
                     com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBleedingEntities.add(target);
                 }
             }
@@ -128,48 +159,18 @@ public class KatanaItem extends ItemKatanaBase {
             }
         }
     }
-    private void applyBloodPactDamage(EntityLivingBase target, EntityPlayer player) {
+    public void applyBloodPactDamage(EntityLivingBase target, EntityPlayer player) {
         if (target == null || player == null) return;
         if (player.hasCapability(IBloodPactCapability.CAPABILITY, null)) {
             IBloodPactCapability cap = player.getCapability(IBloodPactCapability.CAPABILITY, null);
             if (cap != null && cap.getBloodPactEffect().isActive()) {
-                cap.getBloodPactEffect().onHitTarget(attackDamage);
+                if (cap.getBloodPactEffect().getTargetEntityIds().contains(target.getEntityId())) {
+                    cap.getBloodPactEffect().onHitTarget(attackDamage);
+                }
             }
         }
     }
-    public void performAoE(EntityPlayer player, int targetEntityId) {
-        if (player.world.isRemote) return;
-        
-        if (player.getCooledAttackStrength(0.5F) < 0.9F) return;
-        player.resetCooldown();
-        
-        player.world.playSound(null, player.posX, player.posY, player.posZ, net.minecraft.init.SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, player.getSoundCategory(), 1.0F, 1.0F);
-        if (player.world instanceof net.minecraft.world.WorldServer) {
-            player.spawnSweepParticles();
-        }
 
-        // Vanilla sweep is too small for empty swings (it relies on being close to a hit target).
-        // Growing by 2.5 gives us enough volume to catch entities within the 3-block melee range.
-        net.minecraft.util.math.AxisAlignedBB aabb = player.getEntityBoundingBox().grow(2.5D, 1.0D, 2.5D);
-        java.util.List<EntityLivingBase> list = player.world.getEntitiesWithinAABB(EntityLivingBase.class, aabb);
-        float damage = (float) player.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
-        
-        EntityLivingBase target = null;
-        if (targetEntityId != -1) {
-            net.minecraft.entity.Entity e = player.world.getEntityByID(targetEntityId);
-            if (e instanceof EntityLivingBase) {
-                target = (EntityLivingBase) e;
-            }
-        }
-        
-        for (EntityLivingBase entity : list) {
-            // Check distance < 14.0D (approx 3.7 blocks) to ensure we hit what's in normal melee reach
-            if (entity != player && !entity.isDead && (target == null || entity.getEntityId() != target.getEntityId()) && player.getDistanceSq(entity) < 14.0D) {
-                entity.knockBack(player, 0.4F, (double)net.minecraft.util.math.MathHelper.sin(player.rotationYaw * 0.017453292F), (double)(-net.minecraft.util.math.MathHelper.cos(player.rotationYaw * 0.017453292F)));
-                entity.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(player), damage);
-            }
-        }
-    }
     @Override
     public String getWeaponType() {
         return "katana";

@@ -1,19 +1,11 @@
 package com.x4yi.lethalweaponry.effects;
-
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
-
-/**
- * Handles the Blood Burst (periodic damage detonation) logic for BloodPactEffect.
- * Extracted to satisfy SRP — BloodPactEffect delegates here.
- */
 public class BloodPactBurstHandler {
-
     public static void execute(BloodPactEffect effect) {
         EntityPlayer player = effect.getPlayer();
         if (player == null) return;
-
         if (effect.getTargetEntities().isEmpty()) {
             if (effect.getStoredBurstDamage() > 0.1F) {
                 player.heal(effect.getStoredBurstDamage());
@@ -22,10 +14,8 @@ public class BloodPactBurstHandler {
             effect.deactivate();
             return;
         }
-
         float burstDamage = effect.getStoredBurstDamage() / 3.0F;
         float totalDealt = 0.0F;
-
         if (burstDamage > 0.1F) {
             for (EntityLivingBase target : effect.getTargetEntities()) {
                 if (target != null && !target.isDead) {
@@ -49,7 +39,6 @@ public class BloodPactBurstHandler {
                 player.heal(totalDealt / 3.0F);
             }
         }
-
         effect.setStoredBurstDamage(0.0F);
         effect.syncToTrackingAndSelf();
     }

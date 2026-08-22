@@ -1,5 +1,4 @@
 package com.x4yi.lethalweaponry.event.handler;
-
 import com.x4yi.lethalweaponry.capability.IBleedingCapability;
 import com.x4yi.lethalweaponry.capability.IBloodPactCapability;
 import com.x4yi.lethalweaponry.network.ModNetworkHandler;
@@ -11,22 +10,17 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
-
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
-
 public class StatusEffectHandler {
-
     public static final Set<EntityLivingBase> activeBleedingEntities = Collections.newSetFromMap(new WeakHashMap<>());
     public static final Set<EntityPlayer> activeBloodPactPlayers = Collections.newSetFromMap(new WeakHashMap<>());
-
     @SubscribeEvent
     public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
         if (entity == null || entity.isDead) return;
-
-        boolean hasStun = entity.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.STUN) || 
+        boolean hasStun = entity.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.STUN) ||
                           entity.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.TORN);
         boolean isBleeding = activeBleedingEntities.contains(entity);
         boolean isBloodPact = false;
@@ -36,10 +30,7 @@ public class StatusEffectHandler {
                 isBloodPact = pactCap.getBloodPactEffect().isActive();
             }
         }
-
         if (!hasStun && !isBleeding && !isBloodPact) return;
-
-        // Handle Stun
         if (hasStun) {
             if (!entity.world.isRemote) {
                 net.minecraft.nbt.NBTTagCompound data = entity.getEntityData();
@@ -93,39 +84,30 @@ public class StatusEffectHandler {
                 }
             }
         }
-
-        if (entity.world.isRemote) return;
-
-        // Handle Bleeding Tick
-        if (IBleedingCapability.CAPABILITY != null) {
+        if (!entity.world.isRemote && IBleedingCapability.CAPABILITY != null) {
             IBleedingCapability bleedingCap = entity.getCapability(IBleedingCapability.CAPABILITY, null);
             if (bleedingCap != null && bleedingCap.getBleedingEffect() != null && bleedingCap.getBleedingEffect().isActive()) {
                 bleedingCap.getBleedingEffect().tick(entity);
             }
         }
-
-        // Handle Blood Pact Tick
         if (IBloodPactCapability.CAPABILITY != null) {
             IBloodPactCapability pactCap = entity.getCapability(IBloodPactCapability.CAPABILITY, null);
-            if (pactCap != null && pactCap.getBloodPactEffect() != null && pactCap.getBloodPactEffect().isActive()) {
-                if (entity instanceof EntityPlayer) {
-                    pactCap.getBloodPactEffect().tick((EntityPlayer) entity);
+            if (pactCap != null && pactCap.getBloodPactEffect() != null) {
+                if (pactCap.getBloodPactEffect().isActive() || pactCap.getBloodPactEffect().getCooldownTicks() > 0) {
+                    if (entity instanceof EntityPlayer) {
+                        pactCap.getBloodPactEffect().tick((EntityPlayer) entity);
+                    }
                 }
             }
         }
     }
-
     @SubscribeEvent
     public void onLivingHurt(LivingHurtEvent event) {
         EntityLivingBase target = event.getEntityLiving();
         if (target == null || target.isDead) return;
-
-        // Torn effect
         if (com.x4yi.lethalweaponry.init.ModPotions.TORN != null && target.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.TORN)) {
             event.setAmount(event.getAmount() * 1.10f);
         }
-
-        // Bleeding sync
         if (IBleedingCapability.CAPABILITY != null) {
             IBleedingCapability cap = target.getCapability(IBleedingCapability.CAPABILITY, null);
             if (cap != null && cap.getBleedingEffect() != null && cap.getBleedingEffect().isActive()) {
@@ -138,8 +120,6 @@ public class StatusEffectHandler {
                 }
             }
         }
-
-        // Blood Pact Mechanics
         if (IBloodPactCapability.CAPABILITY != null) {
             net.minecraft.entity.Entity attacker = event.getSource().getTrueSource();
             if (attacker instanceof EntityPlayer) {
@@ -152,6 +132,7 @@ public class StatusEffectHandler {
                         playerCap.getBloodPactEffect().addAccumulatedDamage(event.getAmount());
                         int currentTimer = playerCap.getBloodPactEffect().getBurstTimer();
                         playerCap.getBloodPactEffect().setBurstTimer(Math.max(0, currentTimer - 10));
+                        playerCap.getBloodPactEffect().addDurationBonus();
                     }
                 }
             }
@@ -160,14 +141,13 @@ public class StatusEffectHandler {
                 IBloodPactCapability playerCap = playerHurt.getCapability(IBloodPactCapability.CAPABILITY, null);
                 if (playerCap != null && playerCap.getBloodPactEffect() != null && playerCap.getBloodPactEffect().isActive()) {
                     if (attacker instanceof EntityLivingBase && playerCap.getBloodPactEffect().getTargetEntityIds().contains(attacker.getEntityId())) {
-                        int penaltyTicks = com.x4yi.lethalweaponry.util.SRPDamageHelper.isParasite((EntityLivingBase) attacker) ? 80 : 200;
+                        int penaltyTicks = (int) (playerCap.getBloodPactEffect().getHitBonusTicks() * 2.5f);
                         playerCap.getBloodPactEffect().subtractDurationPenalty(penaltyTicks);
                     }
                 }
             }
         }
     }
-
     @SubscribeEvent
     public void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         EntityPlayer player = event.player;
@@ -179,7 +159,6 @@ public class StatusEffectHandler {
             }
         }
     }
-
     @SubscribeEvent
     public void onPlayerClone(net.minecraftforge.event.entity.player.PlayerEvent.Clone event) {
         EntityPlayer oldPlayer = event.getOriginal();

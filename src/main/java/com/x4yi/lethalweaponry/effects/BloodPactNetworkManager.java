@@ -15,7 +15,9 @@ public class BloodPactNetworkManager {
                         effect.isActive(), targetsArr, effect.getRemainingTicks(),
                         effect.getMadness(), effect.getBurstTimer(), effect.getAccumulatedDamage(),
                         effect.getBurstImpactTimer(),
-                        effect.getMaxDurationTicks()
+                        effect.getMaxDurationTicks(),
+                        effect.getCooldownTicks(),
+                        effect.getMaxCooldownTicks()
                     );
                 com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendTo(packetSync, (EntityPlayerMP) player);
             }
@@ -30,7 +32,7 @@ public class BloodPactNetworkManager {
                 com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendTo(packet, (EntityPlayerMP) player);
                 com.x4yi.lethalweaponry.network.PacketBloodPactSync packetSync =
                     new com.x4yi.lethalweaponry.network.PacketBloodPactSync(
-                        false, new int[0], 0, 0, 200, 0.0f, 0, 1
+                        false, new int[0], 0, 0, 200, 0.0f, 0, 1, 0, 0
                     );
                 com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendTo(packetSync, (EntityPlayerMP) player);
             }

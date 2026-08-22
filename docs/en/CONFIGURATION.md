@@ -12,15 +12,17 @@ config/lethalweaponry/
 
 | File | Scope | Purpose |
 | --- | --- | --- |
-| `items.json` | Balance | Weapon statistics (damage, attack speed, durability) and base skill parameters per material for WarHammer, Katana, Scythe, and Chain Blade. |
-| `server.json` | Server | Mechanics toggles and global gameplay multipliers. |
-| `client.json` | Client | Particle rendering, HUD positioning, language selection, and UI alerts. |
+| `items.json` | Balance | Weapon statistics (damage, attack speed, durability) and base skill parameters. |
+| `server.json` | Server | Mechanics toggles and global multipliers. |
+| `client.json` | Client | Particle limits, language, and UI alerts. |
+| `enchants.json` | Balance | Exclusive enchantment configurations (damage, chances, healing caps). |
+| `hud.json` | Client | Dynamic HUD element positions saved by the visual HUD Editor. |
 
 ---
 
 ## `items.json`
 
-Contains properties for each material tier (`wood`, `stone`, `iron`, `gold`, `diamond`) organized by weapon type.
+Contains properties for each material tier organized by weapon.
 
 ### Common Base Properties
 *   **`baseDamage`** *(float)*: Base attack damage.
@@ -28,53 +30,22 @@ Contains properties for each material tier (`wood`, `stone`, `iron`, `gold`, `di
 *   **`durability`** *(int)*: Maximum durability.
 *   **`skillCooldownSeconds`** *(float)*: Primary skill cooldown in seconds.
 
-### `warhammer` Properties
-*   **`abilities`**:
-    *   **`stunDurationSeconds`** *(float)*: Primary target stun duration.
-    *   **`stunAmplifier`** *(int)*: Potion level for primary stun.
-    *   **`aoeRadius`** *(float)*: Ground Slam radius.
-    *   **`aoeDamage`** *(float)*: Ground Slam damage.
-    *   **`aoeStunDurationSeconds`** *(float)*: Secondary target stun duration.
-    *   **`aoeStunAmplifier`** *(int)*: Potion level for secondary stun.
+### Specific Properties
+Weapons feature specific subcategories (e.g., `warhammer.abilities`, `katana.bleeding`, `scythe.scythe`, `chainblade.chainblade`) that control effect durations, attack radiuses, pull forces, and scalable damage for each ability.
 
-### `katana` Properties
-*   **`bleeding`**:
-    *   **`maxLevels`** *(int)*: Max bleeding stacks.
-    *   **`baseDurationSeconds`** *(float)*: Stack duration.
-    *   **`damagePerLevel`** *(float)*: Periodic damage per stack level.
-    *   **`tickIntervalSeconds`** *(float)*: Interval between damage ticks.
-    *   **`decaySeconds`** *(float)*: Duration before stacks decay.
-*   **`bloodPact`**:
-    *   **`range`** *(float)*: Max range to establish tether.
-    *   **`drainPercent`** *(float)*: Percentage of damage converted to healing (0.0 to 1.0).
-    *   **`tetherBreakDistance`** *(float)*: Max distance before tether snaps.
-    *   **`maxTargets`** *(int)*: Max linked targets (capped at 3).
-    *   **`fieldRadius`** *(float)*: Radius of the repulsion field.
-    *   **`repulsionForce`** *(float)*: Physical push force on non-linked mobs.
-    *   **`attractionForce`** *(float)*: Physical pull force toward linked targets.
-    *   **`baseDurationSeconds`** *(float)*: Base pact duration.
-    *   **`hitBonusSeconds`** *(float)*: Extra time awarded per hit.
-    *   **`damagePenaltySeconds`** *(float)*: Time deducted when hit by linked targets.
-    *   **`aoeAttackSize`** *(float)*: AABB collision size for cleave.
-    *   **`fatalityMultiplier`** *(float)*: Damage multiplier on successful Fatality.
+---
 
-### `scythe` Properties
-*   **`scythe`**:
-    *   **`maxEssence`** *(int)*: Max essence capacity.
-    *   **`essencePerKill`** *(int)*: Essence gained per kill.
-    *   **`essencePerHit`** *(int)*: Essence gained per hit.
-    *   **`executeThreshold`** *(float)*: HP threshold for instant execution (e.g. `0.35` = 35% HP).
-    *   **`slownessDurationTicks`** *(int)*: Slowness duration applied on hit.
-    *   **`slownessLevel`** *(int)*: Slowness amplifier.
+## `enchants.json`
 
-### `chainblade` Properties
-*   **`chainblade`**:
-    *   **`reach`** *(float)*: Max travel range in blocks before projectile returns.
-    *   **`pullForce`** *(float)*: Pull force applied to hooked enemies.
-    *   **`jumpHeightBonus`** *(float)*: Jump boost height bonus when dual-wielding.
-    *   **`stunDurationTicks`** *(int)*: Stun duration applied during Jump Hit skill.
-    *   **`damageMultiplier`** *(float)*: Impact damage multiplier for Jump Hit.
-    *   **`lateralSpeedBonus`** *(float)*: Lateral strafe movement speed multiplier.
+Controls the numerical balance of the mod's four exclusive enchantments.
+
+*   **`devolutionChance`** *(float)*: Probability (0.0 to 1.0) to subtract an additional point passively.
+*   **`devolutionPointsL1/L2/L3`** *(int)*: Adaptation points deducted per level.
+*   **`hemophiliaDamagePercent`** *(float)*: Percentage of max health dealt as damage.
+*   **`hemophiliaBossModifier`** *(float)*: Damage limiter applied to boss entities.
+*   **`soulHarvestChanceL1/L2/L3`** *(float)*: Healing orb spawn probability per level.
+*   **`soulHarvestMinHeal` / `soulHarvestMaxHeal`** *(float)*: Minimum and maximum healing percentage limits.
+*   **`severanceDuration`** *(float)*: Duration in seconds for the armor reduction effect.
 
 ---
 
@@ -84,41 +55,31 @@ Server-side logical toggles and multipliers.
 
 ### `warhammer`
 *   **`stunDurationMultiplier`** *(float, default: 1.0)*: Stun duration multiplier.
-*   **`enableAOE`** *(boolean, default: true)*: Enables Ground Slam shockwave.
-*   **`enableStun`** *(boolean, default: true)*: Enables Stun status effect.
-*   **`serverAoeParticleSyncDistance`** *(double, default: 64.0)*: Particle sync distance.
+*   **`enableAOE`** / **`enableStun`** *(boolean)*: Core mechanics toggles.
 
 ### `katana`
-*   **`bleedingDamageMultiplier`** *(float, default: 1.0)*: Multiplies bleed damage.
-*   **`bleedingDurationMultiplier`** *(float, default: 1.0)*: Multiplies bleed duration.
-*   **`bloodPactRangeMultiplier`** *(float, default: 1.0)*: Multiplies tether range.
-*   **`bloodPactDrainMultiplier`** *(float, default: 1.0)*: Multiplies lifesteal.
-*   **`enableBleeding`** *(boolean, default: true)*: Enables Bleeding.
-*   **`enableBloodPact`** *(boolean, default: true)*: Enables BloodPact.
-*   **`enableSRPBypass`** *(boolean, default: true)*: Bypasses Scape and Run Parasites adaptations.
+*   **`bleedingDamageMultiplier`** / **`bleedingDurationMultiplier`** *(float)*: Adjusts bleed impact.
+*   **`bloodPactRangeMultiplier`** / **`bloodPactDrainMultiplier`** *(float)*: Adjusts tether range and lifesteal.
+*   **`enableBleeding`** / **`enableBloodPact`** *(boolean)*: Mechanics toggles.
+*   **`enableSRPBypass`** *(boolean)*: Bypasses Scape and Run Parasite adaptations if enabled.
 
 ### `chainblade`
-*   **`chainBladeEnableJumpHit`** *(boolean, default: true)*: Enables Jump Hit active skill.
+*   **`chainBladeEnableJumpHit`** *(boolean)*: Enables the dual jump attack.
 
 ---
 
 ## `client.json`
 
-Client-side visual and UI preferences.
-
-### `aoeParticles`
-*   **`aoeEnabled`** *(boolean, default: true)*: Enables Ground Slam debris.
-*   **`aoeParticleCountMultiplier`** *(float, default: 1.0)*: Particle count multiplier.
-*   **`aoeParticleDensityMultiplier`** *(float, default: 1.0)*: Particle density multiplier.
-*   **`aoeHeightMultiplier`** *(float, default: 1.0)*: Upward debris velocity.
-
-### `combatVisuals`
-*   **`bloodPactEnabled`** *(boolean, default: true)*: Enables tether visual lines.
-*   **`bloodPactParticleCount`** *(int, default: 5)*: Orbiting blood particle density.
-*   **`bleedingParticleEnabled`** *(boolean, default: true)*: Enables bleed splash particles.
+### `aoeParticles` and `combatVisuals`
+Allows disabling (`false`) or modifying the quantity and density (`Multiplier`) of Ground Slam particles, blood tethers, and bleed splashes to optimize performance.
 
 ### `ui`
-*   **`uiOverlayPosition`** *(int, default: 0)*: HUD overlay position (`0`: Bottom-Right, `1`: Bottom-Center, `2`: Bottom-Left, `3`: Top-Right, `4`: Top-Left, `5`: Hidden).
-*   **`showDevWarning`** *(boolean, default: true)*: Enables warning popups.
-*   **`showGuideButton`** *(boolean, default: true)*: Displays the "LW Guide" button on the main menu.
-*   **`language`** *(string, default: "en")*: UI language (`"en"` or `"es"`).
+*   **`showDevWarning`** *(boolean)*: Enables experimental warning popups.
+*   **`showGuideButton`** *(boolean)*: Displays the guide button on the main menu.
+*   **`language`** *(string)*: Mod GUI language (`"en"` or `"es"`).
+
+---
+
+## `hud.json`
+
+Automatically generated when using the in-game **HUD Editor**. Stores absolute `X` and `Y` coordinates of the three main panels (`cooldowns`, `crosshair_cooldowns`, and `blood_pact`). Manual editing is not recommended; use the interactive interface instead.

@@ -15,11 +15,13 @@ public class PacketBloodPactSync implements IMessage {
     private float accumulatedDamage;
     private int burstImpactTimer;
     private int maxDurationTicks;
+    private int cooldownTicks;
+    private int maxCooldownTicks;
     public PacketBloodPactSync() {}
     public PacketBloodPactSync(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage) {
-        this(active, targetEntityIds, remainingTicks, madness, burstTimer, accumulatedDamage, 0, remainingTicks);
+        this(active, targetEntityIds, remainingTicks, madness, burstTimer, accumulatedDamage, 0, remainingTicks, 0, 0);
     }
-    public PacketBloodPactSync(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage, int burstImpactTimer, int maxDurationTicks) {
+    public PacketBloodPactSync(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage, int burstImpactTimer, int maxDurationTicks, int cooldownTicks, int maxCooldownTicks) {
         this.active = active;
         this.targetEntityIds = targetEntityIds;
         this.remainingTicks = remainingTicks;
@@ -28,6 +30,8 @@ public class PacketBloodPactSync implements IMessage {
         this.accumulatedDamage = accumulatedDamage;
         this.burstImpactTimer = burstImpactTimer;
         this.maxDurationTicks = maxDurationTicks;
+        this.cooldownTicks = cooldownTicks;
+        this.maxCooldownTicks = maxCooldownTicks;
     }
     @Override
     public void fromBytes(ByteBuf buf) {
@@ -43,6 +47,8 @@ public class PacketBloodPactSync implements IMessage {
         accumulatedDamage = buf.readFloat();
         burstImpactTimer = buf.readInt();
         maxDurationTicks = buf.readInt();
+        cooldownTicks = buf.readInt();
+        maxCooldownTicks = buf.readInt();
     }
     @Override
     public void toBytes(ByteBuf buf) {
@@ -61,6 +67,8 @@ public class PacketBloodPactSync implements IMessage {
         buf.writeFloat(accumulatedDamage);
         buf.writeInt(burstImpactTimer);
         buf.writeInt(maxDurationTicks);
+        buf.writeInt(cooldownTicks);
+        buf.writeInt(maxCooldownTicks);
     }
     public static class Handler implements IMessageHandler<PacketBloodPactSync, IMessage> {
         @Override
@@ -79,7 +87,9 @@ public class PacketBloodPactSync implements IMessage {
                                     message.burstTimer,
                                     message.accumulatedDamage,
                                     message.burstImpactTimer,
-                                    message.maxDurationTicks
+                                    message.maxDurationTicks,
+                                    message.cooldownTicks,
+                                    message.maxCooldownTicks
                             );
                         }
                     }

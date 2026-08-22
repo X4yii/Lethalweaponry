@@ -3,7 +3,7 @@
   "modid": "lethalweaponry",
   "name": "Lethal Weaponry",
   "description": "Adds four specialized weapon types to Minecraft, each featuring unique combat mechanics, custom status effects, a dedicated forging station, and fully customizable configuration parameters.",
-  "version": "r1.0b7",
+  "version": "r1.0b8",
   "mcversion": "1.12.2",
   "url": "",
   "updateUrl": "",

@@ -8,26 +8,30 @@ import net.minecraftforge.fml.relauncher.Side;
 public class PacketSyncConfig implements IMessage {
     private String itemsJson;
     private String serverJson;
+    private String enchantsJson;
     public PacketSyncConfig() {}
-    public PacketSyncConfig(String itemsJson, String serverJson) {
+    public PacketSyncConfig(String itemsJson, String serverJson, String enchantsJson) {
         this.itemsJson = itemsJson;
         this.serverJson = serverJson;
+        this.enchantsJson = enchantsJson;
     }
     @Override
     public void fromBytes(ByteBuf buf) {
         itemsJson = ByteBufUtils.readUTF8String(buf);
         serverJson = ByteBufUtils.readUTF8String(buf);
+        enchantsJson = ByteBufUtils.readUTF8String(buf);
     }
     @Override
     public void toBytes(ByteBuf buf) {
         ByteBufUtils.writeUTF8String(buf, itemsJson);
         ByteBufUtils.writeUTF8String(buf, serverJson);
+        ByteBufUtils.writeUTF8String(buf, enchantsJson);
     }
     public static class Handler implements IMessageHandler<PacketSyncConfig, IMessage> {
         @Override
         public IMessage onMessage(PacketSyncConfig message, MessageContext ctx) {
             if (ctx.side == Side.CLIENT) {
-                com.x4yi.lethalweaponry.LethalWeaponry.proxy.handleConfigSync(message.itemsJson, message.serverJson);
+                com.x4yi.lethalweaponry.LethalWeaponry.proxy.handleConfigSync(message.itemsJson, message.serverJson, message.enchantsJson);
             }
             return null;
         }

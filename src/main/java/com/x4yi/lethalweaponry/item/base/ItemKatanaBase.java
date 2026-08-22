@@ -117,12 +117,20 @@ public abstract class ItemKatanaBase extends net.minecraft.item.ItemSword {
             return;
         float currentDamage = getAttackDamage();
         float currentSpeed = getAttackSpeed();
-        tooltip.add(TextFormatting.DARK_GREEN + "Damage: " + DAMAGE_FORMAT.format(currentDamage));
+        tooltip.add(TextFormatting.DARK_GREEN + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.weapon.damage", DAMAGE_FORMAT.format(currentDamage)));
         float displaySpeed = currentSpeed + 4.0F;
-        tooltip.add(TextFormatting.DARK_GRAY + "Speed: " + SPEED_FORMAT.format(displaySpeed));
+        tooltip.add(TextFormatting.DARK_GRAY + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.weapon.speed", SPEED_FORMAT.format(displaySpeed)));
         int maxDur = getMaxDamage(stack);
         int currentDurability = maxDur - stack.getItemDamage();
-        tooltip.add(TextFormatting.GRAY + "Durability: " + currentDurability + "/" + maxDur);
+        tooltip.add(TextFormatting.GRAY + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.weapon.durability", currentDurability, maxDur));
+        if (net.minecraft.client.gui.GuiScreen.isShiftKeyDown()) {
+            String desc = net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.desc.katana");
+            for (String line : desc.split("\\\\n")) {
+                tooltip.add(TextFormatting.DARK_AQUA + line);
+            }
+        } else {
+            tooltip.add(TextFormatting.DARK_GRAY + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.hold_shift"));
+        }
     }
     @Override
     public boolean isFull3D() {

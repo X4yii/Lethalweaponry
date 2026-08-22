@@ -14,6 +14,10 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(new ChainBladeCombatHandler());
         MinecraftForge.EVENT_BUS.register(new SkybreakerCombatHandler());
         MinecraftForge.EVENT_BUS.register(new KatanaCombatHandler());
+        MinecraftForge.EVENT_BUS.register(new com.x4yi.lethalweaponry.event.handler.EnchantmentClampHandler());
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("srparasites")) {
+            MinecraftForge.EVENT_BUS.register(new EnchantmentCombatHandler());
+        }
     }
     public void postInit(FMLPostInitializationEvent event) {
         com.x4yi.lethalweaponry.crafting.HammerRecipeManager.loadRecipes();
@@ -28,8 +32,10 @@ public class CommonProxy {
     }
     public void handleAOEParticleSpawn(double posX, double posY, double posZ, float radius, int particleCount) {
     }
-    public void handleConfigSync(String itemsJson, String serverJson) {
+    public void handleConfigSync(String itemsJson, String serverJson, String enchantsJson) {
     }
     public void handleFatalityVisual(int targetEntityId) {
+    }
+    public void handleDevolutionVisual(int targetEntityId) {
     }
 }

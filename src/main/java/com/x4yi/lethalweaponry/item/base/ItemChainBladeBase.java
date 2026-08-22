@@ -1,5 +1,4 @@
 package com.x4yi.lethalweaponry.item.base;
-
 import com.google.common.collect.Multimap;
 import com.x4yi.lethalweaponry.config.HammerMaterialData;
 import net.minecraft.block.state.IBlockState;
@@ -18,20 +17,16 @@ import javax.annotation.Nullable;
 import java.text.DecimalFormat;
 import java.util.List;
 import java.util.UUID;
-
 public abstract class ItemChainBladeBase extends net.minecraft.item.Item {
     protected static final UUID ATTACK_DAMAGE_MODIFIER = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
-    
     protected final String materialName;
     protected final HammerMaterialData materialData;
     protected final float attackDamage;
     protected final float attackSpeed;
     protected final int maxDurability;
-    
     private static final DecimalFormat DAMAGE_FORMAT = new DecimalFormat("#.#");
     private static final DecimalFormat SPEED_FORMAT = new DecimalFormat("#.#");
-
     public ItemChainBladeBase(String materialName, HammerMaterialData data) {
         super();
         this.materialName = materialName;
@@ -42,15 +37,12 @@ public abstract class ItemChainBladeBase extends net.minecraft.item.Item {
         this.setMaxDamage(data.durability);
         this.setMaxStackSize(1);
     }
-
     public String getMaterialName() {
         return materialName;
     }
-
     public HammerMaterialData getMaterialData() {
         return materialData;
     }
-
     public float getAttackDamage() {
         com.x4yi.lethalweaponry.config.ChainBladeConfig.ChainBladeMaterialEntry entry = com.x4yi.lethalweaponry.config.ChainBladeConfig.getMaterial(this.materialName);
         if (entry != null && entry.data != null) {
@@ -58,7 +50,6 @@ public abstract class ItemChainBladeBase extends net.minecraft.item.Item {
         }
         return attackDamage;
     }
-
     public float getAttackSpeed() {
         com.x4yi.lethalweaponry.config.ChainBladeConfig.ChainBladeMaterialEntry entry = com.x4yi.lethalweaponry.config.ChainBladeConfig.getMaterial(this.materialName);
         if (entry != null && entry.data != null) {
@@ -66,7 +57,6 @@ public abstract class ItemChainBladeBase extends net.minecraft.item.Item {
         }
         return attackSpeed;
     }
-
     @Override
     public int getMaxDamage(ItemStack stack) {
         com.x4yi.lethalweaponry.config.ChainBladeConfig.ChainBladeMaterialEntry entry = com.x4yi.lethalweaponry.config.ChainBladeConfig.getMaterial(this.materialName);
@@ -75,13 +65,11 @@ public abstract class ItemChainBladeBase extends net.minecraft.item.Item {
         }
         return this.maxDurability;
     }
-
     @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
         stack.damageItem(1, attacker);
         return true;
     }
-
     @Override
     public Multimap<String, AttributeModifier> getItemAttributeModifiers(EntityEquipmentSlot equipmentSlot) {
         Multimap<String, AttributeModifier> multimap = super.getItemAttributeModifiers(equipmentSlot);
@@ -95,7 +83,6 @@ public abstract class ItemChainBladeBase extends net.minecraft.item.Item {
         }
         return multimap;
     }
-
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
@@ -103,34 +90,37 @@ public abstract class ItemChainBladeBase extends net.minecraft.item.Item {
             return;
         float currentDamage = getAttackDamage();
         float currentSpeed = getAttackSpeed();
-        tooltip.add(TextFormatting.DARK_GREEN + "Damage: " + DAMAGE_FORMAT.format(currentDamage));
+        tooltip.add(TextFormatting.DARK_GREEN + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.weapon.damage", DAMAGE_FORMAT.format(currentDamage)));
         float displaySpeed = currentSpeed + 4.0F;
-        tooltip.add(TextFormatting.DARK_GRAY + "Speed: " + SPEED_FORMAT.format(displaySpeed));
+        tooltip.add(TextFormatting.DARK_GRAY + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.weapon.speed", SPEED_FORMAT.format(displaySpeed)));
         int maxDur = getMaxDamage(stack);
         int currentDurability = maxDur - stack.getItemDamage();
-        tooltip.add(TextFormatting.GRAY + "Durability: " + currentDurability + "/" + maxDur);
+        tooltip.add(TextFormatting.GRAY + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.weapon.durability", currentDurability, maxDur));
+        if (net.minecraft.client.gui.GuiScreen.isShiftKeyDown()) {
+            String desc = net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.desc.chainblade");
+            for (String line : desc.split("\\\\n")) {
+                tooltip.add(TextFormatting.DARK_AQUA + line);
+            }
+        } else {
+            tooltip.add(TextFormatting.DARK_GRAY + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.hold_shift"));
+        }
     }
-
     @Override
     public boolean isFull3D() {
         return true;
     }
-
     @Override
     public boolean canHarvestBlock(IBlockState blockIn) {
         return false;
     }
-
     @Override
     public float getDestroySpeed(ItemStack stack, IBlockState state) {
         return 0.5f;
     }
-
     @Override
     public int getItemEnchantability() {
         return 10;
     }
-
     @Override
     public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
         return false;

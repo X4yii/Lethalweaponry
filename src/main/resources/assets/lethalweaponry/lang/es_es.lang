@@ -73,3 +73,18 @@ gui.lethalweaponry.tooltip.aoe_count_multiplier=Multiplicador de cantidad de par
 gui.lethalweaponry.tooltip.aoe_density_multiplier=Multiplicador de densidad de partículas
 gui.lethalweaponry.tooltip.aoe_height_multiplier=Altura del rebote de partículas
 gui.lethalweaponry.tooltip.blood_pact_enabled=Activa efectos visuales del pacto
+enchantment.devolution=Devolución
+enchantment.devolution.desc=Tiene una probabilidad por golpe de reducir la adaptación de un parásito.
+
+tooltip.lethalweaponry.weapon.damage=Daño: %s
+tooltip.lethalweaponry.weapon.speed=Velocidad: %s
+tooltip.lethalweaponry.weapon.durability=Durabilidad: %s/%s
+tooltip.lethalweaponry.hold_shift=Presiona SHIFT para más detalles
+tooltip.lethalweaponry.desc.warhammer=Ataque Pesado: Aturde.\nGolpe Crítico: Onda de choque en área.\nMira Abajo + Clic Derecho: Salto Rompecielos.
+tooltip.lethalweaponry.desc.katana=Ataques: Sangrado continuo.\nClic Derecho: Establece Pacto de Sangre (drena salud).
+tooltip.lethalweaponry.desc.scythe=Clic Derecho + Mov. Lateral: E-Dash.\nEjecuta enemigos bajo límite de salud.
+tooltip.lethalweaponry.desc.chainblade=Clic Derecho: Lanza cuchilla para arrastrar.\nShift + Clic Derecho (Duales): Jump Hit.
+
+gui.lethalweaponry.restart.game=Requiere Reiniciar el Juego
+gui.lethalweaponry.restart.world=Requiere Reiniciar el Mundo
+gui.lethalweaponry.restart.server=Requiere Reiniciar el Servidor

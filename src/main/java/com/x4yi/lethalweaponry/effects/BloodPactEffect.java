@@ -40,10 +40,14 @@ public class BloodPactEffect {
     private float storedBurstDamage;
     private float accumulatedDamage;
     private float aoeAttackSize;
+    private int cooldownTicks;
+    private int maxCooldownTicks;
+    private int ticksActive;
     private int prevMadness = -1;
     private int prevBurstTimer = -1;
     private int prevBurstImpactTimer = -1;
     private float prevAccumulatedDamage = -1;
+    private int prevCooldownTicks = -1;
     private String prevTargetIdsStr = "";
     public BloodPactEffect() {
         this.player = null;
@@ -66,6 +70,9 @@ public class BloodPactEffect {
         this.storedBurstDamage = 0.0f;
         this.accumulatedDamage = 0.0f;
         this.aoeAttackSize = 1.5f;
+        this.cooldownTicks = 0;
+        this.maxCooldownTicks = 0;
+        this.ticksActive = 0;
     }
     public void activate(EntityPlayer player, EntityLivingBase target, BloodPactConfig config) {
         if (this.active) return;
@@ -78,6 +85,7 @@ public class BloodPactEffect {
         this.burstImpactTimer = 0;
         this.storedBurstDamage = 0.0f;
         this.accumulatedDamage = 0.0f;
+        this.ticksActive = 0;
         if (config != null) {
             this.range = config.range;
             this.drainPercent = config.drainPercent;
@@ -92,8 +100,8 @@ public class BloodPactEffect {
         } else {
             this.baseDurationTicks = (int) (com.x4yi.lethalweaponry.config.ServerConfig.katanaBloodPactBaseDurationSeconds * 20);
         }
-        this.remainingTicks = 100; // Starts at 5 seconds
-        this.maxDurationTicks = this.baseDurationTicks; // Max is the global config limit
+        this.remainingTicks = 100;
+        this.maxDurationTicks = this.baseDurationTicks;
         this.ticksSinceLastDrain = 0;
         if (target != null) {
             this.targetEntityIds.add(target.getEntityId());
@@ -118,12 +126,8 @@ public class BloodPactEffect {
         this.active = false;
         if (player != null) {
             com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBloodPactPlayers.remove(player);
-            if (!player.world.isRemote) {
-                BloodPactNetworkManager.sendDeactivation(player);
-            }
         }
         removeModifiers();
-        this.player = null;
         this.targetEntities.clear();
         this.targetEntityIds.clear();
         this.remainingTicks = 0;
@@ -133,10 +137,23 @@ public class BloodPactEffect {
         this.burstImpactTimer = 0;
         this.storedBurstDamage = 0.0f;
         this.accumulatedDamage = 0.0f;
+        this.cooldownTicks = 100 + (int)(this.ticksActive * 0.2f);
+        this.maxCooldownTicks = this.cooldownTicks;
+        syncToTrackingAndSelf();
     }
     public void tick(EntityPlayer targetPlayer) {
-        if (!active || targetPlayer == null) return;
+        if (targetPlayer == null) return;
         this.player = targetPlayer;
+        if (!active) {
+            if (cooldownTicks > 0) {
+                cooldownTicks--;
+                if (cooldownTicks % 20 == 0 || cooldownTicks == 0) {
+                    syncToTrackingAndSelf();
+                }
+            }
+            return;
+        }
+        this.ticksActive++;
         if (targetEntities.isEmpty() && !targetEntityIds.isEmpty() && player.world != null) {
             for (int id : targetEntityIds) {
                 net.minecraft.entity.Entity e = player.world.getEntityByID(id);
@@ -198,7 +215,8 @@ public class BloodPactEffect {
                 }
             }
             BloodPactPhysicsManager.applyRepulsionField(player, targetEntityIds, fieldRadius, com.x4yi.lethalweaponry.config.ServerConfig.katanaBloodPactRepulsionForce);
-            BloodPactPhysicsManager.applyAttraction(player, targetEntities, attractionForce);
+            float leashDist = tetherBreakDistance * (float)com.x4yi.lethalweaponry.config.ServerConfig.katanaBloodPactRangeMultiplier;
+            BloodPactPhysicsManager.applyLeash(player, targetEntities, leashDist, attractionForce);
             applyParticleDamage();
             checkAndDeltaSync();
         }
@@ -207,44 +225,38 @@ public class BloodPactEffect {
         if (player == null || player.world.isRemote) return;
         int maxParticles = (int) (accumulatedDamage / 5.0f);
         if (maxParticles <= 0) return;
-
         if (player.ticksExisted % 10 == 0) {
             double radius = (double) fieldRadius;
             net.minecraft.util.math.AxisAlignedBB aabb = player.getEntityBoundingBox().grow(radius);
             java.util.List<EntityLivingBase> nearby = player.world.getEntitiesWithinAABB(EntityLivingBase.class, aabb);
             int strikes = 0;
-
             for (EntityLivingBase mob : nearby) {
                 if (mob == null || mob == player || mob.isDead) continue;
                 if (targetEntityIds.contains(mob.getEntityId())) continue;
                 if (mob.isEntityInvulnerable(net.minecraft.util.DamageSource.GENERIC)) continue;
-
                 double dist = player.getDistance(mob);
                 if (dist <= radius) {
                     net.minecraft.util.DamageSource src = new com.x4yi.lethalweaponry.util.DamageSourceBloodPactParticle(player);
-
                     if (net.minecraftforge.fml.common.Loader.isModLoaded("srparasites")) {
                         if (mob.getClass().getName().contains("scapeandrunparasites")) {
                             src = net.minecraft.util.DamageSource.OUT_OF_WORLD;
                         }
                     }
-
                     mob.attackEntityFrom(src, 1.0f);
                     mob.hurtResistantTime = 0;
                     strikes++;
-
                     if (strikes >= maxParticles) break;
                 }
             }
         }
     }
-
     private void checkAndDeltaSync() {
         boolean changed = false;
         if (madness != prevMadness) { changed = true; prevMadness = madness; }
         if (burstTimer != prevBurstTimer) { changed = true; prevBurstTimer = burstTimer; }
         if (burstImpactTimer != prevBurstImpactTimer) { changed = true; prevBurstImpactTimer = burstImpactTimer; }
         if (Math.abs(accumulatedDamage - prevAccumulatedDamage) > 0.1f) { changed = true; prevAccumulatedDamage = accumulatedDamage; }
+        if (cooldownTicks != prevCooldownTicks) { changed = true; prevCooldownTicks = cooldownTicks; }
         String currTargets = targetEntityIds.toString();
         if (!currTargets.equals(prevTargetIdsStr)) { changed = true; prevTargetIdsStr = currTargets; }
         if (changed) {
@@ -261,7 +273,7 @@ public class BloodPactEffect {
     private void executeBurstImpact() {
         BloodPactBurstHandler.execute(this);
     }
-    public void syncClient(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage, int burstImpactTimer, int maxDurationTicks) {
+    public void syncClient(boolean active, int[] targetEntityIds, int remainingTicks, int madness, int burstTimer, float accumulatedDamage, int burstImpactTimer, int maxDurationTicks, int cooldownTicks, int maxCooldownTicks) {
         this.active = active;
         this.targetEntityIds.clear();
         if (targetEntityIds != null) {
@@ -275,6 +287,8 @@ public class BloodPactEffect {
         this.accumulatedDamage = accumulatedDamage;
         this.burstImpactTimer = burstImpactTimer;
         this.maxDurationTicks = maxDurationTicks;
+        this.cooldownTicks = cooldownTicks;
+        this.maxCooldownTicks = maxCooldownTicks;
     }
     public void syncToTrackingAndSelf() {
         BloodPactNetworkManager.syncToTrackingAndSelf(this, player);
@@ -330,7 +344,6 @@ public class BloodPactEffect {
         BloodPactFatalityHandler.execute(this, target);
     }
     public void addDurationBonus() {
-        // Cap at the global maximum limit (e.g. 100s)
         this.remainingTicks = Math.min(this.maxDurationTicks, this.remainingTicks + this.hitBonusTicks);
         syncToTrackingAndSelf();
     }
@@ -371,6 +384,12 @@ public class BloodPactEffect {
     }
     public void setMadness(int madness) {
         this.madness = madness;
+    }
+    public int getCooldownTicks() {
+        return cooldownTicks;
+    }
+    public int getMaxCooldownTicks() {
+        return maxCooldownTicks == 0 ? 1 : maxCooldownTicks;
     }
     public float getAoeAttackSize() {
         return aoeAttackSize;

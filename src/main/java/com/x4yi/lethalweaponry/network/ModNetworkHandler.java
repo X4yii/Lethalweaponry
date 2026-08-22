@@ -11,10 +11,12 @@ public class ModNetworkHandler {
         INSTANCE.registerMessage(PacketSyncConfig.Handler.class, PacketSyncConfig.class, 4, Side.CLIENT);
         INSTANCE.registerMessage(PacketBleedingParticle.Handler.class, PacketBleedingParticle.class, 5, Side.CLIENT);
         INSTANCE.registerMessage(PacketBloodPactSync.Handler.class, PacketBloodPactSync.class, 6, Side.CLIENT);
-        INSTANCE.registerMessage(PacketKatanaAoE.Handler.class, PacketKatanaAoE.class, 7, Side.SERVER);
+
         INSTANCE.registerMessage(PacketForgeHammer.Handler.class, PacketForgeHammer.class, 8, Side.SERVER);
         INSTANCE.registerMessage(PacketSkybreaker.Handler.class, PacketSkybreaker.class, 9, Side.SERVER);
         INSTANCE.registerMessage(PacketFatalityVisual.Handler.class, PacketFatalityVisual.class, 10, Side.CLIENT);
-        INSTANCE.registerMessage(PacketScytheSlash.Handler.class, PacketScytheSlash.class, 11, Side.SERVER);
+        INSTANCE.registerMessage(PacketHitSlash.Handler.class, PacketHitSlash.class, 11, Side.SERVER);
+        INSTANCE.registerMessage(PacketDevolutionVisual.Handler.class, PacketDevolutionVisual.class, 12, Side.CLIENT);
+        INSTANCE.registerMessage(PacketDebugAABB.Handler.class, PacketDebugAABB.class, 13, Side.CLIENT);
     }
 }
