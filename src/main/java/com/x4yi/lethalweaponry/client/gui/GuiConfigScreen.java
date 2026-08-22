@@ -320,6 +320,23 @@ public class GuiConfigScreen extends GuiBaseScreen {
                         this.setHeight(Math.round(current));
                     }
                     @Override
+                    public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+                        if (this.getHeight() <= 0) return false;
+                        int absY = getAbsoluteY();
+                        if (mouseY < absY || mouseY > absY + this.getHeight()) return false;
+                        return super.mouseClicked(mouseX, mouseY, mouseButton);
+                    }
+                    @Override
+                    public void mouseReleased(int mouseX, int mouseY, int state) {
+                        if (this.getHeight() <= 0) return;
+                        super.mouseReleased(mouseX, mouseY, state);
+                    }
+                    @Override
+                    public void mouseDragged(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+                        if (this.getHeight() <= 0) return;
+                        super.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+                    }
+                    @Override
                     public void drawComponent(int mouseX, int mouseY, float partialTicks) {
                         if (this.getHeight() <= 0) return;
                         java.nio.IntBuffer box = org.lwjgl.BufferUtils.createIntBuffer(16);
