@@ -159,4 +159,27 @@ public class EnchantmentConfig {
         }
         return maxVal;
     }
+    public static int getDefaultDevolutionPointsForLevel(int level) {
+        if (level == 1) return 5;
+        if (level == 2) return 7;
+        if (level == 3) return 10;
+        if (level == 4) return 15;
+        return 15;
+    }
+    public static float getDefaultHemophiliaDamagePercentForLevel(int level) {
+        if (level == 1) return 0.05f;
+        if (level == 2) return 0.10f;
+        return 0.10f;
+    }
+    public static float getDefaultSoulHarvestChanceForLevel(int level) {
+        if (level == 1) return 0.15f;
+        if (level == 2) return 0.25f;
+        if (level == 3) return 0.35f;
+        return 0.35f;
+    }
+    public static float getDefaultSeveranceDurationForLevel(int level) {
+        if (level == 1) return 3.0f;
+        if (level == 2) return 4.0f;
+        return 4.0f;
+    }
 }

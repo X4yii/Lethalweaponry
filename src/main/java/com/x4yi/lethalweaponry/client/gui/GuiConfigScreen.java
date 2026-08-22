@@ -113,6 +113,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 playClickSound();
                 ConfigManager.resetAll();
                 resetConfirm = false;
+                ConfigSection.buildSections();
                 initComponents();
             }
         }) {

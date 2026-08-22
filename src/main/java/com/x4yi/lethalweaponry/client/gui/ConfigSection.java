@@ -259,7 +259,7 @@ public class ConfigSection {
             devFields.add(ConfigField.intField("devolutionPointsL" + lvl, "Points (Lv " + lvl + ")", 1, 100,
                 () -> EnchantmentConfig.getDevolutionPointsForLevel(lvl),
                 v -> EnchantmentConfig.devolutionPointsPerLevel.put(lvl, v),
-                () -> EnchantmentConfig.devolutionPointsPerLevel.put(lvl, 5 + (lvl-1)*3)
+                () -> EnchantmentConfig.devolutionPointsPerLevel.put(lvl, EnchantmentConfig.getDefaultDevolutionPointsForLevel(lvl))
             ));
         }
         enchantsSubs.add(new SubSection("enchant_devolution", "Devolution", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Devolution Settings", devFields))));
@@ -276,7 +276,7 @@ public class ConfigSection {
             hemoFields.add(ConfigField.floatField("hemophiliaDamagePercentL" + lvl, "Damage % (Lv " + lvl + ")", 0.01f, 1.0f,
                 () -> EnchantmentConfig.getHemophiliaDamagePercentForLevel(lvl),
                 v -> EnchantmentConfig.hemophiliaDamagePercentPerLevel.put(lvl, v),
-                () -> EnchantmentConfig.hemophiliaDamagePercentPerLevel.put(lvl, 0.05f)
+                () -> EnchantmentConfig.hemophiliaDamagePercentPerLevel.put(lvl, EnchantmentConfig.getDefaultHemophiliaDamagePercentForLevel(lvl))
             ));
         }
         enchantsSubs.add(new SubSection("enchant_hemophilia", "Hemophilia", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Hemophilia Settings", hemoFields))));
@@ -294,7 +294,7 @@ public class ConfigSection {
             soulFields.add(ConfigField.floatField("soulHarvestChanceL" + lvl, "Chance (Lv " + lvl + ")", 0.0f, 1.0f,
                 () -> EnchantmentConfig.getSoulHarvestChanceForLevel(lvl),
                 v -> EnchantmentConfig.soulHarvestChancePerLevel.put(lvl, v),
-                () -> EnchantmentConfig.soulHarvestChancePerLevel.put(lvl, 0.15f)
+                () -> EnchantmentConfig.soulHarvestChancePerLevel.put(lvl, EnchantmentConfig.getDefaultSoulHarvestChanceForLevel(lvl))
             ));
         }
         enchantsSubs.add(new SubSection("enchant_soul_harvest", "Soul Harvest", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Soul Harvest Settings", soulFields))));
@@ -310,7 +310,7 @@ public class ConfigSection {
             sevFields.add(ConfigField.floatField("severanceDurationL" + lvl, "Duration (s) (Lv " + lvl + ")", 0.5f, 60.0f,
                 () -> EnchantmentConfig.getSeveranceDurationForLevel(lvl),
                 v -> EnchantmentConfig.severanceDurationPerLevel.put(lvl, v),
-                () -> EnchantmentConfig.severanceDurationPerLevel.put(lvl, 3.0f)
+                () -> EnchantmentConfig.severanceDurationPerLevel.put(lvl, EnchantmentConfig.getDefaultSeveranceDurationForLevel(lvl))
             ));
         }
         enchantsSubs.add(new SubSection("enchant_severance", "Severance", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Severance Settings", sevFields))));
