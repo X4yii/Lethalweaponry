@@ -228,12 +228,6 @@ public class GuiGuideScreen extends GuiBaseScreen {
                 super.update();
                 this.height = md.getHeight() + 20;
             }
-            @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
-                int absX = getAbsoluteX();
-                int absY = getAbsoluteY();
-                drawPaperNoise(absX, absY, panelWidth, this.getHeight());
-            }
         };
         mdWrap.setFlexDirection(FlexDirection.ABSOLUTE);
         mdWrap.addChild(md);
@@ -244,42 +238,6 @@ public class GuiGuideScreen extends GuiBaseScreen {
         drawRect(left, bottom - 1, right, bottom, color);
         drawRect(left, top + 1, left + 1, bottom - 1, color);
         drawRect(right - 1, top + 1, right, bottom - 1, color);
-    }
-    
-    private void drawPaperNoise(int x, int y, int width, int height) {
-        com.x4yi.lethalweaponry.client.shader.ShaderHelper.init();
-        if (com.x4yi.lethalweaponry.client.shader.ShaderHelper.paperNoiseProgram != 0) {
-            int prog = com.x4yi.lethalweaponry.client.shader.ShaderHelper.paperNoiseProgram;
-            com.x4yi.lethalweaponry.client.shader.ShaderHelper.useShader(prog);
-            
-            int timeLoc = net.minecraft.client.renderer.OpenGlHelper.glGetUniformLocation(prog, "time");
-            int resLoc = net.minecraft.client.renderer.OpenGlHelper.glGetUniformLocation(prog, "resolution");
-            int offsetLoc = net.minecraft.client.renderer.OpenGlHelper.glGetUniformLocation(prog, "offset");
-            int scaleLoc = net.minecraft.client.renderer.OpenGlHelper.glGetUniformLocation(prog, "scale");
-            
-            long time = System.currentTimeMillis() % 1000000L;
-            org.lwjgl.opengl.ARBShaderObjects.glUniform1fARB(timeLoc, time / 1000.0f);
-            org.lwjgl.opengl.ARBShaderObjects.glUniform2fARB(resLoc, mc.displayWidth, mc.displayHeight);
-            
-            // Adjust offset to stay consistent as the panel scrolls
-            float scrollOffset = contentScroll != null ? contentScroll.getScrollY() : 0;
-            org.lwjgl.opengl.ARBShaderObjects.glUniform2fARB(offsetLoc, 0, scrollOffset * 2.0f);
-            org.lwjgl.opengl.ARBShaderObjects.glUniform1fARB(scaleLoc, 1.0f);
-            
-            GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            
-            net.minecraft.client.renderer.Tessellator tessellator = net.minecraft.client.renderer.Tessellator.getInstance();
-            net.minecraft.client.renderer.BufferBuilder buffer = tessellator.getBuffer();
-            buffer.begin(org.lwjgl.opengl.GL11.GL_QUADS, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX);
-            buffer.pos(x, y + height, 0).tex(0, 1).endVertex();
-            buffer.pos(x + width, y + height, 0).tex(1, 1).endVertex();
-            buffer.pos(x + width, y, 0).tex(1, 0).endVertex();
-            buffer.pos(x, y, 0).tex(0, 0).endVertex();
-            tessellator.draw();
-            
-            com.x4yi.lethalweaponry.client.shader.ShaderHelper.releaseShader();
-        }
     }
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
