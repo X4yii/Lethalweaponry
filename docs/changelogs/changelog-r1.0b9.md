@@ -13,7 +13,7 @@
 - **Scythe:** Nuevo indicador visual dinámico (Calavera) renderizado sobre enemigos vulnerables al umbral de ejecución, visible a través de paredes.
 
 ## Visuales e Interfaz
-- **HUD Editor:** Migrado por completo al framework X4UI. Añadido soporte para "Snapping Magnético" entre elementos y una barra lateral dinámica que muestra ajustes contextuales en tiempo real según el elemento seleccionado.
+- **HUD Editor:** Migrado por completo al framework X4UI. Añadido soporte para "Snapping Magnético" entre elementos y una barra lateral dinámica (redimensionable) que muestra ajustes contextuales en tiempo real según el elemento seleccionado.
 - **ChainBlade:** El modelo 3D del proyectil arrojadizo ahora adapta dinámicamente su textura al material con el que fue fabricado (Madera, Piedra, Hierro, Oro o Diamante).
 - **Menús Dinámicos:** Las pantallas del mod (Guía, Configuración, Changelog, Editor HUD) ahora escalan dinámicamente su tamaño y bordes basándose en el ajuste nativo de Escala de Interfaz de Minecraft.
 - **Configuración:** El menú de cliente ha sido categorizado en secciones temáticas (Interfaz, Katana Visuals, Scythe Visuals, Warhammer Visuals) para mayor claridad.
@@ -39,7 +39,7 @@
 - **Scythe:** New dynamic visual indicator (Skull) rendered over enemies vulnerable to the execution threshold, visible through walls.
 
 ## Visuals & Interface
-- **HUD Editor:** Completely overhauled using the X4UI framework. Added magnetic snapping between elements and a dynamic sidebar displaying real-time contextual tweaks for the selected element.
+- **HUD Editor:** Completely overhauled using the X4UI framework. Added magnetic snapping between elements and a dynamic, resizable sidebar displaying real-time contextual tweaks for the selected element.
 - **ChainBlade:** The thrown projectile's 3D model now dynamically adapts its texture to match the material it was crafted with (Wood, Stone, Iron, Gold, or Diamond).
 - **Dynamic Menus:** Mod screens (Guide, Config, Changelog, HUD Editor) now dynamically scale their size and borders based on Minecraft's native GUI Scale setting.
 - **Configuration:** The client configuration menu has been categorized into thematic sections (Interface, Katana Visuals, Scythe Visuals, Warhammer Visuals) for better clarity.
