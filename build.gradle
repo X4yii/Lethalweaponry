@@ -29,7 +29,7 @@ repositories {
 apply plugin: 'net.minecraftforge.gradle.forge'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
-version = "1.0b8"
+version = "1.0b8-h1"
 group = "com.x4yi.lethalweaponry"
 archivesBaseName = "lethalweaponry"
 sourceCompatibility = targetCompatibility = '1.8'
