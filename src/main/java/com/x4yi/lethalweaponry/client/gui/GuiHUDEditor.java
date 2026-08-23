@@ -27,7 +27,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
     private GuiPanel propertiesPanel;
     
     private int sidebarWidth = 140;
-    private boolean needsReinit = false;
 
     public GuiHUDEditor() {
         super(null, "HUD Editor");
@@ -153,20 +152,12 @@ public class GuiHUDEditor extends GuiBaseScreen {
         };
         sidebar.addChild(btnReset);
 
-        GuiButton btnSnap = new GuiButton(10, 55, sidebarWidth - 20, 20, "Snap to Grid: " + (snapToGrid ? "ON" : "OFF"), () -> {
+        GuiButton btnSnap = new GuiButton(10, 55, sidebarWidth - 20, 20, "Snap to Grid: " + (snapToGrid ? "ON" : "OFF"), null);
+        btnSnap.setOnClick(() -> {
             playClickSound();
             snapToGrid = !snapToGrid;
-            needsReinit = true;
-        }) {
-            @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
-                boolean hovered = isMouseOver(mouseX, mouseY);
-                int absX = getAbsoluteX(); int absY = getAbsoluteY();
-                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF00C853 : 0xFF16161E);
-                drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFFFFFFFF : 0xFF2C2C36);
-                drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 6, hovered ? 0xFFFFFFFF : 0xFF00C853);
-            }
-        };
+            btnSnap.setText("Snap to Grid: " + (snapToGrid ? "ON" : "OFF"));
+        });
         sidebar.addChild(btnSnap);
 
         propertiesPanel = new GuiPanel(10, 85, sidebarWidth - 20, height - 90);
@@ -274,11 +265,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        if (needsReinit) {
-            needsReinit = false;
-            initComponents();
-        }
-        
         drawDefaultBackground();
         
         ScaledResolution res = new ScaledResolution(mc);
@@ -333,7 +319,18 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 if (sidebarWidth != newWidth) {
                     sidebarWidth = newWidth;
                     this.x = GuiHUDEditor.this.width - sidebarWidth - 4;
-                    needsReinit = true;
+                    
+                    sidebar.x = GuiHUDEditor.this.width - sidebarWidth;
+                    sidebar.width = sidebarWidth;
+                    
+                    for (GuiComponent c : sidebar.getChildren()) {
+                        c.width = sidebarWidth - 20;
+                        if (c instanceof GuiPanel) {
+                            for (GuiComponent subC : ((GuiPanel) c).getChildren()) {
+                                subC.width = c.width;
+                            }
+                        }
+                    }
                 }
             }
         }
