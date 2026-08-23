@@ -254,44 +254,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 }
             };
             propertiesPanel.addChild(togglePact);
-            
-            GuiToggle toggleBleed = new GuiToggle(0, 0, w, 14, "Bleeding Particles", ClientConfig.bleedingParticleEnabled, (val) -> {
-                playClickSound(); ClientConfig.bleedingParticleEnabled = val;
-            }) {
-                @Override
-                protected void drawSelf(int mx, int my, float pt) {
-                    drawString(label, getAbsoluteX(), getAbsoluteY() + 3, isMouseOver(mx,my) ? 0xFFFFFFFF : 0xFFB0B0BB);
-                    drawRect(getAbsoluteX() + width - 20, getAbsoluteY(), getAbsoluteX() + width, getAbsoluteY() + height, state ? 0xFF00C853 : 0xFF424248);
-                    drawString(state ? "ON" : "OFF", getAbsoluteX() + width - 18, getAbsoluteY() + 3, state ? 0xFFFFFFFF : 0xFFA0A0A5);
-                }
-            };
-            propertiesPanel.addChild(toggleBleed);
-        }
-        else if (selectedElement.name.contains("WarHammer")) {
-            GuiToggle toggleAoe = new GuiToggle(0, 0, w, 14, "AOE Particles", ClientConfig.aoeEnabled, (val) -> {
-                playClickSound(); ClientConfig.aoeEnabled = val;
-            }) {
-                @Override
-                protected void drawSelf(int mx, int my, float pt) {
-                    drawString(label, getAbsoluteX(), getAbsoluteY() + 3, isMouseOver(mx,my) ? 0xFFFFFFFF : 0xFFB0B0BB);
-                    drawRect(getAbsoluteX() + width - 20, getAbsoluteY(), getAbsoluteX() + width, getAbsoluteY() + height, state ? 0xFF00C853 : 0xFF424248);
-                    drawString(state ? "ON" : "OFF", getAbsoluteX() + width - 18, getAbsoluteY() + 3, state ? 0xFFFFFFFF : 0xFFA0A0A5);
-                }
-            };
-            propertiesPanel.addChild(toggleAoe);
-        }
-        else if (selectedElement.name.contains("Scythe")) {
-            GuiToggle toggleSkull = new GuiToggle(0, 0, w, 14, "Skull Indicator", ClientConfig.scytheEnableSkullIndicator, (val) -> {
-                playClickSound(); ClientConfig.scytheEnableSkullIndicator = val;
-            }) {
-                @Override
-                protected void drawSelf(int mx, int my, float pt) {
-                    drawString(label, getAbsoluteX(), getAbsoluteY() + 3, isMouseOver(mx,my) ? 0xFFFFFFFF : 0xFFB0B0BB);
-                    drawRect(getAbsoluteX() + width - 20, getAbsoluteY(), getAbsoluteX() + width, getAbsoluteY() + height, state ? 0xFF00C853 : 0xFF424248);
-                    drawString(state ? "ON" : "OFF", getAbsoluteX() + width - 18, getAbsoluteY() + 3, state ? 0xFFFFFFFF : 0xFFA0A0A5);
-                }
-            };
-            propertiesPanel.addChild(toggleSkull);
         }
     }
 
