@@ -21,6 +21,7 @@
 ## Bug Fixes
 - **Hitscan Slash:** Corregido error donde un ataque directo con la Katana/Scythe anulaba el barrido en área.
 - **Lethal Forge:** Corregidas texturas de madera de la cubeta de lava a hierro.
+- **Blood Pact:** Corregido un problema por el cual el cooldown no se aplicaba y permitía usar la habilidad repetidamente.
 
 ## Compatibilidad
 - **Better Combat & Forks:** Se añadió compatibilidad (Soft-Dependency) con Better Combat Rebirth, RLCombat e Immersive Combat. Las armas de LethalWeaponry ahora suprimen automáticamente los ataques, barridos y animaciones de estos mods para evitar conflictos con nuestras mecánicas personalizadas (Hitscan Slash, Ground Slam, Dual Wielding, etc).
@@ -47,6 +48,7 @@
 ## Bug Fixes
 - **Hitscan Slash:** Fixed an issue where direct hits with Katana/Scythe would override and cancel the AoE hitscan sweep.
 - **Lethal Forge:** Fixed lava basin displaying wood textures instead of iron.
+- **Blood Pact:** Fixed an issue where the cooldown was not properly applied, allowing the ability to be used repeatedly.
 
 ## Compatibility
 - **Better Combat & Forks:** Added soft-dependency compatibility for Better Combat Rebirth, RLCombat, and Immersive Combat. LethalWeaponry weapons now automatically suppress third-party sweeps, offhand attacks, and custom animations to prevent overlapping issues with our own native mechanics (Hitscan Slash, Ground Slam, Dual Wielding, etc).
