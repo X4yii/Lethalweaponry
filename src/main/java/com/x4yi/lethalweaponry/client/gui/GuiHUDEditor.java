@@ -1,5 +1,4 @@
 package com.x4yi.lethalweaponry.client.gui;
-
 import com.x4yi.lethalweaponry.config.ClientConfig;
 import com.x4yi.lethalweaponry.config.ConfigManager;
 import com.x4yi.lethalweaponry.client.gui.overlay.GuiChainBladeCooldown;
@@ -14,109 +13,93 @@ import com.x4yi.x4ui.client.gui.component.layout.FlexDirection;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import org.lwjgl.input.Keyboard;
-
 import java.util.ArrayList;
 import java.util.List;
-
 public class GuiHUDEditor extends GuiBaseScreen {
     private boolean snapToGrid = false;
     private HudElementComponent selectedElement = null;
     private final List<HudElementComponent> elements = new ArrayList<>();
-    
     private GuiPanel sidebar;
     private GuiPanel propertiesPanel;
-    
     private int sidebarWidth = 140;
-
     public GuiHUDEditor() {
         super(null, "HUD Editor");
     }
-
     @Override
     protected void drawTitle() {
     }
-
     @Override
     protected void initComponents() {
         components.clear();
         if (rootPanel != null) rootPanel.clearChildren();
         elements.clear();
-
         ScaledResolution res = new ScaledResolution(mc);
         int cx = res.getScaledWidth() / 2;
         int cy = res.getScaledHeight() / 2;
-
         int sbLeft = width - sidebarWidth;
-
-        elements.add(new HudElementComponent("ChainBlade (Main)", 16, 16, 
-            () -> cx + ClientConfig.hudChainBladeX, 
-            () -> cy + ClientConfig.hudChainBladeY, 
-            (x, y) -> { 
-                ClientConfig.hudChainBladeX = x - cx; 
-                ClientConfig.hudChainBladeY = y - cy; 
+        elements.add(new HudElementComponent("ChainBlade (Main)", 16, 16,
+            () -> cx + ClientConfig.hudChainBladeX,
+            () -> cy + ClientConfig.hudChainBladeY,
+            (x, y) -> {
+                ClientConfig.hudChainBladeX = x - cx;
+                ClientConfig.hudChainBladeY = y - cy;
             }) {
             @Override
             public void drawPreview(int x, int y) {
                 GuiChainBladeCooldown.renderDummyCooldown(x, y);
             }
         });
-
-        elements.add(new HudElementComponent("ChainBlade (Off)", 16, 16, 
-            () -> cx - ClientConfig.hudChainBladeX - 16, 
-            () -> cy + ClientConfig.hudChainBladeY, 
-            (x, y) -> { 
-                ClientConfig.hudChainBladeX = cx - x - 16; 
-                ClientConfig.hudChainBladeY = y - cy; 
+        elements.add(new HudElementComponent("ChainBlade (Off)", 16, 16,
+            () -> cx - ClientConfig.hudChainBladeX - 16,
+            () -> cy + ClientConfig.hudChainBladeY,
+            (x, y) -> {
+                ClientConfig.hudChainBladeX = cx - x - 16;
+                ClientConfig.hudChainBladeY = y - cy;
             }) {
             @Override
             public void drawPreview(int x, int y) {
                 GuiChainBladeCooldown.renderDummyCooldown(x, y);
             }
         });
-
-        elements.add(new HudElementComponent("Blood Pact", 16, 16, 
-            () -> cx + ClientConfig.hudBloodPactX, 
-            () -> cy + ClientConfig.hudBloodPactY, 
-            (x, y) -> { 
-                ClientConfig.hudBloodPactX = x - cx; 
-                ClientConfig.hudBloodPactY = y - cy; 
+        elements.add(new HudElementComponent("Blood Pact", 16, 16,
+            () -> cx + ClientConfig.hudBloodPactX,
+            () -> cy + ClientConfig.hudBloodPactY,
+            (x, y) -> {
+                ClientConfig.hudBloodPactX = x - cx;
+                ClientConfig.hudBloodPactY = y - cy;
             }) {
             @Override
             public void drawPreview(int x, int y) {
                 GuiSkillOverlay.renderDummyBloodPact(x, y);
             }
         });
-
-        elements.add(new HudElementComponent("WarHammer", 52, 24, 
-            () -> cx + ClientConfig.hudWarHammerX, 
-            () -> cy + ClientConfig.hudWarHammerY, 
-            (x, y) -> { 
-                ClientConfig.hudWarHammerX = x - cx; 
-                ClientConfig.hudWarHammerY = y - cy; 
+        elements.add(new HudElementComponent("WarHammer", 52, 24,
+            () -> cx + ClientConfig.hudWarHammerX,
+            () -> cy + ClientConfig.hudWarHammerY,
+            (x, y) -> {
+                ClientConfig.hudWarHammerX = x - cx;
+                ClientConfig.hudWarHammerY = y - cy;
             }) {
             @Override
             public void drawPreview(int x, int y) {
                 GuiSkillOverlay.renderDummyWarhammer(x, y);
             }
         });
-
-        elements.add(new HudElementComponent("Scythe", 8, 30, 
-            () -> cx + ClientConfig.hudScytheX, 
-            () -> cy + ClientConfig.hudScytheY, 
-            (x, y) -> { 
-                ClientConfig.hudScytheX = x - cx; 
-                ClientConfig.hudScytheY = y - cy; 
+        elements.add(new HudElementComponent("Scythe", 8, 30,
+            () -> cx + ClientConfig.hudScytheX,
+            () -> cy + ClientConfig.hudScytheY,
+            (x, y) -> {
+                ClientConfig.hudScytheX = x - cx;
+                ClientConfig.hudScytheY = y - cy;
             }) {
             @Override
             public void drawPreview(int x, int y) {
                 GuiSkillOverlay.renderDummyScytheEssence(x, y);
             }
         });
-
         for (HudElementComponent el : elements) {
             rootPanel.addChild(el);
         }
-
         sidebar = new GuiPanel(sbLeft, 0, sidebarWidth, height) {
             @Override
             protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
@@ -126,10 +109,8 @@ public class GuiHUDEditor extends GuiBaseScreen {
             }
         };
         rootPanel.addChild(sidebar);
-        
         SidebarResizer resizer = new SidebarResizer();
         rootPanel.addChild(resizer);
-
         GuiButton btnReset = new GuiButton(10, 30, sidebarWidth - 20, 20, "Reset Positions", () -> {
             playClickSound();
             ClientConfig.hudChainBladeX = 25;
@@ -151,7 +132,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
             }
         };
         sidebar.addChild(btnReset);
-
         GuiButton btnSnap = new GuiButton(10, 55, sidebarWidth - 20, 20, "Snap to Grid: " + (snapToGrid ? "ON" : "OFF"), null);
         btnSnap.setOnClick(() -> {
             playClickSound();
@@ -159,13 +139,10 @@ public class GuiHUDEditor extends GuiBaseScreen {
             btnSnap.setText("Snap to Grid: " + (snapToGrid ? "ON" : "OFF"));
         });
         sidebar.addChild(btnSnap);
-
         propertiesPanel = new GuiPanel(10, 85, sidebarWidth - 20, height - 90);
         propertiesPanel.setFlexDirection(FlexDirection.VERTICAL);
         propertiesPanel.setGap(8);
         sidebar.addChild(propertiesPanel);
-        
-        // Re-select element if one was selected before resize
         if (selectedElement != null) {
             for (HudElementComponent el : elements) {
                 if (el.name.equals(selectedElement.name)) {
@@ -176,7 +153,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
         }
         updatePropertiesPanel();
     }
-
     private void updatePropertiesPanel() {
         propertiesPanel.clearChildren();
         if (selectedElement != null) {
@@ -187,7 +163,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 }
             };
             propertiesPanel.addChild(title);
-            
             GuiPanel coords = new GuiPanel(0, 0, propertiesPanel.getWidth(), 12) {
                 @Override
                 protected void drawSelf(int mx, int my, float pt) {
@@ -200,7 +175,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 }
             };
             propertiesPanel.addChild(coords);
-            
             GuiButton btnCenter = new GuiButton(0, 0, propertiesPanel.getWidth(), 18, "Center Element", () -> {
                 playClickSound();
                 ScaledResolution res = new ScaledResolution(mc);
@@ -216,9 +190,7 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 }
             };
             propertiesPanel.addChild(btnCenter);
-            
             addContextualTweaks();
-            
         } else {
             GuiPanel title = new GuiPanel(0, 0, propertiesPanel.getWidth(), 12) {
                 @Override
@@ -229,10 +201,8 @@ public class GuiHUDEditor extends GuiBaseScreen {
             propertiesPanel.addChild(title);
         }
     }
-    
     private void addContextualTweaks() {
         int w = propertiesPanel.getWidth();
-        
         if (selectedElement.name.contains("Blood Pact")) {
             GuiToggle togglePact = new GuiToggle(0, 0, w, 14, "Enabled", ClientConfig.bloodPactEnabled, (val) -> {
                 playClickSound(); ClientConfig.bloodPactEnabled = val;
@@ -247,14 +217,12 @@ public class GuiHUDEditor extends GuiBaseScreen {
             propertiesPanel.addChild(togglePact);
         }
     }
-
     private void drawBorder(int left, int top, int right, int bottom, int color) {
         drawRect(left, top, right, top + 1, color);
         drawRect(left, bottom - 1, right, bottom, color);
         drawRect(left, top + 1, left + 1, bottom - 1, color);
         drawRect(right - 1, top + 1, right, bottom - 1, color);
     }
-
     private void playClickSound() {
         mc.getSoundHandler().playSound(
             net.minecraft.client.audio.PositionedSoundRecord.getMasterRecord(
@@ -262,18 +230,14 @@ public class GuiHUDEditor extends GuiBaseScreen {
             )
         );
     }
-
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
-        
         ScaledResolution res = new ScaledResolution(mc);
         int cx = res.getScaledWidth() / 2;
         int cy = res.getScaledHeight() / 2;
-        
         drawRect(cx - 1, cy - 5, cx + 2, cy + 6, 0x88FFFFFF);
         drawRect(cx - 5, cy - 1, cx + 6, cy + 2, 0x88FFFFFF);
-        
         if (snapToGrid) {
             GlStateManager.enableBlend();
             for (int x = cx % 10; x < width - sidebarWidth; x += 10) {
@@ -284,28 +248,22 @@ public class GuiHUDEditor extends GuiBaseScreen {
             }
             GlStateManager.disableBlend();
         }
-
         super.drawScreen(mouseX, mouseY, partialTicks);
-        
         boolean showPreview = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT);
         if (!showPreview) {
             fontRenderer.drawStringWithShadow("Hold SHIFT to Preview", 10, 10, 0xAAAAAA);
         }
     }
-
     @Override
     public void onGuiClosed() {
         super.onGuiClosed();
         ConfigManager.save();
     }
-
     public class SidebarResizer extends GuiComponent {
         private boolean isDragging = false;
-        
         public SidebarResizer() {
             super(GuiHUDEditor.this.width - sidebarWidth - 4, 0, 8, GuiHUDEditor.this.height);
         }
-        
         @Override
         public void update() {
             super.update();
@@ -315,26 +273,23 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 int newWidth = GuiHUDEditor.this.width - mx;
                 if (newWidth < 120) newWidth = 120;
                 if (newWidth > GuiHUDEditor.this.width / 2) newWidth = GuiHUDEditor.this.width / 2;
-                
                 if (sidebarWidth != newWidth) {
                     sidebarWidth = newWidth;
-                    this.x = GuiHUDEditor.this.width - sidebarWidth - 4;
-                    
-                    sidebar.x = GuiHUDEditor.this.width - sidebarWidth;
-                    sidebar.width = sidebarWidth;
+                    this.setX(GuiHUDEditor.this.width - sidebarWidth - 4);
+                    sidebar.setX(GuiHUDEditor.this.width - sidebarWidth);
+                    sidebar.setWidth(sidebarWidth);
                     
                     for (GuiComponent c : sidebar.getChildren()) {
-                        c.width = sidebarWidth - 20;
+                        c.setWidth(sidebarWidth - 20);
                         if (c instanceof GuiPanel) {
                             for (GuiComponent subC : ((GuiPanel) c).getChildren()) {
-                                subC.width = c.width;
+                                subC.setWidth(c.getWidth());
                             }
                         }
                     }
                 }
             }
         }
-        
         @Override
         public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
             if (mouseButton == 0 && isMouseOver(mouseX, mouseY)) {
@@ -343,7 +298,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
             }
             return false;
         }
-        
         @Override
         public boolean mouseReleased(int mouseX, int mouseY, int state) {
             if (state == 0 && isDragging) {
@@ -352,7 +306,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
             }
             return false;
         }
-        
         @Override
         protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
             boolean hovered = isMouseOver(mouseX, mouseY);
@@ -361,17 +314,14 @@ public class GuiHUDEditor extends GuiBaseScreen {
             }
         }
     }
-
     public abstract class HudElementComponent extends GuiComponent {
         private String name;
         private java.util.function.Supplier<Integer> getX;
         private java.util.function.Supplier<Integer> getY;
         private java.util.function.BiConsumer<Integer, Integer> setXY;
-        
         private boolean isDragging = false;
         private int dragOffsetX = 0;
         private int dragOffsetY = 0;
-
         public HudElementComponent(String name, int w, int h, java.util.function.Supplier<Integer> getX, java.util.function.Supplier<Integer> getY, java.util.function.BiConsumer<Integer, Integer> setXY) {
             super(getX.get(), getY.get(), w, h);
             this.name = name;
@@ -379,14 +329,11 @@ public class GuiHUDEditor extends GuiBaseScreen {
             this.getY = getY;
             this.setXY = setXY;
         }
-
         public abstract void drawPreview(int x, int y);
-
         public void setPos(int nx, int ny) {
             setXY.accept(nx, ny);
             updatePropertiesPanel();
         }
-
         @Override
         public void update() {
             super.update();
@@ -396,10 +343,8 @@ public class GuiHUDEditor extends GuiBaseScreen {
             } else {
                 int mx = org.lwjgl.input.Mouse.getX() * GuiHUDEditor.this.width / mc.displayWidth;
                 int my = GuiHUDEditor.this.height - org.lwjgl.input.Mouse.getY() * GuiHUDEditor.this.height / mc.displayHeight - 1;
-                
                 int nx = mx - dragOffsetX;
                 int ny = my - dragOffsetY;
-
                 if (snapToGrid) {
                     ScaledResolution res = new ScaledResolution(mc);
                     int cx = res.getScaledWidth() / 2;
@@ -413,20 +358,17 @@ public class GuiHUDEditor extends GuiBaseScreen {
                         else if (Math.abs(nx + this.width - other.x) < 5) nx = other.x - this.width;
                         else if (Math.abs(nx - (other.x + other.width)) < 5) nx = other.x + other.width;
                         else if (Math.abs(nx + this.width - (other.x + other.width)) < 5) nx = other.x + other.width - this.width;
-                        
                         if (Math.abs(ny - other.y) < 5) ny = other.y;
                         else if (Math.abs(ny + this.height - other.y) < 5) ny = other.y - this.height;
                         else if (Math.abs(ny - (other.y + other.height)) < 5) ny = other.y + other.height;
                         else if (Math.abs(ny + this.height - (other.y + other.height)) < 5) ny = other.y + other.height - this.height;
                     }
                 }
-
                 setXY.accept(nx, ny);
                 this.x = getX.get();
                 this.y = getY.get();
             }
         }
-
         @Override
         public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
             if (mouseButton == 0 && isMouseOver(mouseX, mouseY) && mouseX < GuiHUDEditor.this.width - sidebarWidth) {
@@ -439,7 +381,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
             }
             return false;
         }
-
         @Override
         public boolean mouseReleased(int mouseX, int mouseY, int state) {
             if (state == 0 && isDragging) {
@@ -448,23 +389,19 @@ public class GuiHUDEditor extends GuiBaseScreen {
             }
             return false;
         }
-
         @Override
         protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
             boolean showPreview = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT);
             int ax = getAbsoluteX();
             int ay = getAbsoluteY();
-            
             if (showPreview) {
                 drawPreview(ax, ay);
             } else {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 boolean selected = (selectedElement == this);
-                
                 int color = selected ? 0xAA00FF00 : (hovered ? 0xAA00AAFF : 0x66FFFFFF);
                 drawRect(ax, ay, ax + width, ay + height, color);
                 drawBorder(ax, ay, ax + width, ay + height, selected ? 0xFF00FF00 : 0xFFFFFFFF);
-                
                 GlStateManager.pushMatrix();
                 GlStateManager.scale(0.8f, 0.8f, 1.0f);
                 int txtW = mc.fontRenderer.getStringWidth(name);
@@ -472,13 +409,11 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 int txtY = (int)((ay - 8) / 0.8f);
                 mc.fontRenderer.drawStringWithShadow(name, txtX, txtY, 0xFFFFFFFF);
                 GlStateManager.popMatrix();
-                
                 if (isDragging) {
                     for (HudElementComponent other : elements) {
                         if (other == this) continue;
                         if (ax == other.x || ax + width == other.x || ax == other.x + other.width || ax + width == other.x + other.width ||
                             ay == other.y || ay + height == other.y || ay == other.y + other.height || ay + height == other.y + other.height) {
-                            
                             if (ax == other.x) drawRect(ax, 0, ax + 1, mc.displayHeight, 0xFF00FF00);
                             if (ay == other.y) drawRect(0, ay, mc.displayWidth, ay + 1, 0xFF00FF00);
                         }
