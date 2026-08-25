@@ -26,6 +26,7 @@ public class WarHammerItem extends ItemHammer {
     public WarHammerItem(String materialName, HammerMaterialData data) {
         super(materialName, data);
         setCreativeTab(ModCreativeTabs.HAMMERS_UNBOUND);
+        setHarvestLevel("axe", 0);
     }
     @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {

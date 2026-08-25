@@ -30,6 +30,16 @@ public class ModCreativeTabs {
             addIfNotNull(items, "katana_iron");
             addIfNotNull(items, "katana_gold");
             addIfNotNull(items, "katana_diamond");
+            addIfNotNull(items, "scythe_wood");
+            addIfNotNull(items, "scythe_stone");
+            addIfNotNull(items, "scythe_iron");
+            addIfNotNull(items, "scythe_gold");
+            addIfNotNull(items, "scythe_diamond");
+            addIfNotNull(items, "chainblade_wood");
+            addIfNotNull(items, "chainblade_stone");
+            addIfNotNull(items, "chainblade_iron");
+            addIfNotNull(items, "chainblade_gold");
+            addIfNotNull(items, "chainblade_diamond");
         }
         private void addIfNotNull(NonNullList<ItemStack> items, String name) {
             Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(LethalWeaponry.MODID, name));
