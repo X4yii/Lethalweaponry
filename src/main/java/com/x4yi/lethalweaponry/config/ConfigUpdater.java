@@ -109,6 +109,10 @@ public class ConfigUpdater {
         if (configVersion.equals(currentVersion)) return;
         if (!backupFile(file)) return;
         try {
+            if (!root.has("chainblade")) {
+                JsonObject defaultCb = ConfigLoader.loadConfig("assets/lethalweaponry/config/chainblade_stats.json");
+                if (defaultCb != null) root.add("chainblade", defaultCb);
+            }
             root.addProperty("configVersion", currentVersion);
             if (writeJson(file, root)) {
                 System.out.println("[LethalWeaponry] Successfully migrated items.json to " + currentVersion);
