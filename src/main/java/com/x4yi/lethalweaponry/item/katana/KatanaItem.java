@@ -59,7 +59,7 @@ public class KatanaItem extends ItemKatanaBase {
     }
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
-        if (!ServerConfig.katanaEnableBloodPact) {
+        if (!player.isSneaking() || !ServerConfig.katanaEnableBloodPact) {
             return new ActionResult<>(EnumActionResult.PASS, player.getHeldItem(hand));
         }
         ItemStack stack = player.getHeldItem(hand);
@@ -117,11 +117,9 @@ public class KatanaItem extends ItemKatanaBase {
     public void applyBleeding(EntityLivingBase target, float durationMultiplier, float damageMultiplier) {
         applyBleeding(target, durationMultiplier, damageMultiplier, 0, 0);
     }
-
     public void applyBleeding(EntityLivingBase target, float durationMultiplier, float damageMultiplier, int hemophiliaLevel) {
         applyBleeding(target, durationMultiplier, damageMultiplier, hemophiliaLevel, 0);
     }
-
     public void applyBleeding(EntityLivingBase target, float durationMultiplier, float damageMultiplier, int hemophiliaLevel, int bonusLevels) {
         if (target == null || target.isDead) return;
         if (target.hasCapability(IBleedingCapability.CAPABILITY, null)) {
@@ -170,7 +168,6 @@ public class KatanaItem extends ItemKatanaBase {
             }
         }
     }
-
     @Override
     public String getWeaponType() {
         return "katana";

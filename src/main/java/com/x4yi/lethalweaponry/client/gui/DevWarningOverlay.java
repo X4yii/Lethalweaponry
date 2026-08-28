@@ -19,7 +19,7 @@ public class DevWarningOverlay extends GuiBaseScreen {
     private static final String POPUP_MD_PATH = "/assets/lethalweaponry/dev/popup.md";
     private static final String ISSUES_URL = "https://github.com/X4yii/Lethalweaponry/issues";
     private static final ResourceLocation FLAG_US = new ResourceLocation("lethalweaponry", "textures/gui/flag_us.png");
-    private static final ResourceLocation FLAG_ES = new ResourceLocation("lethalweaponry", "textures/gui/flag_es.png");
+    private static final ResourceLocation FLAG_ES = new ResourceLocation("lethalweaponry", "textures/gui/flag_mx.png");
     private final List<String> contentLines = new ArrayList<>();
     private String currentLanguage = "en";
     private GuiButton btnOk;
@@ -49,16 +49,18 @@ public class DevWarningOverlay extends GuiBaseScreen {
         int y2 = y1 + boxH;
         int btnY1 = y2 - 34;
         int btnH = 24;
-        btnOk = new GuiButton(x2 - 162, btnY1, 78, btnH, "Aceptar", () -> {
+        String hideText = currentLanguage.equals("es") ? "No volver a mostrar" : "Don't show again";
+        String okText = currentLanguage.equals("es") ? "Aceptar" : "OK";
+        btnOk = new GuiButton(x2 - 212, btnY1, 128, btnH, hideText, () -> {
             ClientConfig.showDevWarning = false;
             ConfigManager.save();
             closeScreen();
         });
         btnOk.setBgColor(0xFF16161E);
-        btnOk.setHoverBgColor(0xFF00C853);
-        btnExit = new GuiButton(x2 - 78, btnY1, 68, btnH, "Salir", this::closeScreen);
+        btnOk.setHoverBgColor(0xFFE53935);
+        btnExit = new GuiButton(x2 - 78, btnY1, 68, btnH, okText, this::closeScreen);
         btnExit.setBgColor(0xFF16161E);
-        btnExit.setHoverBgColor(0xFFE53935);
+        btnExit.setHoverBgColor(0xFF00C853);
         addComponent(btnOk);
         addComponent(btnExit);
     }
@@ -142,10 +144,10 @@ public class DevWarningOverlay extends GuiBaseScreen {
         ConfigManager.save();
         contentLines.clear();
         contentLines.addAll(loadLocalizedLines(currentLanguage));
+        String hideText = currentLanguage.equals("es") ? "No volver a mostrar" : "Don't show again";
         String okText = currentLanguage.equals("es") ? "Aceptar" : "OK";
-        String exitText = currentLanguage.equals("es") ? "Salir" : "Exit";
-        btnOk.setText(okText);
-        btnExit.setText(exitText);
+        btnOk.setText(hideText);
+        btnExit.setText(okText);
     }
     private boolean isWithin(int mouseX, int mouseY, int x1, int y1, int x2, int y2) {
         return mouseX >= x1 && mouseX <= x2 && mouseY >= y1 && mouseY <= y2;

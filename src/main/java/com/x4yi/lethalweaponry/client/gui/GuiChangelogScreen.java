@@ -62,10 +62,20 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         if (!UpdateChecker.hasChecked) {
             UpdateChecker.check();
         }
-        int startX = width / 2 - 240;
-        int startY = height / 2 - 130;
-        int totalWidth = 480;
-        int totalHeight = 260;
+        int scale = mc.gameSettings.guiScale;
+        int initialTotalWidth = 480;
+        int initialTotalHeight = 260;
+        if (scale == 0 || scale >= 4) {
+            initialTotalWidth = width - 8;
+            initialTotalHeight = height - 8;
+        } else if (scale <= 3) {
+            initialTotalWidth = width - 40;
+            initialTotalHeight = height - 40;
+        }
+        final int totalWidth = Math.max(300, initialTotalWidth);
+        final int totalHeight = Math.max(200, initialTotalHeight);
+        final int startX = (width - totalWidth) / 2;
+        final int startY = (height - totalHeight) / 2;
         int headerHeight = 22;
         int footerHeight = 26;
         int sidebarWidth = 120;

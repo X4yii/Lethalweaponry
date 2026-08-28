@@ -21,7 +21,18 @@ public class RenderChainBlade extends RenderSnowball<EntityChainBlade> {
             net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType.THIRD_PERSON_LEFT_HAND :
             net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType.THIRD_PERSON_RIGHT_HAND;
         this.bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
-        net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(com.x4yi.lethalweaponry.init.ModItems.chainblade_projectile);
+        int meta = 2;
+        String mat = entity.getMaterialName();
+        if (mat != null) {
+            switch (mat) {
+                case "wood": meta = 0; break;
+                case "stone": meta = 1; break;
+                case "iron": meta = 2; break;
+                case "gold": meta = 3; break;
+                case "diamond": meta = 4; break;
+            }
+        }
+        net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(com.x4yi.lethalweaponry.init.ModItems.chainblade_projectile, 1, meta);
         Minecraft.getMinecraft().getRenderItem().renderItem(stack, transformType);
         GlStateManager.popMatrix();
         net.minecraft.entity.EntityLivingBase thrower = entity.getThrower();

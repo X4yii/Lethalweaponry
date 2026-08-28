@@ -114,7 +114,15 @@ public class ClientProxy extends CommonProxy {
             }
         }
         ModelLoader.setCustomModelResourceLocation(ModItems.chainblade_projectile, 0,
-                new ModelResourceLocation(new net.minecraft.util.ResourceLocation(LethalWeaponry.MODID, "chainblade/chainblade_projectile"), "inventory"));
+                new ModelResourceLocation(new net.minecraft.util.ResourceLocation(LethalWeaponry.MODID, "chainblade/chainblade_projectile_wood"), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(ModItems.chainblade_projectile, 1,
+                new ModelResourceLocation(new net.minecraft.util.ResourceLocation(LethalWeaponry.MODID, "chainblade/chainblade_projectile_stone"), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(ModItems.chainblade_projectile, 2,
+                new ModelResourceLocation(new net.minecraft.util.ResourceLocation(LethalWeaponry.MODID, "chainblade/chainblade_projectile_iron"), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(ModItems.chainblade_projectile, 3,
+                new ModelResourceLocation(new net.minecraft.util.ResourceLocation(LethalWeaponry.MODID, "chainblade/chainblade_projectile_gold"), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(ModItems.chainblade_projectile, 4,
+                new ModelResourceLocation(new net.minecraft.util.ResourceLocation(LethalWeaponry.MODID, "chainblade/chainblade_projectile_diamond"), "inventory"));
     }
     private void registerParticles() {
         net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().effectRenderer.registerParticle(

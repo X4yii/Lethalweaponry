@@ -37,7 +37,6 @@ public class GuiGuideScreen extends GuiBaseScreen {
     private GuideSection currentSection = GuideSection.WARHAMMER;
     private final Map<GuideSection, String> cachedMarkdown = new HashMap<>();
     private GuiScrollPanel contentScroll;
-    
     public GuiGuideScreen(GuiScreen parent) {
         super(parent, "LethalWeaponry - Guide");
     }
@@ -95,17 +94,25 @@ public class GuiGuideScreen extends GuiBaseScreen {
     protected void initComponents() {
         components.clear();
         if (rootPanel != null) rootPanel.clearChildren();
-        int totalWidth = 520;
-        int totalHeight = 320;
-        int startX = width / 2 - totalWidth / 2;
-        int startY = height / 2 - totalHeight / 2;
+        int scale = mc.gameSettings.guiScale;
+        int initialTotalWidth = 520;
+        int initialTotalHeight = 320;
+        if (scale == 0 || scale >= 4) {
+            initialTotalWidth = width - 8;
+            initialTotalHeight = height - 8;
+        } else if (scale <= 3) {
+            initialTotalWidth = width - 40;
+            initialTotalHeight = height - 40;
+        }
+        final int totalWidth = Math.max(300, initialTotalWidth);
+        final int totalHeight = Math.max(200, initialTotalHeight);
+        final int startX = (width - totalWidth) / 2;
+        final int startY = (height - totalHeight) / 2;
         int headerHeight = 22;
         int footerHeight = 26;
         int sidebarWidth = 140;
         int panelWidth = totalWidth - sidebarWidth;
         int panelHeight = totalHeight - headerHeight - footerHeight;
-
-
         GuiButton langPill = new GuiButton(startX + totalWidth - 35, startY - 22, 35, 22, "", () -> {
             playClickSound();
             ClientConfig.language = ClientConfig.language.equals("es") ? "en" : "es";
@@ -183,7 +190,6 @@ public class GuiGuideScreen extends GuiBaseScreen {
             GuiButton tabBtn = new GuiButton(0, 0, sidebarWidth, 26, section.displayName, () -> {
                 if (!active) {
                     playClickSound();
-
                     currentSection = section;
                     initComponents();
                 }
@@ -243,7 +249,6 @@ public class GuiGuideScreen extends GuiBaseScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
         updateAnimation();
-        
         GlStateManager.pushMatrix();
         if (animationProgress < 1.0f) {
             float scale = 0.9f + (0.1f * animationProgress);
@@ -251,12 +256,9 @@ public class GuiGuideScreen extends GuiBaseScreen {
             GlStateManager.scale(scale, scale, 1.0f);
             GlStateManager.translate(-width / 2.0f, -height / 2.0f, 0);
         }
-        
         super.drawScreen(mouseX, mouseY, partialTicks);
-        
         GlStateManager.popMatrix();
     }
-    
     @Override
     public void onGuiClosed() {
         super.onGuiClosed();

@@ -1,6 +1,6 @@
 # LethalWeaponry — User Guide
 
-**Version:** r1.0b8 | Minecraft Forge 1.12.2
+**Version:** r1.0b9 | Minecraft Forge 1.12.2
 
 LethalWeaponry adds four specialized weapon types, each with unique combat mechanics, active abilities, and an exclusive forging station.
 

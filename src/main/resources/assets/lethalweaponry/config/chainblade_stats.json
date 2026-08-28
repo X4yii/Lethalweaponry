@@ -3,49 +3,49 @@
     "wood": {
       "baseDamage": 4.0,
       "attackSpeed": 2.0,
-      "durability": 120,
+      "durability": 200,
       "skillCooldownSeconds": 15.0,
       "chainblade": {
-        "reach": 7.0,
+        "reach": 7.5,
         "pullForce": 0.5,
-        "jumpHeightBonus": 2.0,
+        "jumpHeightBonus": 0.7,
         "stunDurationTicks": 20,
         "damageMultiplier": 2.0,
-        "lateralSpeedBonus": 1.4
+        "lateralSpeedBonus": 1.3
       }
     },
     "stone": {
       "baseDamage": 5.0,
       "attackSpeed": 2.0,
-      "durability": 280,
+      "durability": 400,
       "skillCooldownSeconds": 15.0,
       "chainblade": {
         "reach": 8.0,
         "pullForce": 0.55,
-        "jumpHeightBonus": 2.0,
+        "jumpHeightBonus": 0.9,
         "stunDurationTicks": 20,
         "damageMultiplier": 2.0,
-        "lateralSpeedBonus": 1.4
+        "lateralSpeedBonus": 1.3
       }
     },
     "iron": {
-      "baseDamage": 7.0,
+      "baseDamage": 8.5,
       "attackSpeed": 2.0,
-      "durability": 512,
+      "durability": 800,
       "skillCooldownSeconds": 12.0,
       "chainblade": {
-        "reach": 10.0,
-        "pullForce": 0.6,
-        "jumpHeightBonus": 2.0,
+        "reach": 12.0,
+        "pullForce": 0.8,
+        "jumpHeightBonus": 1.1,
         "stunDurationTicks": 20,
-        "damageMultiplier": 2.0,
+        "damageMultiplier": 2.5,
         "lateralSpeedBonus": 1.4
       }
     },
     "gold": {
       "baseDamage": 5.0,
       "attackSpeed": 2.5,
-      "durability": 67,
+      "durability": 100,
       "skillCooldownSeconds": 10.0,
       "chainblade": {
         "reach": 9.0,
@@ -53,21 +53,21 @@
         "jumpHeightBonus": 2.0,
         "stunDurationTicks": 20,
         "damageMultiplier": 2.0,
-        "lateralSpeedBonus": 1.4
+        "lateralSpeedBonus": 1.3
       }
     },
     "diamond": {
-      "baseDamage": 9.0,
+      "baseDamage": 11.0,
       "attackSpeed": 2.0,
-      "durability": 1762,
+      "durability": 3000,
       "skillCooldownSeconds": 12.0,
       "chainblade": {
-        "reach": 11.0,
-        "pullForce": 0.8,
-        "jumpHeightBonus": 2.0,
-        "stunDurationTicks": 20,
-        "damageMultiplier": 2.0,
-        "lateralSpeedBonus": 1.4
+        "reach": 14.0,
+        "pullForce": 1.0,
+        "jumpHeightBonus": 1.5,
+        "stunDurationTicks": 40,
+        "damageMultiplier": 3.0,
+        "lateralSpeedBonus": 1.5
       }
     }
   }

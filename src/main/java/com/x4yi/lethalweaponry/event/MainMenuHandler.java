@@ -10,11 +10,24 @@ import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public class MainMenuHandler {
     private boolean devWarningShownThisSession = false;
+    private boolean compatWarningShownThisSession = false;
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
-        if (event.getGui() instanceof GuiMainMenu && ClientConfig.showDevWarning && !devWarningShownThisSession) {
-            devWarningShownThisSession = true;
-            event.setGui(new DevWarningOverlay(event.getGui()));
+        if (event.getGui() instanceof GuiMainMenu) {
+            net.minecraft.client.gui.GuiScreen gui = event.getGui();
+            boolean showCompat = ClientConfig.showCompatWarning && !compatWarningShownThisSession && com.x4yi.lethalweaponry.client.gui.CompatWarningOverlay.hasCompatNotices();
+            if (showCompat) {
+                compatWarningShownThisSession = true;
+                gui = new com.x4yi.lethalweaponry.client.gui.CompatWarningOverlay(gui);
+            }
+            boolean showDev = ClientConfig.showDevWarning && !devWarningShownThisSession;
+            if (showDev) {
+                devWarningShownThisSession = true;
+                gui = new DevWarningOverlay(gui);
+            }
+            if (gui != event.getGui()) {
+                event.setGui(gui);
+            }
         }
     }
     @SubscribeEvent

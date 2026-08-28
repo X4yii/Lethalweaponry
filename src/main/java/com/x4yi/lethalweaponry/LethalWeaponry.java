@@ -9,6 +9,8 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 @Mod(modid = LethalWeaponry.MODID, name = "LethalWeaponry", version = LethalWeaponry.VERSION, guiFactory = "com.x4yi.lethalweaponry.client.gui.GuiFactory", dependencies = "required-after:x4ui;after:srparasites")
 public class LethalWeaponry {
@@ -16,7 +18,7 @@ public class LethalWeaponry {
     public static LethalWeaponry instance;
     public static final String MODID = "lethalweaponry";
     public static final String NAME = "LethalWeaponry";
-    public static final String VERSION = "r1.0b8";
+    public static final String VERSION = "r1.0b9";
     @SidedProxy(clientSide = "com.x4yi.lethalweaponry.proxy.ClientProxy", serverSide = "com.x4yi.lethalweaponry.proxy.CommonProxy")
     public static CommonProxy proxy;
     @Mod.EventHandler
@@ -35,10 +37,15 @@ public class LethalWeaponry {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         proxy.init(event);
+        MinecraftForge.EVENT_BUS.register(new com.x4yi.lethalweaponry.event.handler.WarHammerCombatHandler());
     }
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         proxy.postInit(event);
+        com.x4yi.lethalweaponry.compat.BetterCombatCompat.init();
+        if (com.x4yi.lethalweaponry.compat.BetterCombatCompat.isLoaded()) {
+            MinecraftForge.EVENT_BUS.register(new com.x4yi.lethalweaponry.event.handler.BetterCombatEventHandler());
+        }
     }
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {

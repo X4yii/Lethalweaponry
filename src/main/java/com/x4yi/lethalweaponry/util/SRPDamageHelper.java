@@ -19,6 +19,12 @@ public class SRPDamageHelper {
         }
         return DamageSource.causePlayerDamage(player);
     }
+    public static DamageSource getKatanaFatalityDamageSource(EntityPlayer player, EntityLivingBase target) {
+        if (com.x4yi.lethalweaponry.config.ServerConfig.katanaIgnoresAdaptation && isParasite(target)) {
+            return new EntityDamageSource(SRP_DAMAGE_TYPE, player).setDamageBypassesArmor().setDamageIsAbsolute();
+        }
+        return new EntityDamageSource("player", player).setDamageBypassesArmor();
+    }
     public static DamageSource getKatanaMagicSource(EntityPlayer player, EntityLivingBase target) {
         if (com.x4yi.lethalweaponry.config.ServerConfig.katanaIgnoresAdaptation && isParasite(target)) {
             if (player != null) {

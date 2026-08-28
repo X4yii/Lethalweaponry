@@ -18,7 +18,7 @@ import javax.annotation.Nullable;
 import java.text.DecimalFormat;
 import java.util.List;
 import java.util.UUID;
-public abstract class ItemScytheBase extends net.minecraft.item.Item {
+public abstract class ItemScytheBase extends net.minecraft.item.ItemSword {
     protected static final UUID ATTACK_DAMAGE_MODIFIER = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     protected final String materialName;
@@ -29,7 +29,7 @@ public abstract class ItemScytheBase extends net.minecraft.item.Item {
     private static final DecimalFormat DAMAGE_FORMAT = new DecimalFormat("#.#");
     private static final DecimalFormat SPEED_FORMAT = new DecimalFormat("#.#");
     public ItemScytheBase(String materialName, HammerMaterialData data) {
-        super();
+        super(net.minecraft.item.Item.ToolMaterial.WOOD);
         this.materialName = materialName;
         this.materialData = data;
         this.attackDamage = data.baseDamage;

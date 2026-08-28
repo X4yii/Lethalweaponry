@@ -67,8 +67,16 @@ public class SkybreakerCombatHandler {
             }
             boolean isGroundSlam = false;
             net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
-            if (player.isSneaking() && !stack.isEmpty() && stack.getItem() instanceof com.x4yi.lethalweaponry.item.warhammer.WarHammerItem) {
-                isGroundSlam = true;
+            if (player.isSneaking()) {
+                if (!stack.isEmpty() && stack.getItem() instanceof com.x4yi.lethalweaponry.item.warhammer.WarHammerItem) {
+                    isGroundSlam = true;
+                } else {
+                    net.minecraft.item.ItemStack offhand = player.getHeldItemOffhand();
+                    if (!offhand.isEmpty() && offhand.getItem() instanceof com.x4yi.lethalweaponry.item.warhammer.WarHammerItem) {
+                        stack = offhand;
+                        isGroundSlam = true;
+                    }
+                }
             }
             float f = 0.0F;
             if (player.isPotionActive(net.minecraft.init.MobEffects.JUMP_BOOST)) {
@@ -76,12 +84,15 @@ public class SkybreakerCombatHandler {
             }
             int expectedDamage = net.minecraft.util.math.MathHelper.ceil((event.getDistance() - 3.0F - f) * event.getDamageMultiplier());
             boolean wouldTakeDamage = expectedDamage > 0;
-            if (hasImmunity || (isGroundSlam && wouldTakeDamage)) {
-                event.setCanceled(true);
+            boolean canSlam = isGroundSlam && wouldTakeDamage;
+            if (hasImmunity || canSlam) {
+                if (wouldTakeDamage) {
+                    event.setCanceled(true);
+                }
                 if (hasImmunity && cap != null) {
                     cap.setSkybreakerImmunity(false);
                 }
-                if (isGroundSlam && wouldTakeDamage) {
+                if (canSlam) {
                     ((com.x4yi.lethalweaponry.item.warhammer.WarHammerItem) stack.getItem()).performGroundSlam(player, event.getDistance());
                 }
             }

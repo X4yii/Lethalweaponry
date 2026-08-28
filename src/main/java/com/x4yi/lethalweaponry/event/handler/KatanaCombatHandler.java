@@ -10,26 +10,45 @@ public class KatanaCombatHandler {
         EntityLivingBase target = event.getEntityLiving();
         if (target == null || target.isDead) return;
         if (com.x4yi.lethalweaponry.config.ServerConfig.katanaIgnoresAdaptation && event.getSource().getTrueSource() instanceof EntityPlayer && com.x4yi.lethalweaponry.util.SRPDamageHelper.isParasite(target)) {
+            if (target.getEntityData().getBoolean("katana_srp_bypass")) {
+                return;
+            }
             EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
             net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
             if (!stack.isEmpty() && stack.getItem() instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
                 if (!com.x4yi.lethalweaponry.util.SRPDamageHelper.isSRPDamage(event.getSource())) {
                     event.setCanceled(true);
-                    target.attackEntityFrom(com.x4yi.lethalweaponry.util.SRPDamageHelper.getKatanaDamageSource(player, target), event.getAmount());
+                    try {
+                        target.getEntityData().setBoolean("katana_srp_bypass", true);
+                        target.attackEntityFrom(com.x4yi.lethalweaponry.util.SRPDamageHelper.getKatanaDamageSource(player, target), event.getAmount());
+                    } finally {
+                        target.getEntityData().removeTag("katana_srp_bypass");
+                    }
                     return;
                 }
             }
         }
         if (event.getSource().getTrueSource() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
-            net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
-            if (!stack.isEmpty() && stack.getItem() instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
+            net.minecraft.item.ItemStack mainStack = player.getHeldItemMainhand();
+            net.minecraft.item.ItemStack offStack = player.getHeldItemOffhand();
+            net.minecraft.item.ItemStack stack = net.minecraft.item.ItemStack.EMPTY;
+            if (!mainStack.isEmpty() && mainStack.getItem() instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
+                stack = mainStack;
+            } else if (!offStack.isEmpty() && offStack.getItem() instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
+                stack = offStack;
+            }
+            if (!stack.isEmpty()) {
                 float baseDmg = ((com.x4yi.lethalweaponry.item.katana.KatanaItem) stack.getItem()).getAttackDamage();
                 float expectedSweep = 1.0F + net.minecraft.enchantment.EnchantmentHelper.getSweepingDamageRatio(player) * (float)player.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
                 if (Math.abs(event.getAmount() - expectedSweep) < 0.1F) {
                     event.setCanceled(true);
                 } else {
-                    event.setAmount(event.getAmount() * 2.0F);
+                    boolean isCrit = player.fallDistance > 0.0F && !player.onGround && !player.isOnLadder() && !player.isInWater() && !player.isPotionActive(net.minecraft.init.MobEffects.BLINDNESS) && !player.isRiding();
+                    boolean isSprint = player.isSprinting();
+                    if (!isCrit && !isSprint) {
+                        event.setAmount(event.getAmount() + baseDmg);
+                    }
                 }
             }
         }
@@ -42,13 +61,11 @@ public class KatanaCombatHandler {
         net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
         if (stack.isEmpty()) return;
         net.minecraft.item.Item item = stack.getItem();
-        boolean isCrit = event.isVanillaCritical() || event.getResult() == net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
+        boolean isCrit = (event.isVanillaCritical() && event.getResult() != net.minecraftforge.fml.common.eventhandler.Event.Result.DENY) || event.getResult() == net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
         boolean isFullyCharged = player.getCooledAttackStrength(0.5F) > 0.9F;
         boolean isSprint = player.isSprinting() && isFullyCharged;
         if (isCrit) {
-            if (item instanceof com.x4yi.lethalweaponry.item.warhammer.WarHammerItem) {
-                ((com.x4yi.lethalweaponry.item.warhammer.WarHammerItem) item).onCriticalHit((EntityLivingBase) target, player, stack);
-            } else if (item instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
+            if (item instanceof com.x4yi.lethalweaponry.item.katana.KatanaItem) {
                 ((com.x4yi.lethalweaponry.item.katana.KatanaItem) item).onCriticalHit((EntityLivingBase) target, player, stack);
             }
         }

@@ -18,10 +18,6 @@ repositories {
     }
     mavenLocal()
     maven {
-        name = "Progwml6 maven"
-        url = "https://dvs1.progwml6.com/files/maven/"
-    }
-    maven {
         name = "ModMaven"
         url = "https://modmaven.dev"
     }
@@ -33,7 +29,7 @@ repositories {
 apply plugin: 'net.minecraftforge.gradle.forge'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
-version = "1.0b8"
+version = "1.0b9"
 group = "com.x4yi.lethalweaponry"
 archivesBaseName = "lethalweaponry"
 sourceCompatibility = targetCompatibility = '1.8'
@@ -52,8 +48,9 @@ minecraft {
 dependencies {
     provided "mezz.jei:jei_1.12.2:4.16.1.302:api"
     runtime "mezz.jei:jei_1.12.2:4.16.1.302"
-    deobfCompile "com.x4yi.x4ui:x4ui:r1.0b2"
+    deobfCompile "com.x4yi.x4ui:x4ui:r1.0b3"
     compile files("SRParasites-1.10.8.jar")
+    compileOnly "curse.maven:rlcombat-711714:4167312"
 }
 tasks.withType(JavaExec) {
     if (name == 'runClient') {

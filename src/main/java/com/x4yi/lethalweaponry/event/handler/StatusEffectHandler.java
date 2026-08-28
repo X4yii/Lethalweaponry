@@ -27,7 +27,7 @@ public class StatusEffectHandler {
         if (entity instanceof EntityPlayer && IBloodPactCapability.CAPABILITY != null) {
             IBloodPactCapability pactCap = entity.getCapability(IBloodPactCapability.CAPABILITY, null);
             if (pactCap != null && pactCap.getBloodPactEffect() != null) {
-                isBloodPact = pactCap.getBloodPactEffect().isActive();
+                isBloodPact = pactCap.getBloodPactEffect().isActive() || pactCap.getBloodPactEffect().getCooldownTicks() > 0;
             }
         }
         if (!hasStun && !isBleeding && !isBloodPact) return;

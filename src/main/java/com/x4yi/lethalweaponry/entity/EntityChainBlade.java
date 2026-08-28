@@ -62,6 +62,9 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
     public boolean isOffhand() {
         return this.isOffhand;
     }
+    public String getMaterialName() {
+        return this.materialName;
+    }
     public boolean isReturning() {
         return this.returning;
     }

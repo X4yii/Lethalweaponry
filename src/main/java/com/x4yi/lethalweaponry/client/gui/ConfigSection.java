@@ -66,6 +66,8 @@ public class ConfigSection {
         public RequiresRestart getRestartReq() { return restartReq; }
         public ConfigField requiresRestart(RequiresRestart req) { this.restartReq = req; return this; }
         private String tooltip = "";
+        private String actionLabel = null;
+        private Runnable action = null;
         private Supplier<Float> floatGetter;
         private Consumer<Float> floatSetter;
         private Supplier<Integer> intGetter;
@@ -82,6 +84,13 @@ public class ConfigSection {
         }
         public String getTooltip() { return tooltip; }
         public ConfigField withTooltip(String tooltip) { this.tooltip = tooltip; return this; }
+        public String getActionLabel() { return actionLabel; }
+        public Runnable getAction() { return action; }
+        public ConfigField withAction(String label, Runnable action) {
+            this.actionLabel = label;
+            this.action = action;
+            return this;
+        }
         public static ConfigField floatField(String key, String label, float min, float max, Supplier<Float> getter, Consumer<Float> setter, Runnable resetter) {
             ConfigField f = new ConfigField(key, label, Type.FLOAT, min, max);
             f.floatGetter = getter;
@@ -316,21 +325,31 @@ public class ConfigSection {
         enchantsSubs.add(new SubSection("enchant_severance", "Severance", Section.ENCHANTS, java.util.Collections.singletonList(new ConfigGroup("Severance Settings", sevFields))));
         sections.put(Section.ENCHANTS, enchantsSubs);
         List<SubSection> clientSubs = new ArrayList<>();
-        List<ConfigField> aoeParticleFields = new ArrayList<>();
-        aoeParticleFields.add(ConfigField.boolField("aoeEnabled", "AOE Particles Enabled", () -> ClientConfig.aoeEnabled, v -> ClientConfig.aoeEnabled = v, () -> ClientConfig.aoeEnabled = true).withTooltip("gui.lethalweaponry.tooltip.aoe_enabled"));
-        aoeParticleFields.add(ConfigField.floatField("aoeCountMultiplier", "AOE Particle Count Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleCountMultiplier, v -> ClientConfig.aoeParticleCountMultiplier = v, () -> ClientConfig.aoeParticleCountMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_count_multiplier"));
-        aoeParticleFields.add(ConfigField.floatField("aoeDensityMultiplier", "AOE Particle Density Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleDensityMultiplier, v -> ClientConfig.aoeParticleDensityMultiplier = v, () -> ClientConfig.aoeParticleDensityMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_density_multiplier"));
-        aoeParticleFields.add(ConfigField.floatField("aoeHeightMultiplier", "AOE Particle Height Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleHeightMultiplier, v -> ClientConfig.aoeParticleHeightMultiplier = v, () -> ClientConfig.aoeParticleHeightMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_height_multiplier"));
-        clientSubs.add(new SubSection("client_aoe_particles", "AOE Particles", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("Particles", aoeParticleFields))));
-        List<ConfigField> combatVisualFields = new ArrayList<>();
-        combatVisualFields.add(ConfigField.boolField("bloodPactEnabled", "Blood Pact Visual", () -> ClientConfig.bloodPactEnabled, v -> ClientConfig.bloodPactEnabled = v, () -> ClientConfig.bloodPactEnabled = true).withTooltip("gui.lethalweaponry.tooltip.blood_pact_enabled"));
-        combatVisualFields.add(ConfigField.intField("bloodPactParticleCount", "Pact Particle Density", 1, 100, () -> ClientConfig.bloodPactParticleCount, v -> ClientConfig.bloodPactParticleCount = v, () -> ClientConfig.bloodPactParticleCount = 5));
-        combatVisualFields.add(ConfigField.boolField("bleedingParticles", "Bleeding Particles", () -> ClientConfig.bleedingParticleEnabled, v -> ClientConfig.bleedingParticleEnabled = v, () -> ClientConfig.bleedingParticleEnabled = true));
-        clientSubs.add(new SubSection("client_combat_visuals", "Combat Visuals", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("Visuals", combatVisualFields))));
-        List<ConfigField> uiFields = new ArrayList<>();
-        uiFields.add(ConfigField.boolField("showGuideButton", "Main Menu Guide Button", () -> ClientConfig.showGuideButton, v -> ClientConfig.showGuideButton = v, () -> ClientConfig.showGuideButton = true));
-        uiFields.add(ConfigField.boolField("showDevWarning", "Show Dev Warning Popup", () -> ClientConfig.showDevWarning, v -> ClientConfig.showDevWarning = v, () -> ClientConfig.showDevWarning = true));
-        clientSubs.add(new SubSection("client_ui", "UI", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("UI", uiFields))));
+        List<ConfigField> interfaceFields = new ArrayList<>();
+        interfaceFields.add(ConfigField.boolField("showGuideButton", "Main Menu Guide Button", () -> ClientConfig.showGuideButton, v -> ClientConfig.showGuideButton = v, () -> ClientConfig.showGuideButton = true));
+        interfaceFields.add(ConfigField.boolField("showDevWarning", "Show Dev Warning Popup", () -> ClientConfig.showDevWarning, v -> ClientConfig.showDevWarning = v, () -> ClientConfig.showDevWarning = true).withAction("View", () -> {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+            mc.displayGuiScreen(new DevWarningOverlay(mc.currentScreen));
+        }));
+        interfaceFields.add(ConfigField.boolField("showCompatWarning", "Show Compat Warning Popup", () -> ClientConfig.showCompatWarning, v -> ClientConfig.showCompatWarning = v, () -> ClientConfig.showCompatWarning = true).withAction("View", () -> {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+            mc.displayGuiScreen(new CompatWarningOverlay(mc.currentScreen));
+        }));
+        clientSubs.add(new SubSection("client_interface", "Interface", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("Interface", interfaceFields))));
+        List<ConfigField> katanaVisuals = new ArrayList<>();
+        katanaVisuals.add(ConfigField.boolField("bloodPactEnabled", "Blood Pact Visual", () -> ClientConfig.bloodPactEnabled, v -> ClientConfig.bloodPactEnabled = v, () -> ClientConfig.bloodPactEnabled = true).withTooltip("gui.lethalweaponry.tooltip.blood_pact_enabled"));
+        katanaVisuals.add(ConfigField.intField("bloodPactParticleCount", "Pact Particle Density", 1, 100, () -> ClientConfig.bloodPactParticleCount, v -> ClientConfig.bloodPactParticleCount = v, () -> ClientConfig.bloodPactParticleCount = 5));
+        katanaVisuals.add(ConfigField.boolField("bleedingParticles", "Bleeding Particles", () -> ClientConfig.bleedingParticleEnabled, v -> ClientConfig.bleedingParticleEnabled = v, () -> ClientConfig.bleedingParticleEnabled = true));
+        clientSubs.add(new SubSection("client_katana_visuals", "Katana Visuals", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("Katana", katanaVisuals))));
+        List<ConfigField> scytheVisuals = new ArrayList<>();
+        scytheVisuals.add(ConfigField.boolField("scytheEnableSkullIndicator", "Skull Indicator", () -> ClientConfig.scytheEnableSkullIndicator, v -> ClientConfig.scytheEnableSkullIndicator = v, () -> ClientConfig.scytheEnableSkullIndicator = true));
+        clientSubs.add(new SubSection("client_scythe_visuals", "Scythe Visuals", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("Scythe", scytheVisuals))));
+        List<ConfigField> warhammerVisuals = new ArrayList<>();
+        warhammerVisuals.add(ConfigField.boolField("aoeEnabled", "AOE Particles Enabled", () -> ClientConfig.aoeEnabled, v -> ClientConfig.aoeEnabled = v, () -> ClientConfig.aoeEnabled = true).withTooltip("gui.lethalweaponry.tooltip.aoe_enabled"));
+        warhammerVisuals.add(ConfigField.floatField("aoeCountMultiplier", "AOE Particle Count Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleCountMultiplier, v -> ClientConfig.aoeParticleCountMultiplier = v, () -> ClientConfig.aoeParticleCountMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_count_multiplier"));
+        warhammerVisuals.add(ConfigField.floatField("aoeDensityMultiplier", "AOE Particle Density Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleDensityMultiplier, v -> ClientConfig.aoeParticleDensityMultiplier = v, () -> ClientConfig.aoeParticleDensityMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_density_multiplier"));
+        warhammerVisuals.add(ConfigField.floatField("aoeHeightMultiplier", "AOE Particle Height Multiplier", 0.1f, 5.0f, () -> ClientConfig.aoeParticleHeightMultiplier, v -> ClientConfig.aoeParticleHeightMultiplier = v, () -> ClientConfig.aoeParticleHeightMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.aoe_height_multiplier"));
+        clientSubs.add(new SubSection("client_warhammer_visuals", "Warhammer Visuals", Section.CLIENT, java.util.Collections.singletonList(new ConfigGroup("Warhammer", warhammerVisuals))));
         sections.put(Section.CLIENT, clientSubs);
     }
     public static Map<Section, List<SubSection>> getSections() {

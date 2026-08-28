@@ -60,6 +60,8 @@ public class ScytheItem extends ItemScytheBase {
                                 ((net.minecraft.world.WorldServer) world).spawnParticle(net.minecraft.util.EnumParticleTypes.SWEEP_ATTACK, target.posX, target.posY + target.height / 2, target.posZ, 5, 0.5, 0.5, 0.5, 0);
                                 ((net.minecraft.world.WorldServer) world).spawnParticle(net.minecraft.util.EnumParticleTypes.REDSTONE, target.posX, target.posY + target.height / 2, target.posZ, 20, 0.5, 0.5, 0.5, 0);
                             }
+                            player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 40, 4));
+                            player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 60, 1));
                         } else {
                             target.attackEntityFrom(DamageSource.causePlayerDamage(player), getAttackDamage() * entry.scythe.eDashDamageMultiplier);
                             applyBleedingDash(target, entry.scythe.eDashBleedLevel);

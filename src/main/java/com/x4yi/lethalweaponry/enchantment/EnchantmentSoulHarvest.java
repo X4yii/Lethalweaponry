@@ -26,24 +26,22 @@ public class EnchantmentSoulHarvest extends Enchantment {
     public boolean isTreasureEnchantment() {
         return false;
     }
-
     @Override
     public boolean canApplyAtEnchantingTable(net.minecraft.item.ItemStack stack) {
         return this.canApply(stack);
     }
-
     @Override
     public boolean canApply(net.minecraft.item.ItemStack stack) {
         net.minecraft.item.Item item = stack.getItem();
-        if (item instanceof net.minecraft.item.ItemPickaxe || item instanceof net.minecraft.item.ItemAxe || 
+        if (item instanceof net.minecraft.item.ItemPickaxe || item instanceof net.minecraft.item.ItemAxe ||
             item instanceof net.minecraft.item.ItemSpade || item instanceof net.minecraft.item.ItemHoe) {
             return false;
         }
         String itemName = item.getRegistryName() != null ? item.getRegistryName().getResourcePath().toLowerCase() : "";
         String className = item.getClass().getSimpleName().toLowerCase();
-        if (itemName.contains("gun") || itemName.contains("rifle") || itemName.contains("pistol") || 
+        if (itemName.contains("gun") || itemName.contains("rifle") || itemName.contains("pistol") ||
             itemName.contains("firearm") || itemName.contains("shotgun") || itemName.contains("revolver") ||
-            className.contains("gun") || className.contains("rifle") || className.contains("pistol") || 
+            className.contains("gun") || className.contains("rifle") || className.contains("pistol") ||
             className.contains("firearm") || className.contains("shotgun") || className.contains("revolver")) {
             return false;
         }

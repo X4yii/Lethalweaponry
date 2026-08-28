@@ -3,7 +3,7 @@
     "wood": {
       "baseDamage": 5.0,
       "attackSpeed": 0.8,
-      "durability": 60,
+      "durability": 100,
       "abilities": {
         "stunDurationSeconds": 0.5,
         "stunAmplifier": 3,
@@ -17,7 +17,7 @@
     "stone": {
       "baseDamage": 7.0,
       "attackSpeed": 0.8,
-      "durability": 132,
+      "durability": 250,
       "abilities": {
         "stunDurationSeconds": 0.75,
         "stunAmplifier": 3,
@@ -29,14 +29,14 @@
       }
     },
     "iron": {
-      "baseDamage": 9.0,
+      "baseDamage": 11.0,
       "attackSpeed": 0.8,
-      "durability": 251,
+      "durability": 500,
       "abilities": {
-        "stunDurationSeconds": 1.0,
+        "stunDurationSeconds": 1.5,
         "stunAmplifier": 4,
         "aoeRadius": 2.5,
-        "aoeDamage": 6.75,
+        "aoeDamage": 10.0,
         "aoeStunDurationSeconds": 2.5,
         "aoeStunAmplifier": 1,
         "skybreakerCooldownSeconds": 10.0
@@ -45,7 +45,7 @@
     "gold": {
       "baseDamage": 4.0,
       "attackSpeed": 1.2,
-      "durability": 33,
+      "durability": 80,
       "abilities": {
         "stunDurationSeconds": 0.4,
         "stunAmplifier": 2,
@@ -57,14 +57,14 @@
       }
     },
     "diamond": {
-      "baseDamage": 12.0,
+      "baseDamage": 16.0,
       "attackSpeed": 0.8,
-      "durability": 1562,
+      "durability": 2500,
       "abilities": {
-        "stunDurationSeconds": 1.5,
+        "stunDurationSeconds": 2.5,
         "stunAmplifier": 5,
         "aoeRadius": 3.5,
-        "aoeDamage": 12.0,
+        "aoeDamage": 16.0,
         "aoeStunDurationSeconds": 3.0,
         "aoeStunAmplifier": 2,
         "skybreakerCooldownSeconds": 8.0

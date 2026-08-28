@@ -2,13 +2,13 @@
   "materials": {
     "wood": {
       "baseDamage": 5.0,
-      "attackSpeed": 1.0,
-      "durability": 60,
+      "attackSpeed": 1.2,
+      "durability": 100,
       "skillCooldownSeconds": 10.0,
       "scythe": {
         "maxEssence": 100,
-        "essencePerKill": 20,
-        "essencePerHit": 5,
+        "essencePerKill": 24,
+        "essencePerHit": 6,
         "executeThreshold": 0.35,
         "slownessDurationTicks": 20,
         "slownessLevel": 0
@@ -16,56 +16,56 @@
     },
     "stone": {
       "baseDamage": 7.0,
-      "attackSpeed": 1.0,
-      "durability": 132,
+      "attackSpeed": 1.2,
+      "durability": 250,
       "skillCooldownSeconds": 10.0,
       "scythe": {
         "maxEssence": 150,
-        "essencePerKill": 25,
-        "essencePerHit": 5,
+        "essencePerKill": 30,
+        "essencePerHit": 6,
         "executeThreshold": 0.35,
         "slownessDurationTicks": 20,
         "slownessLevel": 0
       }
     },
     "iron": {
-      "baseDamage": 9.0,
-      "attackSpeed": 1.0,
-      "durability": 251,
+      "baseDamage": 10.0,
+      "attackSpeed": 1.2,
+      "durability": 500,
       "skillCooldownSeconds": 10.0,
       "scythe": {
         "maxEssence": 200,
-        "essencePerKill": 30,
-        "essencePerHit": 8,
-        "executeThreshold": 0.35,
+        "essencePerKill": 36,
+        "essencePerHit": 10,
+        "executeThreshold": 0.40,
         "slownessDurationTicks": 20,
         "slownessLevel": 0
       }
     },
     "gold": {
       "baseDamage": 5.0,
-      "attackSpeed": 1.2,
-      "durability": 33,
+      "attackSpeed": 1.4,
+      "durability": 80,
       "skillCooldownSeconds": 8.0,
       "scythe": {
         "maxEssence": 100,
-        "essencePerKill": 40,
-        "essencePerHit": 10,
+        "essencePerKill": 48,
+        "essencePerHit": 12,
         "executeThreshold": 0.35,
         "slownessDurationTicks": 20,
         "slownessLevel": 0
       }
     },
     "diamond": {
-      "baseDamage": 12.0,
-      "attackSpeed": 1.0,
-      "durability": 1562,
+      "baseDamage": 13.5,
+      "attackSpeed": 1.2,
+      "durability": 2500,
       "skillCooldownSeconds": 10.0,
       "scythe": {
         "maxEssence": 300,
-        "essencePerKill": 50,
-        "essencePerHit": 15,
-        "executeThreshold": 0.35,
+        "essencePerKill": 60,
+        "essencePerHit": 18,
+        "executeThreshold": 0.45,
         "slownessDurationTicks": 20,
         "slownessLevel": 0
       }

@@ -61,17 +61,16 @@ public class ClientRenderHandler {
                 net.minecraft.client.renderer.GlStateManager.disableBlend();
             }
         }
-        if (!ClientConfig.bloodPactEnabled) return;
-        if (ClientStateManager.bloodParticles.isEmpty() && ClientStateManager.tethers.isEmpty()) return;
-        float pitch = renderView.prevRotationPitch + (renderView.rotationPitch - renderView.prevRotationPitch) * partialTicks;
-        float yaw = renderView.prevRotationYaw + (renderView.rotationYaw - renderView.prevRotationYaw) * partialTicks;
-        if (mc.gameSettings.thirdPersonView == 2) {
-            yaw += 180.0F;
-            pitch = -pitch;
-        }
-        float rotationX = net.minecraft.util.math.MathHelper.cos(yaw * 0.017453292F);
-        float rotationZ = net.minecraft.util.math.MathHelper.sin(yaw * 0.017453292F);
-        float rotationYZ = -rotationZ * net.minecraft.util.math.MathHelper.sin(pitch * 0.017453292F);
+        if (ClientConfig.bloodPactEnabled && !(ClientStateManager.bloodParticles.isEmpty() && ClientStateManager.tethers.isEmpty())) {
+            float pitch = renderView.prevRotationPitch + (renderView.rotationPitch - renderView.prevRotationPitch) * partialTicks;
+            float yaw = renderView.prevRotationYaw + (renderView.rotationYaw - renderView.prevRotationYaw) * partialTicks;
+            if (mc.gameSettings.thirdPersonView == 2) {
+                yaw += 180.0F;
+                pitch = -pitch;
+            }
+            float rotationX = net.minecraft.util.math.MathHelper.cos(yaw * 0.017453292F);
+            float rotationZ = net.minecraft.util.math.MathHelper.sin(yaw * 0.017453292F);
+            float rotationYZ = -rotationZ * net.minecraft.util.math.MathHelper.sin(pitch * 0.017453292F);
         float rotationXY = rotationX * net.minecraft.util.math.MathHelper.sin(pitch * 0.017453292F);
         float rotationXZ = net.minecraft.util.math.MathHelper.cos(pitch * 0.017453292F);
         mc.getTextureManager().bindTexture(new net.minecraft.util.ResourceLocation("lethalweaponry:textures/particle/blood.png"));
@@ -147,9 +146,63 @@ public class ClientRenderHandler {
             float maxDist = 12.0f * (float)com.x4yi.lethalweaponry.config.ServerConfig.katanaBloodPactRangeMultiplier;
             entry.getValue().render(renderView, partialTicks, maxDist, com.x4yi.lethalweaponry.client.particle.ParticleBloodPact.interpPosX, com.x4yi.lethalweaponry.client.particle.ParticleBloodPact.interpPosY, com.x4yi.lethalweaponry.client.particle.ParticleBloodPact.interpPosZ);
         }
-        GlStateManager.enableLighting();
-        GlStateManager.depthMask(true);
-        GlStateManager.disableBlend();
+            GlStateManager.enableLighting();
+            GlStateManager.depthMask(true);
+            GlStateManager.disableBlend();
+        }
+        if (mc.player != null) {
+            net.minecraft.item.ItemStack mainhand = mc.player.getHeldItemMainhand();
+            net.minecraft.item.ItemStack offhand = mc.player.getHeldItemOffhand();
+            boolean holdingScythe = (mainhand.getItem() instanceof com.x4yi.lethalweaponry.item.scythe.ScytheItem) ||
+                                    (offhand.getItem() instanceof com.x4yi.lethalweaponry.item.scythe.ScytheItem);
+            if (holdingScythe && com.x4yi.lethalweaponry.config.ClientConfig.scytheEnableSkullIndicator) {
+                net.minecraft.item.ItemStack scytheStack = mainhand.getItem() instanceof com.x4yi.lethalweaponry.item.scythe.ScytheItem ? mainhand : offhand;
+                com.x4yi.lethalweaponry.item.scythe.ScytheItem scythe = (com.x4yi.lethalweaponry.item.scythe.ScytheItem) scytheStack.getItem();
+                com.x4yi.lethalweaponry.config.ScytheConfig.ScytheMaterialEntry scytheEntry = com.x4yi.lethalweaponry.config.ScytheConfig.getMaterial(scythe.getMaterialName());
+                if (scytheEntry != null) {
+                    float executeThreshold = scytheEntry.scythe.executeThreshold;
+                    GlStateManager.pushMatrix();
+                    GlStateManager.enableBlend();
+                    GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                    GlStateManager.depthMask(false);
+                    GlStateManager.disableLighting();
+                    GlStateManager.disableDepth();
+                    mc.getTextureManager().bindTexture(new net.minecraft.util.ResourceLocation("lethalweaponry:textures/gui/skull_indicator.png"));
+                    for (Entity entity : mc.world.getLoadedEntityList()) {
+                        if (entity instanceof net.minecraft.entity.EntityLivingBase && entity != mc.player && !entity.isDead) {
+                            net.minecraft.entity.EntityLivingBase target = (net.minecraft.entity.EntityLivingBase) entity;
+                            if (target.getHealth() / target.getMaxHealth() <= executeThreshold && target.getDistance(mc.player) <= 32.0) {
+                                double ex = target.lastTickPosX + (target.posX - target.lastTickPosX) * partialTicks;
+                                double ey = target.lastTickPosY + (target.posY - target.lastTickPosY) * partialTicks;
+                                double ez = target.lastTickPosZ + (target.posZ - target.lastTickPosZ) * partialTicks;
+                                double renderX = ex - rx;
+                                double renderY = ey - ry + target.height + 0.5;
+                                double renderZ = ez - rz;
+                                GlStateManager.pushMatrix();
+                                GlStateManager.translate(renderX, renderY, renderZ);
+                                GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0.0F, 1.0F, 0.0F);
+                                GlStateManager.rotate((float)(mc.gameSettings.thirdPersonView == 2 ? -1 : 1) * mc.getRenderManager().playerViewX, 1.0F, 0.0F, 0.0F);
+                                GlStateManager.scale(-0.025F, -0.025F, 0.025F);
+                                Tessellator t = Tessellator.getInstance();
+                                BufferBuilder b = t.getBuffer();
+                                b.begin(7, DefaultVertexFormats.POSITION_TEX);
+                                b.pos(-8, 8, 0).tex(0, 1).endVertex();
+                                b.pos(8, 8, 0).tex(1, 1).endVertex();
+                                b.pos(8, -8, 0).tex(1, 0).endVertex();
+                                b.pos(-8, -8, 0).tex(0, 0).endVertex();
+                                t.draw();
+                                GlStateManager.popMatrix();
+                            }
+                        }
+                    }
+                    GlStateManager.enableDepth();
+                    GlStateManager.enableLighting();
+                    GlStateManager.depthMask(true);
+                    GlStateManager.disableBlend();
+                    GlStateManager.popMatrix();
+                }
+            }
+        }
     }
     @SubscribeEvent
     public void onCameraSetup(EntityViewRenderEvent.CameraSetup event) {

@@ -37,10 +37,20 @@ public class GuiConfigScreen extends GuiBaseScreen {
     protected void initComponents() {
         components.clear();
         if (rootPanel != null) rootPanel.clearChildren();
-        int startX = width / 2 - 230;
-        int startY = height / 2 - 120;
-        int totalWidth = 460;
-        int totalHeight = 240;
+        int scale = mc.gameSettings.guiScale;
+        int initialTotalWidth = 460;
+        int initialTotalHeight = 240;
+        if (scale == 0 || scale >= 4) {
+            initialTotalWidth = width - 8;
+            initialTotalHeight = height - 8;
+        } else if (scale <= 3) {
+            initialTotalWidth = width - 40;
+            initialTotalHeight = height - 40;
+        }
+        final int totalWidth = Math.max(300, initialTotalWidth);
+        final int totalHeight = Math.max(200, initialTotalHeight);
+        final int startX = (width - totalWidth) / 2;
+        final int startY = (height - totalHeight) / 2;
         int headerHeight = 22;
         int footerHeight = 26;
         int sidebarWidth = 110;
@@ -424,6 +434,17 @@ public class GuiConfigScreen extends GuiBaseScreen {
             }
         };
         fieldRow.addChild(fReset);
+        if (field.getActionLabel() != null && field.getAction() != null) {
+            String actLbl = field.getActionLabel();
+            int actW = fontRenderer.getStringWidth(actLbl) + 8;
+            GuiButton actBtn = new GuiButton(panelWidth - 15 - 4 - actW, 2, actW, 14, actLbl, () -> {
+                playClickSound();
+                field.getAction().run();
+            });
+            actBtn.setBgColor(0xFF16161E);
+            actBtn.setHoverBgColor(0xFF2E7D32);
+            fieldRow.addChild(actBtn);
+        }
         String displayLabel = field.getLabel();
         if (field.getRestartReq() != ConfigSection.ConfigField.RequiresRestart.NONE) {
             displayLabel += net.minecraft.util.text.TextFormatting.RED + " [*]";

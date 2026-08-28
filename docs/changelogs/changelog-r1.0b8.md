@@ -13,7 +13,7 @@
 
 ## Configuración y UI
 - Interfaz (`GuiConfigScreen`) rediseñada con subsecciones, barra de búsqueda mejorada, advertencias de reinicio `[*]` y corrección visual en los botones `R`.
-- Rediseño estético y optimización de la Guía del mod (`GuiGuideScreen`) a temática "Dark Grimoire", junto con reescritura de guías.
+- Rediseño estético y optimización de la Guía del mod (`GuiGuideScreen`), junto con reescritura de guías.
 - Actualizador de Changelogs automatizado en segundo plano vía GitHub API.
 - Descripciones de armas ocultas bajo `SHIFT` para limpiar los inventarios.
 - Archivos `.lang` y descripciones reescritos de forma neutra y mecánica.

@@ -3,7 +3,7 @@
     "wood": {
       "baseDamage": 5.0,
       "attackSpeed": 1.4,
-      "durability": 60,
+      "durability": 100,
       "bleeding": {
         "maxLevels": 3,
         "baseDurationSeconds": 3.0,
@@ -13,7 +13,7 @@
       },
       "bloodPact": {
         "range": 8.0,
-        "drainPercent": 0.15,
+        "drainPercent": 0.20,
         "tetherBreakDistance": 10.0,
         "maxTargets": 2,
         "fieldRadius": 4.0,
@@ -28,7 +28,7 @@
     "stone": {
       "baseDamage": 7.0,
       "attackSpeed": 1.4,
-      "durability": 132,
+      "durability": 250,
       "bleeding": {
         "maxLevels": 4,
         "baseDurationSeconds": 4.0,
@@ -38,7 +38,7 @@
       },
       "bloodPact": {
         "range": 10.0,
-        "drainPercent": 0.2,
+        "drainPercent": 0.25,
         "tetherBreakDistance": 10.0,
         "maxTargets": 2,
         "fieldRadius": 4.5,
@@ -51,19 +51,19 @@
       }
     },
     "iron": {
-      "baseDamage": 9.0,
+      "baseDamage": 10.5,
       "attackSpeed": 1.4,
-      "durability": 251,
+      "durability": 500,
       "bleeding": {
         "maxLevels": 5,
         "baseDurationSeconds": 5.0,
-        "damagePerLevel": 2.0,
+        "damagePerLevel": 2.5,
         "tickIntervalSeconds": 0.8,
         "decaySeconds": 10.0
       },
       "bloodPact": {
         "range": 12.0,
-        "drainPercent": 0.25,
+        "drainPercent": 0.30,
         "tetherBreakDistance": 10.0,
         "maxTargets": 3,
         "fieldRadius": 5.0,
@@ -78,7 +78,7 @@
     "gold": {
       "baseDamage": 4.0,
       "attackSpeed": 1.8,
-      "durability": 33,
+      "durability": 80,
       "bleeding": {
         "maxLevels": 3,
         "baseDurationSeconds": 2.5,
@@ -88,7 +88,7 @@
       },
       "bloodPact": {
         "range": 14.0,
-        "drainPercent": 0.3,
+        "drainPercent": 0.35,
         "tetherBreakDistance": 10.0,
         "maxTargets": 4,
         "fieldRadius": 5.5,
@@ -101,19 +101,19 @@
       }
     },
     "diamond": {
-      "baseDamage": 12.0,
+      "baseDamage": 14.0,
       "attackSpeed": 1.4,
-      "durability": 1562,
+      "durability": 2500,
       "bleeding": {
         "maxLevels": 7,
         "baseDurationSeconds": 7.0,
-        "damagePerLevel": 3.0,
+        "damagePerLevel": 4.0,
         "tickIntervalSeconds": 0.6,
         "decaySeconds": 10.0
       },
       "bloodPact": {
         "range": 16.0,
-        "drainPercent": 0.4,
+        "drainPercent": 0.45,
         "tetherBreakDistance": 10.0,
         "maxTargets": 5,
         "fieldRadius": 6.0,

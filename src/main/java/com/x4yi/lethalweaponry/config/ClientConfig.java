@@ -8,8 +8,10 @@ public class ClientConfig {
     public static boolean bloodPactEnabled = true;
     public static int bloodPactParticleCount = 5;
     public static boolean bleedingParticleEnabled = true;
+    public static boolean scytheEnableSkullIndicator = true;
     public static int uiOverlayPosition = 0;
     public static boolean showDevWarning = true;
+    public static boolean showCompatWarning = true;
     public static boolean showGuideButton = true;
     public static boolean debugModeEnabled = false;
     public static String language = "es";
@@ -34,10 +36,12 @@ public class ClientConfig {
         combatVisuals.addProperty("bloodPactEnabled", bloodPactEnabled);
         combatVisuals.addProperty("bloodPactParticleCount", bloodPactParticleCount);
         combatVisuals.addProperty("bleedingParticleEnabled", bleedingParticleEnabled);
+        combatVisuals.addProperty("scytheEnableSkullIndicator", scytheEnableSkullIndicator);
         root.add("combatVisuals", combatVisuals);
         JsonObject ui = new JsonObject();
         ui.addProperty("uiOverlayPosition", uiOverlayPosition);
         ui.addProperty("showDevWarning", showDevWarning);
+        ui.addProperty("showCompatWarning", showCompatWarning);
         ui.addProperty("showGuideButton", showGuideButton);
         ui.addProperty("language", language);
         ui.addProperty("hudChainBladeX", hudChainBladeX);
@@ -75,6 +79,9 @@ public class ClientConfig {
             }
             if (ui.has("showDevWarning")) {
                 showDevWarning = ui.get("showDevWarning").getAsBoolean();
+            }
+            if (ui.has("showCompatWarning")) {
+                showCompatWarning = ui.get("showCompatWarning").getAsBoolean();
             }
             if (ui.has("showGuideButton")) {
                 showGuideButton = ui.get("showGuideButton").getAsBoolean();
@@ -118,5 +125,6 @@ public class ClientConfig {
         if (json.has("bloodPactEnabled")) bloodPactEnabled = json.get("bloodPactEnabled").getAsBoolean();
         if (json.has("bloodPactParticleCount")) bloodPactParticleCount = json.get("bloodPactParticleCount").getAsInt();
         if (json.has("bleedingParticleEnabled")) bleedingParticleEnabled = json.get("bleedingParticleEnabled").getAsBoolean();
+        if (json.has("scytheEnableSkullIndicator")) scytheEnableSkullIndicator = json.get("scytheEnableSkullIndicator").getAsBoolean();
     }
 }

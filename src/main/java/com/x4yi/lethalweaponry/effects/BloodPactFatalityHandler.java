@@ -34,7 +34,8 @@ public class BloodPactFatalityHandler {
             if (damage > 0) {
                 player.heal(damage * 0.5f);
             }
-            target.attackEntityFrom(com.x4yi.lethalweaponry.util.SRPDamageHelper.getKatanaDamageSource(player, target), damage);
+            target.hurtResistantTime = 0;
+            target.attackEntityFrom(com.x4yi.lethalweaponry.util.SRPDamageHelper.getKatanaFatalityDamageSource(player, target), damage);
             if (!player.world.isRemote) {
                 com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToAllTracking(
                         new com.x4yi.lethalweaponry.network.PacketFatalityVisual(target.getEntityId()), target);
@@ -58,6 +59,7 @@ public class BloodPactFatalityHandler {
             player.addPotionEffect(new PotionEffect(net.minecraft.init.MobEffects.RESISTANCE, 20, 4, false, false));
             effect.syncToTrackingAndSelf();
         } else {
+            target.hurtResistantTime = 0;
             target.attackEntityFrom(com.x4yi.lethalweaponry.util.SRPDamageHelper.getKatanaDamageSource(player, target), damage);
             effect.deactivate();
         }

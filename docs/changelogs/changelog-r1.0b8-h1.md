@@ -1,0 +1,15 @@
+[ES]
+# LethalWeaponry r1.0b8-h1 (Hotfix)
+
+## Bug Fixes Críticos
+- **Compilación / Build:** Se solucionó un problema crítico (Error 502 Bad Gateway / Connection Reset) durante la reofuscación y compilación de ForgeGradle. Esto era causado por el repositorio inactivo de Maven `dvs1.progwml6.com`, el cual impedía compilar el mod desde cero.
+
+[/ES]
+
+[EN]
+# LethalWeaponry r1.0b8-h1 (Hotfix)
+
+## Critical Bug Fixes
+- **Compilation / Build:** Fixed a critical issue (Error 502 Bad Gateway / Connection Reset) during ForgeGradle reobfuscation and compilation. This was caused by the dead Maven repository `dvs1.progwml6.com`, which prevented building the mod from scratch.
+
+[/EN]

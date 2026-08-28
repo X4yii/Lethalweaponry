@@ -1,11 +1,7 @@
 {
 	"format_version": "1.12.2",
 	"credit": "Made with Blockbench",
-	"textures": {
-		"particle": "blocks/iron_block",
-		"blade": "blocks/iron_block",
-		"guard": "blocks/obsidian"
-	},
+
 	"elements": [
 		{
 			"name": "guard",

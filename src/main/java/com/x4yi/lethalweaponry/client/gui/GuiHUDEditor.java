@@ -108,8 +108,11 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 drawString("HUD Editor", getAbsoluteX() + 10, 10, 0xFFFFFFFF);
             }
         };
+        sidebar.setLayer(10);
         rootPanel.addChild(sidebar);
         SidebarResizer resizer = new SidebarResizer();
+        resizer.setLayer(11);
+        resizer.setDraggable(true);
         rootPanel.addChild(resizer);
         GuiButton btnReset = new GuiButton(10, 30, sidebarWidth - 20, 20, "Reset Positions", () -> {
             playClickSound();
@@ -175,21 +178,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 }
             };
             propertiesPanel.addChild(coords);
-            GuiButton btnCenter = new GuiButton(0, 0, propertiesPanel.getWidth(), 18, "Center Element", () -> {
-                playClickSound();
-                ScaledResolution res = new ScaledResolution(mc);
-                selectedElement.setPos(res.getScaledWidth() / 2 - selectedElement.getWidth() / 2, res.getScaledHeight() / 2 - selectedElement.getHeight() / 2);
-            }) {
-                @Override
-                protected void drawSelf(int mx, int my, float pt) {
-                    boolean hovered = isMouseOver(mx, my);
-                    int ax = getAbsoluteX(); int ay = getAbsoluteY();
-                    drawRect(ax, ay, ax + width, ay + height, hovered ? 0xFF00C853 : 0xFF16161E);
-                    drawBorder(ax, ay, ax + width, ay + height, hovered ? 0xFFFFFFFF : 0xFF2C2C36);
-                    drawString(getText(), ax + (width - mc.fontRenderer.getStringWidth(getText())) / 2, ay + 5, hovered ? 0xFFFFFFFF : 0xFF00C853);
-                }
-            };
-            propertiesPanel.addChild(btnCenter);
             addContextualTweaks();
         } else {
             GuiPanel title = new GuiPanel(0, 0, propertiesPanel.getWidth(), 12) {
@@ -260,7 +248,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
         ConfigManager.save();
     }
     public class SidebarResizer extends GuiComponent {
-        private boolean isDragging = false;
         public SidebarResizer() {
             super(GuiHUDEditor.this.width - sidebarWidth - 4, 0, 8, GuiHUDEditor.this.height);
         }
@@ -268,9 +255,14 @@ public class GuiHUDEditor extends GuiBaseScreen {
         public void update() {
             super.update();
             this.height = GuiHUDEditor.this.height;
+            if (!isDragging) {
+                this.setX(GuiHUDEditor.this.width - sidebarWidth - 4);
+            }
+        }
+        @Override
+        public boolean mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
             if (isDragging) {
-                int mx = org.lwjgl.input.Mouse.getX() * GuiHUDEditor.this.width / mc.displayWidth;
-                int newWidth = GuiHUDEditor.this.width - mx;
+                int newWidth = GuiHUDEditor.this.width - (mouseX - dragOffsetX) - 4;
                 if (newWidth < 120) newWidth = 120;
                 if (newWidth > GuiHUDEditor.this.width / 2) newWidth = GuiHUDEditor.this.width / 2;
                 if (sidebarWidth != newWidth) {
@@ -278,7 +270,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
                     this.setX(GuiHUDEditor.this.width - sidebarWidth - 4);
                     sidebar.setX(GuiHUDEditor.this.width - sidebarWidth);
                     sidebar.setWidth(sidebarWidth);
-                    
                     for (GuiComponent c : sidebar.getChildren()) {
                         c.setWidth(sidebarWidth - 20);
                         if (c instanceof GuiPanel) {
@@ -288,23 +279,9 @@ public class GuiHUDEditor extends GuiBaseScreen {
                         }
                     }
                 }
-            }
-        }
-        @Override
-        public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
-            if (mouseButton == 0 && isMouseOver(mouseX, mouseY)) {
-                isDragging = true;
                 return true;
             }
-            return false;
-        }
-        @Override
-        public boolean mouseReleased(int mouseX, int mouseY, int state) {
-            if (state == 0 && isDragging) {
-                isDragging = false;
-                return true;
-            }
-            return false;
+            return super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
         }
         @Override
         protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
@@ -319,15 +296,14 @@ public class GuiHUDEditor extends GuiBaseScreen {
         private java.util.function.Supplier<Integer> getX;
         private java.util.function.Supplier<Integer> getY;
         private java.util.function.BiConsumer<Integer, Integer> setXY;
-        private boolean isDragging = false;
-        private int dragOffsetX = 0;
-        private int dragOffsetY = 0;
         public HudElementComponent(String name, int w, int h, java.util.function.Supplier<Integer> getX, java.util.function.Supplier<Integer> getY, java.util.function.BiConsumer<Integer, Integer> setXY) {
             super(getX.get(), getY.get(), w, h);
             this.name = name;
             this.getX = getX;
             this.getY = getY;
             this.setXY = setXY;
+            this.setDraggable(true);
+            this.setDragConstraint(DragConstraint.NONE);
         }
         public abstract void drawPreview(int x, int y);
         public void setPos(int nx, int ny) {
@@ -340,11 +316,13 @@ public class GuiHUDEditor extends GuiBaseScreen {
             if (!isDragging) {
                 this.x = getX.get();
                 this.y = getY.get();
-            } else {
-                int mx = org.lwjgl.input.Mouse.getX() * GuiHUDEditor.this.width / mc.displayWidth;
-                int my = GuiHUDEditor.this.height - org.lwjgl.input.Mouse.getY() * GuiHUDEditor.this.height / mc.displayHeight - 1;
-                int nx = mx - dragOffsetX;
-                int ny = my - dragOffsetY;
+            }
+        }
+        @Override
+        public boolean mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+            if (isDragging) {
+                int nx = mouseX - dragOffsetX;
+                int ny = mouseY - dragOffsetY;
                 if (snapToGrid) {
                     ScaledResolution res = new ScaledResolution(mc);
                     int cx = res.getScaledWidth() / 2;
@@ -367,27 +345,18 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 setXY.accept(nx, ny);
                 this.x = getX.get();
                 this.y = getY.get();
+                return true;
             }
+            return super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
         }
         @Override
         public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
-            if (mouseButton == 0 && isMouseOver(mouseX, mouseY) && mouseX < GuiHUDEditor.this.width - sidebarWidth) {
-                isDragging = true;
-                dragOffsetX = mouseX - this.x;
-                dragOffsetY = mouseY - this.y;
+            boolean handled = super.mouseClicked(mouseX, mouseY, mouseButton);
+            if (handled && isDragging) {
                 selectedElement = this;
                 updatePropertiesPanel();
-                return true;
             }
-            return false;
-        }
-        @Override
-        public boolean mouseReleased(int mouseX, int mouseY, int state) {
-            if (state == 0 && isDragging) {
-                isDragging = false;
-                return true;
-            }
-            return false;
+            return handled;
         }
         @Override
         protected void drawSelf(int mouseX, int mouseY, float partialTicks) {

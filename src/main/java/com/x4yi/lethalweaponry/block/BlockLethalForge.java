@@ -58,6 +58,7 @@ public class BlockLethalForge extends Block {
         this.setHardness(15.0F);
         this.setResistance(1200.0F);
         this.setHarvestLevel("pickaxe", 2);
+        this.setCreativeTab(ModCreativeTabs.HAMMERS_UNBOUND);
         this.setSoundType(net.minecraft.block.SoundType.STONE);
         this.setCreativeTab(ModCreativeTabs.HAMMERS_UNBOUND);
     }

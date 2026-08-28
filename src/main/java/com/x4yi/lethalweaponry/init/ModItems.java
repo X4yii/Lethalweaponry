@@ -47,7 +47,7 @@ public class ModItems {
     @SubscribeEvent
     public static void onItemRegister(RegistryEvent.Register<Item> event) {
         IForgeRegistry<Item> registry = event.getRegistry();
-        chainblade_projectile = new Item().setRegistryName("chainblade_projectile").setUnlocalizedName("chainblade_projectile");
+        chainblade_projectile = new Item().setRegistryName("chainblade_projectile").setUnlocalizedName("chainblade_projectile").setHasSubtypes(true).setMaxDamage(0);
         registry.register(chainblade_projectile);
         warhammer_wood = new WarHammerItem("wood", WarHammerConfig.getAllMaterials().get("wood").data);
         warhammer_wood.setRegistryName("warhammer_wood");

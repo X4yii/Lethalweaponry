@@ -9,6 +9,8 @@
 ## Combate y Mecánicas
 - **WarHammer:** El ataque en área *Ground Slam* aplica temporalmente *Severance* (reducción de armadura) a los objetivos.
 - **Katana:** El *Fatality* del Blood Pact ahora ignora pasivamente armadura e I-frames.
+- **Katana:** Para activar el Blood Pact ahora se requiere usar `Shift + Click Derecho`. Esto permite usar la Katana en la mano secundaria (Offhand) de forma compatible con BetterCombat.
+- **HitScanSlash:** Se añadió soporte para que los ataques HitScan (Scythe y Katana) funcionen correctamente cuando se ataca con la mano secundaria (BetterCombat). Además, ahora requieren al menos un 90% de carga del cooldown para ejecutarse
 - **Scythe:** Matar o ejecutar enemigos con *E-Dash* otorga una bonificación de Resistencia V y Velocidad II temporal.
 - **Scythe:** Nuevo indicador visual dinámico (Calavera) renderizado sobre enemigos vulnerables al umbral de ejecución, visible a través de paredes.
 
@@ -21,7 +23,6 @@
 ## Bug Fixes
 - **Hitscan Slash:** Corregido error donde un ataque directo con la Katana/Scythe anulaba el barrido en área.
 - **Lethal Forge:** Corregidas texturas de madera de la cubeta de lava a hierro.
-- **Blood Pact:** Corregido un problema por el cual el cooldown no se aplicaba y permitía usar la habilidad repetidamente.
 
 ## Compatibilidad
 - **Better Combat & Forks:** Se añadió compatibilidad (Soft-Dependency) con Better Combat Rebirth, RLCombat e Immersive Combat. Las armas de LethalWeaponry ahora suprimen automáticamente los ataques, barridos y animaciones de estos mods para evitar conflictos con nuestras mecánicas personalizadas (Hitscan Slash, Ground Slam, Dual Wielding, etc).
@@ -35,7 +36,9 @@
 
 ## Combat & Mechanics
 - **WarHammer:** *Ground Slam* AoE damage now temporarily applies *Severance* (armor reduction) to targets.
-- **Katana:** Blood Pact's *Fatality* now passively ignores armor and I-frames.
+- **Katana:** Blood Pact's *Fatality* now passively bypasses armor and I-frames.
+- **Katana:** Blood Pact activation now requires `Shift + Right-Click`. This allows the Katana to be used in the offhand properly with BetterCombat.
+- **HitScanSlash:** Added support for HitScan attacks (Scythe and Katana) to work correctly when attacking with the offhand (BetterCombat). Additionally, they now require at least 90% cooldown charge to execute
 - **Scythe:** Securing a kill or execution with *E-Dash* grants temporary Resistance V and Speed II buffs.
 - **Scythe:** New dynamic visual indicator (Skull) rendered over enemies vulnerable to the execution threshold, visible through walls.
 
@@ -48,8 +51,8 @@
 ## Bug Fixes
 - **Hitscan Slash:** Fixed an issue where direct hits with Katana/Scythe would override and cancel the AoE hitscan sweep.
 - **Lethal Forge:** Fixed lava basin displaying wood textures instead of iron.
-- **Blood Pact:** Fixed an issue where the cooldown was not properly applied, allowing the ability to be used repeatedly.
 
 ## Compatibility
 - **Better Combat & Forks:** Added soft-dependency compatibility for Better Combat Rebirth, RLCombat, and Immersive Combat. LethalWeaponry weapons now automatically suppress third-party sweeps, offhand attacks, and custom animations to prevent overlapping issues with our own native mechanics (Hitscan Slash, Ground Slam, Dual Wielding, etc).
+- **Better Combat & Forks:** Internally patched an inherited BetterCombat bug where offhand attacks would fail when assigned to a keyboard key (e.g., 'Q') instead of a mouse button.
 [/EN]
