@@ -91,7 +91,7 @@ public class ConfigManager {
             JsonObject aoeParticles = new JsonObject();
             aoeParticles.addProperty("aoeEnabled", true);
             aoeParticles.addProperty("aoeParticleCountMultiplier", 1.0);
-            aoeParticles.addProperty("aoeParticleDensityMultiplier", 1.0);
+            aoeParticles.addProperty("aoeParticleDensityMultiplier", 2.0);
             aoeParticles.addProperty("aoeParticleHeightMultiplier", 1.0);
             client.add("aoeParticles", aoeParticles);
             JsonObject combatVisuals = new JsonObject();

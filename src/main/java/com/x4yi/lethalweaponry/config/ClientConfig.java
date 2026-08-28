@@ -3,7 +3,7 @@ import com.google.gson.JsonObject;
 public class ClientConfig {
     public static boolean aoeEnabled = true;
     public static float aoeParticleCountMultiplier = 1.0f;
-    public static float aoeParticleDensityMultiplier = 1.0f;
+    public static float aoeParticleDensityMultiplier = 2.0f;
     public static float aoeParticleHeightMultiplier = 1.0f;
     public static boolean bloodPactEnabled = true;
     public static int bloodPactParticleCount = 5;

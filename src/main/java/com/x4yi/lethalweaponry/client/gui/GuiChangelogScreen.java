@@ -106,7 +106,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                 boolean isES = currentLanguage.equals("es");
                 mc.getTextureManager().bindTexture(isES ? FLAG_MX : FLAG_US);
                 GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-                drawModalRectWithCustomSizedTexture(pillX + 3, pillY + 4, 0, 0, 29, 14, 32, 22);
+                drawModalRectWithCustomSizedTexture(pillX + 3, pillY + 4, 0, 0, 29, 14, 64, 44);
             }
             protected void drawBorder(int left, int top, int right, int bottom, int color) {
                 drawRect(left, top, right, top + 1, color);
@@ -248,7 +248,9 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         };
         windowPanel.addChild(guideBtn);
         if (UpdateChecker.updateAvailable) {
-            GuiButton updateBadge = new GuiButton(totalWidth - 65, totalHeight - footerHeight + 6, 57, 14, "+ " + UpdateChecker.latestVersion, () -> {
+            int badgeW = 57;
+            int badgeX = totalWidth - 155 - badgeW - 4;
+            GuiButton updateBadge = new GuiButton(badgeX, btnY, badgeW, 18, "\u21A5 " + UpdateChecker.latestVersion, () -> {
                 if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return;
                 playClickSound();
                 new Thread(() -> {
@@ -264,38 +266,23 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                     boolean hovered = isMouseOver(mouseX, mouseY);
                     int absX = getAbsoluteX(); int absY = getAbsoluteY();
                     drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFFFF8F00 : 0xFFFFB300);
-                    drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 3, 0xFF000000);
-                    if (hovered) {
-                        drawCustomTooltip(mouseX, mouseY);
-                    }
+                    drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFFFFFFFF : 0xFFCC7700);
+                    drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 5, 0xFF000000);
                 }
-                private void drawCustomTooltip(int mx, int my) {
-                    int x = mx + 12;
-                    int y = my - 12;
-                    String line1 = TextFormatting.GREEN + "" + TextFormatting.BOLD + "Update Available!";
-                    String line2 = TextFormatting.GRAY + "Version: " + TextFormatting.WHITE + UpdateChecker.latestVersion;
-                    String line3 = TextFormatting.GRAY + "Type: " + TextFormatting.WHITE + UpdateChecker.latestType;
-                    String line4 = TextFormatting.GRAY + "Link: " + TextFormatting.AQUA + "github.com/X4yii/Lethalweaponry";
-                    String line5 = TextFormatting.YELLOW + "Click to download!";
-                    int w1 = mc.fontRenderer.getStringWidth(line1);
-                    int w2 = mc.fontRenderer.getStringWidth(line2);
-                    int w3 = mc.fontRenderer.getStringWidth(line3);
-                    int w4 = mc.fontRenderer.getStringWidth(line4);
-                    int w5 = mc.fontRenderer.getStringWidth(line5);
-                    int boxWidth = Math.max(Math.max(Math.max(w1, w2), w3), Math.max(w4, w5)) + 12;
-                    int boxHeight = 56;
-                    if (x + boxWidth > width) x = mx - boxWidth - 12;
-                    if (y + boxHeight > height) y = height - boxHeight - 8;
-                    if (y < 4) y = 4;
-                    drawRect(x - 1, y - 1, x + boxWidth + 1, y + boxHeight + 1, 0xFF2C2C35);
-                    drawRect(x, y, x + boxWidth, y + boxHeight, 0xF208080C);
-                    mc.fontRenderer.drawString(line1, x + 6, y + 5, 0xFFFFFFFF);
-                    mc.fontRenderer.drawString(line2, x + 6, y + 15, 0xFFFFFFFF);
-                    mc.fontRenderer.drawString(line3, x + 6, y + 25, 0xFFFFFFFF);
-                    mc.fontRenderer.drawString(line4, x + 6, y + 35, 0xFFFFFFFF);
-                    mc.fontRenderer.drawString(line5, x + 6, y + 45, 0xFFFFFFFF);
+                private void drawBorder(int left, int top, int right, int bottom, int color) {
+                    drawRect(left, top, right, top + 1, color);
+                    drawRect(left, bottom - 1, right, bottom, color);
+                    drawRect(left, top + 1, left + 1, bottom - 1, color);
+                    drawRect(right - 1, top + 1, right, bottom - 1, color);
                 }
             };
+            updateBadge.setTooltip(
+                TextFormatting.GREEN + "" + TextFormatting.BOLD + "Update Available!\n" +
+                TextFormatting.GRAY + "Version: " + TextFormatting.WHITE + UpdateChecker.latestVersion + "\n" +
+                TextFormatting.GRAY + "Type: " + TextFormatting.WHITE + UpdateChecker.latestType + "\n" +
+                TextFormatting.AQUA + "github.com/X4yii/Lethalweaponry\n" +
+                TextFormatting.YELLOW + "Click to open!"
+            );
             windowPanel.addChild(updateBadge);
         }
         GuiPanel sidebarPanel = new GuiPanel(0, headerHeight + 6, sidebarWidth, totalHeight - headerHeight - footerHeight - 6);

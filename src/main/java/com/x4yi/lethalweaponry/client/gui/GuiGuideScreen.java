@@ -130,7 +130,7 @@ public class GuiGuideScreen extends GuiBaseScreen {
                 boolean isES = ClientConfig.language.equals("es");
                 mc.getTextureManager().bindTexture(isES ? FLAG_MX : FLAG_US);
                 GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-                drawModalRectWithCustomSizedTexture(absX + 3, absY + 4, 0, 0, 29, 14, 32, 22);
+                drawModalRectWithCustomSizedTexture(absX + 3, absY + 4, 0, 0, 29, 14, 64, 44);
             }
         };
         rootPanel.addChild(langPill);

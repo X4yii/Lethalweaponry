@@ -1,6 +1,9 @@
 # LethalWeaponry
 
 [EN]
+## IMPORTANT
+(Outdated version, download from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/lethalweaponry) for new versions, I hope Modrinth approves X4ui (required dependency))
+
 LethalWeaponry is a mod for Minecraft Forge 1.12.2 that adds four types of specialized weapons:
 
 - **WarHammer**: A heavy weapon focused on stunning targets, dealing area-of-effect (AoE) damage (Ground Slam), and offensive leaping (Skybreaker).
@@ -53,6 +56,9 @@ LethalWeaponry is under active development. While we try to maintain backward co
 [/EN]
 
 [ES]
+## IMPORTANTE
+(Versión desactualizada, descárgala desde [CurseForge](https://www.curseforge.com/minecraft/mc-mods/lethalweaponry) para versiones nuevas, espero que modrinth apruebe X4ui (dependencia requerida))
+
 LethalWeaponry es un mod para Minecraft Forge 1.12.2 que agrega cuatro tipos de armas:
 
 - **WarHammer**: Arma pesada enfocada en aturdimiento (stun), daño en área (Ground Slam) y saltos ofensivos (Skybreaker).
