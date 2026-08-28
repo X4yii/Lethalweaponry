@@ -266,10 +266,10 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                     boolean hovered = isMouseOver(mouseX, mouseY);
                     int absX = getAbsoluteX(); int absY = getAbsoluteY();
                     drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFFFF8F00 : 0xFFFFB300);
-                    drawBorder(absX, absY, absX + width, absY + height, hovered ? 0xFFFFFFFF : 0xFFCC7700);
+                    drawOutline(absX, absY, absX + width, absY + height, hovered ? 0xFFFFFFFF : 0xFFCC7700);
                     drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 5, 0xFF000000);
                 }
-                private void drawBorder(int left, int top, int right, int bottom, int color) {
+                private void drawOutline(int left, int top, int right, int bottom, int color) {
                     drawRect(left, top, right, top + 1, color);
                     drawRect(left, bottom - 1, right, bottom, color);
                     drawRect(left, top + 1, left + 1, bottom - 1, color);
