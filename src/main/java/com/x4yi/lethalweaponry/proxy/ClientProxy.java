@@ -160,7 +160,7 @@ public class ClientProxy extends CommonProxy {
         });
     }
     @Override
-    public void handleConfigSync(String itemsJson, String serverJson, String enchantsJson) {
+    public void handleConfigSync(String itemsJson, String serverJson, String enchantsJson, String compatJson) {
         net.minecraftforge.fml.client.FMLClientHandler.instance().getClient().addScheduledTask(() -> {
             try {
                 JsonObject itemsObj = new JsonParser().parse(itemsJson).getAsJsonObject();
@@ -173,6 +173,10 @@ public class ClientProxy extends CommonProxy {
                 if (enchantsJson != null && !enchantsJson.isEmpty()) {
                     JsonObject enchantsObj = new JsonParser().parse(enchantsJson).getAsJsonObject();
                     com.x4yi.lethalweaponry.config.EnchantmentConfig.parse(enchantsObj);
+                }
+                if (compatJson != null && !compatJson.isEmpty()) {
+                    JsonObject compatObj = new JsonParser().parse(compatJson).getAsJsonObject();
+                    com.x4yi.lethalweaponry.config.CompatConfig.loadFromJson(compatObj);
                 }
             } catch (Exception e) {
                 e.printStackTrace();

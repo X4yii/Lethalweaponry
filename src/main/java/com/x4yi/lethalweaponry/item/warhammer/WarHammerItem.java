@@ -112,13 +112,11 @@ public class WarHammerItem extends ItemHammer {
             player.fallDistance = 0;
             player.getEntityData().setBoolean("SkybreakerImmunity", true);
         }
+        int severanceLevel = 0;
         if (com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE != null) {
-            int severanceLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE, stack);
-            if (severanceLevel > 0 && com.x4yi.lethalweaponry.init.ModPotions.SEVERED != null) {
-                int sevDur = (int)(com.x4yi.lethalweaponry.config.EnchantmentConfig.getSeveranceDurationForLevel(severanceLevel) * 20);
-                target.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.SEVERED, sevDur, severanceLevel - 1));
-            }
+            severanceLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE, stack);
         }
+        applySeverance(target, severanceLevel);
         if (ServerConfig.warhammerEnableStun) {
             int stunDuration = (int) (entry.abilities.stunDuration * ServerConfig.warhammerStunDurationMultiplier) + extraStun;
             applyStunToTarget(target, stunDuration, entry.abilities.stunAmplifier);
@@ -166,6 +164,14 @@ public class WarHammerItem extends ItemHammer {
                     entity.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.STUN, aoeStunDuration, aoeStunAmplifier));
                 }
             }
+            int severanceLevel = 0;
+            if (com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE != null) {
+                ItemStack stack = attacker.getHeldItemMainhand();
+                if (stack.getItem() instanceof WarHammerItem) {
+                    severanceLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE, stack);
+                }
+            }
+            applySeverance(entity, severanceLevel);
         }
     }
     private void spawnAOEParticles(EntityPlayer player, EntityLivingBase target, float radius) {
@@ -214,6 +220,16 @@ public class WarHammerItem extends ItemHammer {
             applyAOEDamage(player, player, slamRadius, slamDamage, slamStun, entry.abilities.aoeStunAmplifier);
         }
         spawnAOEParticles(player, player, slamRadius);
+    }
+    private void applySeverance(EntityLivingBase entity, int severanceLevel) {
+        if (severanceLevel > 0 && com.x4yi.lethalweaponry.init.ModPotions.SEVERED != null) {
+            int sevDur = (int)(com.x4yi.lethalweaponry.config.EnchantmentConfig.getSeveranceDurationForLevel(severanceLevel) * 20);
+            entity.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.SEVERED, sevDur, severanceLevel - 1));
+        } else if (severanceLevel == 0 && com.x4yi.lethalweaponry.init.ModPotions.MINOR_SEVERED != null) {
+            if (com.x4yi.lethalweaponry.init.ModPotions.SEVERED == null || !entity.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.SEVERED)) {
+                entity.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.MINOR_SEVERED, 30, 0));
+            }
+        }
     }
     @Override
     public String getHammerType() {

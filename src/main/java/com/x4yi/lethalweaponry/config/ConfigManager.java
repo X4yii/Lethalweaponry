@@ -11,11 +11,13 @@ public class ConfigManager {
     public static final String SERVER_CFG = "server.json";
     public static final String CLIENT_CFG = "client.json";
     public static final String ENCHANTS_CFG = "enchants.json";
+    public static final String COMPAT_CFG = "compat.json";
     private static File configDir;
     private static File itemsFile;
     private static File serverFile;
     private static File clientFile;
     private static File enchantsFile;
+    private static File compatFile;
     public static void init(FMLPreInitializationEvent event) {
         configDir = new File(event.getModConfigurationDirectory(), CONFIG_DIR);
         if (!configDir.exists()) {
@@ -25,6 +27,7 @@ public class ConfigManager {
         serverFile = new File(configDir, SERVER_CFG);
         clientFile = new File(configDir, CLIENT_CFG);
         enchantsFile = new File(configDir, ENCHANTS_CFG);
+        compatFile = new File(configDir, COMPAT_CFG);
         copyDefaultsIfMissing();
         ConfigUpdater.updateConfigs(configDir, com.x4yi.lethalweaponry.LethalWeaponry.VERSION);
         WarHammerConfig.load();
@@ -34,6 +37,7 @@ public class ConfigManager {
         ServerConfig.load();
         ClientConfig.load();
         EnchantmentConfig.load();
+        CompatConfig.loadFromJson(loadCompat());
     }
     private static void copyDefaultsIfMissing() {
         if (!itemsFile.exists()) {
@@ -42,6 +46,7 @@ public class ConfigManager {
         createDefaultServer();
         createDefaultClient();
         createDefaultEnchants();
+        createDefaultCompat();
     }
     private static void createDefaultItems() {
         JsonObject items = new JsonObject();
@@ -113,6 +118,11 @@ public class ConfigManager {
             saveJson(enchantsFile, EnchantmentConfig.toJson());
         }
     }
+    private static void createDefaultCompat() {
+        if (!compatFile.exists()) {
+            saveJson(compatFile, CompatConfig.toJson());
+        }
+    }
     public static void reload() {
         WarHammerConfig.load();
         KatanaConfig.load();
@@ -121,6 +131,7 @@ public class ConfigManager {
         ServerConfig.load();
         ClientConfig.load();
         EnchantmentConfig.load();
+        CompatConfig.loadFromJson(loadCompat());
     }
     public static void resetAll() {
         if (serverFile != null && serverFile.exists()) {
@@ -134,6 +145,9 @@ public class ConfigManager {
         }
         if (enchantsFile != null && enchantsFile.exists()) {
             enchantsFile.delete();
+        }
+        if (compatFile != null && compatFile.exists()) {
+            compatFile.delete();
         }
         reload();
     }
@@ -160,6 +174,12 @@ public class ConfigManager {
             createDefaultEnchants();
         }
         return loadJson(enchantsFile);
+    }
+    public static JsonObject loadCompat() {
+        if (compatFile != null && !compatFile.exists()) {
+            createDefaultCompat();
+        }
+        return loadJson(compatFile);
     }
     private static JsonObject loadJson(File file) {
         if (file == null || !file.exists())
@@ -199,7 +219,7 @@ public class ConfigManager {
         }
     }
     public static void save() {
-        if (configDir == null || itemsFile == null || serverFile == null || clientFile == null || enchantsFile == null) {
+        if (configDir == null || itemsFile == null || serverFile == null || clientFile == null || enchantsFile == null || compatFile == null) {
             File baseDir = new File("config");
             configDir = new File(baseDir, CONFIG_DIR);
             if (!configDir.exists()) {
@@ -209,6 +229,7 @@ public class ConfigManager {
             serverFile = new File(configDir, SERVER_CFG);
             clientFile = new File(configDir, CLIENT_CFG);
             enchantsFile = new File(configDir, ENCHANTS_CFG);
+            compatFile = new File(configDir, COMPAT_CFG);
         }
         JsonObject items = new JsonObject();
         items.addProperty("configVersion", com.x4yi.lethalweaponry.LethalWeaponry.VERSION);
@@ -244,6 +265,7 @@ public class ConfigManager {
         saveJson(serverFile, ServerConfig.toJson());
         saveJson(clientFile, ClientConfig.toJson());
         saveJson(enchantsFile, EnchantmentConfig.toJson());
+        saveJson(compatFile, CompatConfig.toJson());
     }
     public static File getConfigDir() {
         return configDir;
@@ -256,5 +278,8 @@ public class ConfigManager {
     }
     public static File getClientFile() {
         return clientFile;
+    }
+    public static File getCompatFile() {
+        return compatFile;
     }
 }

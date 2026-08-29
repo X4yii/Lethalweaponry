@@ -32,7 +32,7 @@ public class CommonProxy {
     }
     public void handleAOEParticleSpawn(double posX, double posY, double posZ, float radius, int particleCount) {
     }
-    public void handleConfigSync(String itemsJson, String serverJson, String enchantsJson) {
+    public void handleConfigSync(String itemsJson, String serverJson, String enchantsJson, String compatJson) {
     }
     public void handleFatalityVisual(int targetEntityId) {
     }

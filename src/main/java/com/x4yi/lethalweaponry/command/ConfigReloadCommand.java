@@ -146,7 +146,8 @@ public class ConfigReloadCommand extends CommandBase {
         String itemsStr = gson.toJson(itemsJson);
         String serverStr = gson.toJson(serverJson);
         String enchantsStr = com.x4yi.lethalweaponry.config.EnchantmentConfig.toJson().toString();
-        ModNetworkHandler.INSTANCE.sendToAll(new PacketSyncConfig(itemsStr, serverStr, enchantsStr));
+        String compatStr = com.x4yi.lethalweaponry.config.CompatConfig.toJson().toString();
+        ModNetworkHandler.INSTANCE.sendToAll(new PacketSyncConfig(itemsStr, serverStr, enchantsStr, compatStr));
     }
     @Override
     public int getRequiredPermissionLevel() {

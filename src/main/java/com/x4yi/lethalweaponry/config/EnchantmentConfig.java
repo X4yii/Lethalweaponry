@@ -13,7 +13,7 @@ public class EnchantmentConfig {
     public static Map<Integer, Float> soulHarvestChancePerLevel = new HashMap<>();
     public static float soulHarvestMinHeal = 0.10f;
     public static float soulHarvestMaxHeal = 0.25f;
-    public static int severanceMaxLevel = 2;
+    public static int severanceMaxLevel = 3;
     public static Map<Integer, Float> severanceDurationPerLevel = new HashMap<>();
     static {
         devolutionPointsPerLevel.put(1, 5);
@@ -27,6 +27,7 @@ public class EnchantmentConfig {
         soulHarvestChancePerLevel.put(3, 0.35f);
         severanceDurationPerLevel.put(1, 3.0f);
         severanceDurationPerLevel.put(2, 4.0f);
+        severanceDurationPerLevel.put(3, 5.0f);
     }
         public static JsonObject toJson() {
         JsonObject root = new JsonObject();
