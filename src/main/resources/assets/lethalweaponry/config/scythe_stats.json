@@ -11,7 +11,11 @@
         "essencePerHit": 6,
         "executeThreshold": 0.35,
         "slownessDurationTicks": 20,
-        "slownessLevel": 0
+        "slownessLevel": 0,
+        "knockbackMultiplier": 0.0,
+        "eDashDamageMultiplier": 2.0,
+        "eDashBleedLevel": 3,
+        "eDashInvulnerabilityTicks": 40
       }
     },
     "stone": {
@@ -25,7 +29,11 @@
         "essencePerHit": 6,
         "executeThreshold": 0.35,
         "slownessDurationTicks": 20,
-        "slownessLevel": 0
+        "slownessLevel": 0,
+        "knockbackMultiplier": 0.0,
+        "eDashDamageMultiplier": 2.0,
+        "eDashBleedLevel": 3,
+        "eDashInvulnerabilityTicks": 40
       }
     },
     "iron": {
@@ -39,7 +47,11 @@
         "essencePerHit": 10,
         "executeThreshold": 0.40,
         "slownessDurationTicks": 20,
-        "slownessLevel": 0
+        "slownessLevel": 0,
+        "knockbackMultiplier": 0.0,
+        "eDashDamageMultiplier": 2.0,
+        "eDashBleedLevel": 3,
+        "eDashInvulnerabilityTicks": 40
       }
     },
     "gold": {
@@ -53,7 +65,11 @@
         "essencePerHit": 12,
         "executeThreshold": 0.35,
         "slownessDurationTicks": 20,
-        "slownessLevel": 0
+        "slownessLevel": 0,
+        "knockbackMultiplier": 0.0,
+        "eDashDamageMultiplier": 2.0,
+        "eDashBleedLevel": 3,
+        "eDashInvulnerabilityTicks": 40
       }
     },
     "diamond": {
@@ -67,7 +83,11 @@
         "essencePerHit": 18,
         "executeThreshold": 0.45,
         "slownessDurationTicks": 20,
-        "slownessLevel": 0
+        "slownessLevel": 0,
+        "knockbackMultiplier": 0.0,
+        "eDashDamageMultiplier": 2.0,
+        "eDashBleedLevel": 3,
+        "eDashInvulnerabilityTicks": 40
       }
     }
   }

@@ -15,14 +15,14 @@ public class ClientConfig {
     public static boolean showGuideButton = true;
     public static boolean debugModeEnabled = false;
     public static String language = "es";
-    public static int hudChainBladeX = 25;
-    public static int hudChainBladeY = -15;
-    public static int hudBloodPactX = -25;
-    public static int hudBloodPactY = -15;
-    public static int hudWarHammerX = 50;
-    public static int hudWarHammerY = 50;
-    public static int hudScytheX = 0;
-    public static int hudScytheY = 50;
+    public static int hudChainBladeX = 14;
+    public static int hudChainBladeY = 5;
+    public static int hudBloodPactX = -151;
+    public static int hudBloodPactY = 108;
+    public static int hudWarHammerX = 208;
+    public static int hudWarHammerY = 119;
+    public static int hudScytheX = -4;
+    public static int hudScytheY = 80;
     public static JsonObject toJson() {
         JsonObject root = new JsonObject();
         root.addProperty("configVersion", com.x4yi.lethalweaponry.LethalWeaponry.VERSION);

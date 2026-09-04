@@ -16,7 +16,8 @@ public class CompatWarningOverlay extends GuiBaseScreen {
     private String currentLanguage = "en";
     private GuiButton btnOk;
     private GuiButton btnExit;
-    private String markdownText = "";
+    private GuiMarkdown markdownPanel;
+    private java.util.List<String> contentLines = new java.util.ArrayList<>();
     public CompatWarningOverlay(GuiScreen parent) {
         super(parent, "LethalWeaponry Compat");
     }
@@ -28,49 +29,89 @@ public class CompatWarningOverlay extends GuiBaseScreen {
             currentLanguage = mc.getLanguageManager().getCurrentLanguage().getLanguageCode().startsWith("es") ? "es" : "en";
             ClientConfig.language = currentLanguage;
         }
-        buildMarkdownText();
-        int maxW = 380 - 24;
-        GuiMarkdown markdownPanel = new GuiMarkdown(width / 2 - 380 / 2 + 10, height / 2 - 200 / 2 + 34, maxW, markdownText);
-        addComponent(markdownPanel);
+        contentLines.clear();
+        contentLines.addAll(buildMarkdownLines());
         int boxW = 380;
         int boxH = 200;
         int x1 = width / 2 - boxW / 2;
-        int y1 = height / 2 - boxH / 2;
+        int y1 = height / 2 - boxH / 2 + 10;
+        
+        com.x4yi.x4ui.client.gui.component.GuiPanel windowPanel = new com.x4yi.x4ui.client.gui.component.GuiPanel(x1, y1, boxW, boxH) {
+            @Override
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
+                int absX = getAbsoluteX();
+                int absY = getAbsoluteY();
+                drawRect(absX - 2, absY - 2, absX + width + 2, absY + height + 2, 0x55000000);
+                drawRect(absX, absY, absX + width, absY + height, 0xFF0B0B0D);
+                drawRect(absX, absY, absX + width, absY + 24, 0xFF08080A);
+                drawRect(absX, absY + 23, absX + width, absY + 24, 0xFF222228);
+                String title = currentLanguage.equals("es") ? "Aviso de Compatibilidad" : "Compatibility Notice";
+                drawString(title, absX + 8, absY + 8, 0xFFFFFFFF);
+            }
+        };
+        addComponent(windowPanel);
+        
+        int maxW = boxW - 24;
+        String fullText = String.join("\n", contentLines);
+        markdownPanel = new GuiMarkdown(10, 34, maxW, fullText);
+        windowPanel.addChild(markdownPanel);
         int x2 = x1 + boxW;
         int y2 = y1 + boxH;
-        int btnY1 = y2 - 34;
+        int btnY1 = boxH - 34;
         int btnH = 24;
         String hideText = currentLanguage.equals("es") ? "No volver a mostrar" : "Don't show again";
         String okText = currentLanguage.equals("es") ? "Aceptar" : "OK";
-        btnOk = new GuiButton(x2 - 212, btnY1, 128, btnH, hideText, () -> {
+        btnOk = new GuiButton(boxW - 212, btnY1, 128, btnH, hideText, () -> {
             ClientConfig.showCompatWarning = false;
             ConfigManager.save();
             closeScreen();
         });
-        btnOk.setBgColor(0xFF16161E);
-        btnOk.setHoverBgColor(0xFFE53935);
-        btnExit = new GuiButton(x2 - 78, btnY1, 68, btnH, okText, this::closeScreen);
-        btnExit.setBgColor(0xFF16161E);
-        btnExit.setHoverBgColor(0xFF00C853);
-        addComponent(btnOk);
-        addComponent(btnExit);
+        btnExit = new GuiButton(boxW - 78, btnY1, 68, btnH, okText, this::closeScreen);
+        windowPanel.addChild(btnOk);
+        windowPanel.addChild(btnExit);
+        
+        com.x4yi.x4ui.client.gui.component.GuiComponent flagSelector = new com.x4yi.x4ui.client.gui.component.GuiComponent(x1 + 10, y2 + 4, 52, 16) {
+            @Override
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
+                boolean hovered = isMouseOver(mouseX, mouseY);
+                ResourceLocation flagTex = currentLanguage.equals("es") ? FLAG_ES : FLAG_US;
+                String langLabel = currentLanguage.equals("es") ? "ES" : "EN";
+                
+                com.x4yi.x4ui.client.gui.component.GuiImage flagImg = new com.x4yi.x4ui.client.gui.component.GuiImage(getAbsoluteX(), getAbsoluteY(), 22, 16);
+                flagImg.setResource(flagTex);
+                flagImg.render(mouseX, mouseY, partialTicks);
+                
+                drawString(langLabel, getAbsoluteX() + 26, getAbsoluteY() + 4, hovered ? 0xFFFFFFFF : 0xFF888892);
+            }
+            
+            @Override
+            public boolean onMouseClick(int mouseX, int mouseY, int mouseButton) {
+                if (isMouseOver(mouseX, mouseY)) {
+                    toggleLanguage();
+                    return true;
+                }
+                return false;
+            }
+        };
+        addComponent(flagSelector);
+
     }
-    private void buildMarkdownText() {
-        StringBuilder sb = new StringBuilder();
+    private java.util.List<String> buildMarkdownLines() {
+        java.util.List<String> lines = new java.util.ArrayList<>();
         if (currentLanguage.equals("es")) {
-            sb.append("# Compatibilidad de Mods\n\n");
+            lines.add("# Compatibilidad de Mods\n");
         } else {
-            sb.append("# Mod Compatibility\n\n");
+            lines.add("# Mod Compatibility\n");
         }
         if (Loader.isModLoaded("bettercombatmod")) {
-            sb.append(String.join("\n", loadLocalizedLines(currentLanguage, "/assets/lethalweaponry/compat/bettercombatmod.md")));
-            sb.append("\n\n");
+            lines.addAll(loadLocalizedLines(currentLanguage, "/assets/lethalweaponry/compat/bettercombatmod.md"));
+            lines.add("");
         }
         if (Loader.isModLoaded("srparasites")) {
-            sb.append(String.join("\n", loadLocalizedLines(currentLanguage, "/assets/lethalweaponry/compat/srparasites.md")));
-            sb.append("\n\n");
+            lines.addAll(loadLocalizedLines(currentLanguage, "/assets/lethalweaponry/compat/srparasites.md"));
+            lines.add("");
         }
-        markdownText = sb.toString();
+        return lines;
     }
     private java.util.List<String> loadLocalizedLines(String lang, String path) {
         java.util.List<String> lines = new java.util.ArrayList<>();
@@ -115,29 +156,7 @@ public class CompatWarningOverlay extends GuiBaseScreen {
         }
         drawRect(0, 0, width, height, 0x88000000);
         updateAnimation();
-        int boxW = 380;
-        int boxH = 200;
-        int x1 = width / 2 - boxW / 2;
-        int y1 = height / 2 - boxH / 2 + 10;
-        int x2 = x1 + boxW;
-        int y2 = y1 + boxH;
-        drawRect(x1 - 2, y1 - 2, x2 + 2, y2 + 2, 0x55000000);
-        drawRect(x1, y1, x2, y2, 0xFF0B0B0D);
-        drawRect(x1, y1, x2, y1 + 24, 0xFF08080A);
-        drawRect(x1, y1 + 23, x2, y1 + 24, 0xFF222228);
-        String title = currentLanguage.equals("es") ? "Aviso de Compatibilidad" : "Compatibility Notice";
-        fontRenderer.drawString(title, x1 + 8, y1 + 8, 0xFFFFFFFF);
         super.drawScreen(mouseX, mouseY, partialTicks);
-        int flagX = x1 + 10;
-        int flagY = y2 + 4;
-        int flagSize = 16;
-        boolean flagHovered = mouseX >= flagX && mouseX <= flagX + 22 && mouseY >= flagY && mouseY <= flagY + flagSize;
-        ResourceLocation flagTex = currentLanguage.equals("es") ? FLAG_ES : FLAG_US;
-        mc.getTextureManager().bindTexture(flagTex);
-        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        drawModalRectWithCustomSizedTexture(flagX, flagY, 0, 0, 22, flagSize, 32, 22);
-        String langLabel = currentLanguage.equals("es") ? "ES" : "EN";
-        fontRenderer.drawString(langLabel, flagX + 26, flagY + 4, flagHovered ? 0xFFFFFFFF : 0xFF888892);
     }
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
@@ -148,11 +167,10 @@ public class CompatWarningOverlay extends GuiBaseScreen {
         int y1 = height / 2 - boxH / 2 + 10;
         int x2 = x1 + boxW;
         int y2 = y1 + boxH;
+        
         int flagX = x1 + 10;
         int flagY = y2 + 4;
-        int flagSize = 16;
-        if (mouseX >= flagX && mouseX <= flagX + 22 + 30 && mouseY >= flagY && mouseY <= flagY + flagSize) {
-            toggleLanguage();
+        if (mouseX >= flagX && mouseX <= flagX + 52 && mouseY >= flagY && mouseY <= flagY + 16) {
             return;
         }
         if (!isWithin(mouseX, mouseY, x1, y1, x2, y2)) {
@@ -175,8 +193,14 @@ public class CompatWarningOverlay extends GuiBaseScreen {
         currentLanguage = currentLanguage.equals("es") ? "en" : "es";
         ClientConfig.language = currentLanguage;
         ConfigManager.save();
-        buildMarkdownText();
-        initComponents();
+        contentLines.clear();
+        contentLines.addAll(buildMarkdownLines());
+        String fullText = String.join("\n", contentLines);
+        if (markdownPanel != null) {
+            markdownPanel.setText(fullText);
+        }
+        btnOk.setText(currentLanguage.equals("es") ? "No volver a mostrar" : "Don't show again");
+        btnExit.setText(currentLanguage.equals("es") ? "Aceptar" : "OK");
     }
     private boolean isWithin(int mouseX, int mouseY, int x1, int y1, int x2, int y2) {
         return mouseX >= x1 && mouseX <= x2 && mouseY >= y1 && mouseY <= y2;

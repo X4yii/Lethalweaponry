@@ -2,7 +2,7 @@ package com.x4yi.lethalweaponry.effects;
 import com.x4yi.lethalweaponry.config.BleedingConfig;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
-public class BleedingEffect {
+public class BleedingEffect implements IEffect<EntityLivingBase> {
     private int level;
     private int ticksUntilDecay;
     private int ticksUntilDamage;

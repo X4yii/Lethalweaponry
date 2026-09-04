@@ -24,6 +24,14 @@ public class ScytheItem extends ItemScytheBase {
         setCreativeTab(ModCreativeTabs.HAMMERS_UNBOUND);
     }
     @Override
+    public boolean onEntitySwing(EntityLivingBase entityLiving, net.minecraft.item.ItemStack stack) {
+        if (entityLiving.world.isRemote && entityLiving instanceof EntityPlayer) {
+            boolean isOffhand = entityLiving.getHeldItemOffhand() == stack;
+            com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToServer(new com.x4yi.lethalweaponry.network.PacketHitSlash(isOffhand));
+        }
+        return super.onEntitySwing(entityLiving, stack);
+    }
+    @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
         ScytheConfig.ScytheMaterialEntry entry = ScytheConfig.getMaterial(materialName);
         if (entry != null) {
@@ -54,14 +62,22 @@ public class ScytheItem extends ItemScytheBase {
                     if (target != player && !target.isDead) {
                         float maxHp = target.getMaxHealth();
                         float currentHp = target.getHealth();
-                        if (currentHp / maxHp <= entry.scythe.executeThreshold) {
+                        float threshold = entry.scythe.executeThreshold;
+                        if (com.x4yi.lethalweaponry.init.ModPotions.SEVERED != null && target.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.SEVERED)) {
+                            threshold += 0.20f;
+                        }
+                        if (currentHp / maxHp <= threshold) {
                             target.attackEntityFrom(DamageSource.causePlayerDamage(player).setDamageBypassesArmor().setDamageIsAbsolute(), maxHp * 10);
                             if (world instanceof net.minecraft.world.WorldServer) {
                                 ((net.minecraft.world.WorldServer) world).spawnParticle(net.minecraft.util.EnumParticleTypes.SWEEP_ATTACK, target.posX, target.posY + target.height / 2, target.posZ, 5, 0.5, 0.5, 0.5, 0);
                                 ((net.minecraft.world.WorldServer) world).spawnParticle(net.minecraft.util.EnumParticleTypes.REDSTONE, target.posX, target.posY + target.height / 2, target.posZ, 20, 0.5, 0.5, 0.5, 0);
                             }
-                            player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 40, 4));
-                            player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 60, 1));
+                            if (player.hasCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null)) {
+                                com.x4yi.lethalweaponry.capability.ICombatStateCapability cap = player.getCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null);
+                                if (cap != null) {
+                                    cap.setInvulnerabilityTicks(entry.scythe.eDashInvulnerabilityTicks);
+                                }
+                            }
                         } else {
                             target.attackEntityFrom(DamageSource.causePlayerDamage(player), getAttackDamage() * entry.scythe.eDashDamageMultiplier);
                             applyBleedingDash(target, entry.scythe.eDashBleedLevel);
@@ -81,15 +97,60 @@ public class ScytheItem extends ItemScytheBase {
             if (cap != null) {
                 BleedingConfig dashBleeding = new BleedingConfig(bleedLevel, bleedLevel, 2.0f, 20, 200);
                 cap.getBleedingEffect().apply(target, dashBleeding);
-                com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBleedingEntities.add(target);
             }
         }
     }
+
     @Override
-    public boolean onEntitySwing(EntityLivingBase entityLiving, ItemStack stack) {
-        if (!entityLiving.world.isRemote && entityLiving instanceof EntityPlayer) {
-            EntityPlayer player = (EntityPlayer) entityLiving;
+    public void onLivingDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        if (!event.getEntityLiving().world.isRemote && event.getSource().getTrueSource() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
+            net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
+            if (!stack.isEmpty() && stack.getItem() == this && !event.getSource().isProjectile()) {
+                com.x4yi.lethalweaponry.config.ScytheConfig.ScytheMaterialEntry entry = com.x4yi.lethalweaponry.config.ScytheConfig.getMaterial(this.getMaterialName());
+                if (entry != null && com.x4yi.lethalweaponry.config.ServerConfig.scytheEnableEssence) {
+                    com.x4yi.lethalweaponry.entity.EntityEssenceOrb orb = new com.x4yi.lethalweaponry.entity.EntityEssenceOrb(
+                            player.world,
+                            event.getEntityLiving().posX,
+                            event.getEntityLiving().posY + event.getEntityLiving().height / 2.0,
+                            event.getEntityLiving().posZ,
+                            entry.scythe.essencePerHit * 3
+                    );
+                    player.world.spawnEntity(orb);
+                }
+            }
         }
-        return super.onEntitySwing(entityLiving, stack);
+    }
+
+    @Override
+    public void onLivingKnockBack(net.minecraftforge.event.entity.living.LivingKnockBackEvent event) {
+        if (event.getAttacker() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getAttacker();
+            net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
+            if (!stack.isEmpty() && stack.getItem() == this) {
+                com.x4yi.lethalweaponry.config.ScytheConfig.ScytheMaterialEntry entry = com.x4yi.lethalweaponry.config.ScytheConfig.getMaterial(this.getMaterialName());
+                float mult = entry != null ? entry.scythe.knockbackMultiplier : 0.0f;
+                mult *= com.x4yi.lethalweaponry.config.ServerConfig.scytheKnockbackMultiplier;
+                if (mult <= 0.001f) {
+                    event.setCanceled(true);
+                } else {
+                    event.setStrength(event.getStrength() * mult);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onLivingHurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+        if (event.getSource().getTrueSource() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
+            net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
+            if (!stack.isEmpty() && stack.getItem() == this) {
+                float expectedSweep = 1.0F + net.minecraft.enchantment.EnchantmentHelper.getSweepingDamageRatio(player) * (float)player.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
+                if (Math.abs(event.getAmount() - expectedSweep) < 0.1F) {
+                    event.setCanceled(true);
+                }
+            }
+        }
     }
 }

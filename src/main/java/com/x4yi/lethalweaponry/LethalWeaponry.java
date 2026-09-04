@@ -23,6 +23,7 @@ public class LethalWeaponry {
     public static CommonProxy proxy;
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        com.x4yi.lethalweaponry.compat.CompatManager.init();
         ModCapabilities.register();
         com.x4yi.lethalweaponry.init.ModEntities.registerEntities();
         ConfigManager.init(event);
@@ -37,7 +38,6 @@ public class LethalWeaponry {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         proxy.init(event);
-        MinecraftForge.EVENT_BUS.register(new com.x4yi.lethalweaponry.event.handler.WarHammerCombatHandler());
     }
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {

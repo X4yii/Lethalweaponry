@@ -15,9 +15,8 @@ public class GuiConfigScreen extends GuiBaseScreen {
     private GuiScrollPanel contentScroll;
     private float savedScrollY = 0;
     private float savedTargetScrollY = 0;
-    public String hoveredTooltip = null;
     private boolean resetConfirm = false;
-    private net.minecraft.client.gui.GuiTextField searchBox;
+    private com.x4yi.x4ui.client.gui.component.GuiTextInput searchBox;
     private boolean pendingStructureChange = false;
     private String searchQuery = "";
     private java.util.Map<String, Float> subSectionHeights = new java.util.HashMap<>();
@@ -35,6 +34,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
     }
     @Override
     protected void initComponents() {
+        boolean searchWasFocused = searchBox != null && searchBox.isFocused();
         components.clear();
         if (rootPanel != null) rootPanel.clearChildren();
         int scale = mc.gameSettings.guiScale;
@@ -58,7 +58,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
         int panelHeight = totalHeight - headerHeight - footerHeight;
         GuiPanel windowPanel = new GuiPanel(startX, startY, totalWidth, totalHeight) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
                 drawRect(absX - 2, absY - 2, absX + width + 2, absY + height + 2, 0x55000000);
@@ -75,16 +75,12 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 int searchW = 100;
                 int searchX = absX + width - searchW - 24;
                 drawRect(searchX - 2, absY + 2, searchX + searchW + 2, absY + 20, 0xFF14141A);
-                drawRect(searchX - 2, absY + 19, searchX + searchW + 2, absY + 20, 0xFF30303D);
-                if (searchBox != null && searchBox.getText().isEmpty() && !searchBox.isFocused()) {
-                    drawString("Search...", searchX + 2, absY + 6, 0xFF60606B);
                 }
-            }
         };
         rootPanel.addChild(windowPanel);
         GuiButton closeBtn = new GuiButton(totalWidth - 18, 4, 12, 12, "x", () -> closeScreen()) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 int textColor = isMouseOver(mouseX, mouseY) ? 0xFFFF3D00 : 0xFF888892;
                 drawString(getText(), getAbsoluteX() + 4, getAbsoluteY() + 2, textColor);
             }
@@ -93,7 +89,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
         int saveY = totalHeight - footerHeight + 4;
         GuiButton saveBtn = new GuiButton(8, saveY, 100, 18, net.minecraft.client.resources.I18n.format("gui.lethalweaponry.save_close"), () -> saveAndClose()) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
@@ -105,7 +101,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
         windowPanel.addChild(saveBtn);
         GuiButton cancelBtn = new GuiButton(115, saveY, 70, 18, net.minecraft.client.resources.I18n.format("gui.lethalweaponry.cancel"), () -> closeScreen()) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
@@ -124,11 +120,13 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 ConfigManager.resetAll();
                 resetConfirm = false;
                 ConfigSection.buildSections();
-                initComponents();
+                savedScrollY = 0;
+                savedTargetScrollY = 0;
+                buildContent();
             }
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 String display = resetConfirm ? "Are you sure?" : getText();
                 int absX = getAbsoluteX();
@@ -139,35 +137,47 @@ public class GuiConfigScreen extends GuiBaseScreen {
             }
         };
         windowPanel.addChild(resetBtn);
-        boolean searchWasFocused = false;
-        if (searchBox != null) searchWasFocused = searchBox.isFocused();
         int searchW = 100;
         int searchX = startX + totalWidth - searchW - 24;
-        searchBox = new net.minecraft.client.gui.GuiTextField(0, mc.fontRenderer, searchX, startY + 4, searchW, 14);
-        searchBox.setMaxStringLength(30);
-        searchBox.setEnableBackgroundDrawing(false);
-        searchBox.setTextColor(0xFFFFFFFF);
+        searchBox = new com.x4yi.x4ui.client.gui.component.GuiTextInput(searchX - startX, 4, searchW, 14) {
+            @Override
+            public boolean onKeyPress(char typedChar, int keyCode) {
+                boolean result = super.onKeyPress(typedChar, keyCode);
+                if (result && !this.getText().equals(searchQuery)) {
+                    searchQuery = this.getText();
+                    savedScrollY = 0;
+                    savedTargetScrollY = 0;
+                    buildContent();
+                }
+                return result;
+            }
+        };
+        searchBox.setPlaceholder("Search...");
+        searchBox.setMaxLength(30);
         searchBox.setText(searchQuery);
-        searchBox.setFocused(searchWasFocused);
+        windowPanel.addChild(searchBox);
+        if (searchWasFocused) {
+            searchBox.requestFocus();
+        }
         GuiPanel sidebarPanel = new GuiPanel(0, headerHeight + 6, sidebarWidth, totalHeight - headerHeight - footerHeight - 6);
         sidebarPanel.setFlexDirection(FlexDirection.VERTICAL);
         sidebarPanel.setGap(2);
         windowPanel.addChild(sidebarPanel);
         for (ConfigSection.Section section : ConfigSection.Section.values()) {
-            boolean active = section == currentSection;
             GuiButton tabBtn = new GuiButton(0, 0, sidebarWidth, 22, net.minecraft.client.resources.I18n.format("gui.lethalweaponry.section." + section.name().toLowerCase()), () -> {
                 playClickSound();
                 currentSection = section;
                 expandedSubSections.clear();
                 savedScrollY = 0;
                 savedTargetScrollY = 0;
-                initComponents();
+                buildContent();
             }) {
                 @Override
-                protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                     int absX = getAbsoluteX();
                     int absY = getAbsoluteY();
                     boolean hovered = isMouseOver(mouseX, mouseY);
+                    boolean active = (section == currentSection);
                     if (active) {
                         drawRect(absX, absY, absX + width - 1, absY + height, 0xFF18181F);
                         drawRect(absX, absY, absX + 2, absY + height, 0xFF00C853);
@@ -185,7 +195,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
         int sidebarAreaHeight = totalHeight - headerHeight - footerHeight;
         GuiButton guideBtn = new GuiButton(8, headerHeight + sidebarAreaHeight - 68, sidebarWidth - 16, 18, "Guide", () -> { playClickSound(); mc.displayGuiScreen(new GuiGuideScreen(parentScreen)); }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
@@ -197,7 +207,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
         windowPanel.addChild(guideBtn);
         GuiButton changeBtn = new GuiButton(8, headerHeight + sidebarAreaHeight - 46, sidebarWidth - 16, 18, net.minecraft.client.resources.I18n.format("gui.lethalweaponry.changelog"), () -> { playClickSound(); mc.displayGuiScreen(new GuiChangelogScreen(parentScreen)); }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
@@ -209,7 +219,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
         windowPanel.addChild(changeBtn);
         GuiButton hudEditorBtn = new GuiButton(8, headerHeight + sidebarAreaHeight - 24, sidebarWidth - 16, 18, "HUD Editor", () -> { playClickSound(); mc.displayGuiScreen(new GuiHUDEditor()); }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
@@ -224,7 +234,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
             ClientConfig.debugModeEnabled = !ClientConfig.debugModeEnabled;
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 if (!org.lwjgl.input.Keyboard.isKeyDown(org.lwjgl.input.Keyboard.KEY_RCONTROL)) return;
                 setText("Modo Debug: " + (ClientConfig.debugModeEnabled ? "ON" : "OFF"));
                 boolean hovered = isMouseOver(mouseX, mouseY);
@@ -235,31 +245,38 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 drawString(getText(), absX + (width - mc.fontRenderer.getStringWidth(getText())) / 2, absY + 5, hovered ? 0xFFFFFFFF : (ClientConfig.debugModeEnabled ? 0xFF00C853 : 0xFFFF3D00));
             }
             @Override
-            public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+            public boolean onMouseClick(int mouseX, int mouseY, int mouseButton) {
                 if (!org.lwjgl.input.Keyboard.isKeyDown(org.lwjgl.input.Keyboard.KEY_RCONTROL)) return false;
-                return super.mouseClicked(mouseX, mouseY, mouseButton);
+                return super.onMouseClick(mouseX, mouseY, mouseButton);
             }
         };
         rootPanel.addChild(debugBtn);
         contentScroll = new GuiScrollPanel(sidebarWidth, headerHeight, panelWidth, panelHeight) {
             @Override
-            public void drawComponent(int mouseX, int mouseY, float partialTicks) {
+            public void render(int mouseX, int mouseY, float partialTicks) {
                 if (!isMouseOver(mouseX, mouseY)) {
-                    super.drawComponent(-1, -1, partialTicks);
+                    super.render(-1, -1, partialTicks);
                 } else {
-                    super.drawComponent(mouseX, mouseY, partialTicks);
+                    super.render(mouseX, mouseY, partialTicks);
                 }
             }
             @Override
-            public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+            public boolean onMouseClick(int mouseX, int mouseY, int mouseButton) {
                 if (!isMouseOver(mouseX, mouseY)) return false;
-                return super.mouseClicked(mouseX, mouseY, mouseButton);
+                return super.onMouseClick(mouseX, mouseY, mouseButton);
             }
         };
+        contentScroll.getContentPanel().setGap(2);
+        windowPanel.addChild(contentScroll);
+        buildContent();
+    }
+
+    private void buildContent() {
+        if (contentScroll == null) return;
+        contentScroll.clearChildren();
         contentScroll.setScrollY(savedScrollY);
         contentScroll.setTargetScrollY(savedTargetScrollY);
-        windowPanel.addChild(contentScroll);
-        contentScroll.getContentPanel().setGap(2);
+        int panelWidth = contentScroll.getWidth();
         for (ConfigSection.SubSection sub : ConfigSection.getSubSections(currentSection)) {
             boolean hasMatchingFields = false;
             String query = searchQuery.toLowerCase().trim();
@@ -277,7 +294,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 boolean expanded = expandedSubSections.contains(sub.getId());
                 GuiPanel subHeader = new GuiPanel(0, 0, panelWidth, 20) {
                     @Override
-                    protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                    protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                         boolean hovered = isMouseOver(mouseX, mouseY);
                         int absX = getAbsoluteX();
                         int absY = getAbsoluteY();
@@ -289,8 +306,8 @@ public class GuiConfigScreen extends GuiBaseScreen {
                         drawString(sub.getDisplayName(), absX + 24, absY + 6, 0xFFFFFFFF);
                     }
                     @Override
-                    public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
-                        if (super.mouseClicked(mouseX, mouseY, mouseButton)) return true;
+                    public boolean onMouseClick(int mouseX, int mouseY, int mouseButton) {
+                        if (super.onMouseClick(mouseX, mouseY, mouseButton)) return true;
                         if (mouseButton == 0 && isMouseOver(mouseX, mouseY) && mouseX >= getAbsoluteX() + 4 && mouseX <= getAbsoluteX() + width - 15) {
                             playClickSound();
                             if (expandedSubSections.contains(sub.getId())) expandedSubSections.remove(sub.getId());
@@ -309,10 +326,10 @@ public class GuiConfigScreen extends GuiBaseScreen {
                         GuiConfigScreen.this.savedScrollY = contentScroll.getScrollY();
                         GuiConfigScreen.this.savedTargetScrollY = contentScroll.getTargetScrollY();
                     }
-                    initComponents();
+                    buildContent();
                 }) {
                     @Override
-                    protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                    protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                         boolean hovered = isMouseOver(mouseX, mouseY);
                         int absX = getAbsoluteX();
                         int absY = getAbsoluteY();
@@ -324,8 +341,8 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 contentScroll.addChild(subHeader);
                 GuiPanel fieldsWrapper = new GuiPanel(0, 0, panelWidth, 0) {
                     @Override
-                    public void update() {
-                        super.update();
+                    public void tick(float deltaTime) {
+                        super.tick(deltaTime);
                         boolean isExpanded = expandedSubSections.contains(sub.getId());
                         int totalH = 0;
                         for (com.x4yi.x4ui.client.gui.component.GuiComponent child : children) {
@@ -335,35 +352,28 @@ public class GuiConfigScreen extends GuiBaseScreen {
                         targetSubSectionHeights.put(sub.getId(), (float)totalH);
                         float target = isExpanded ? totalH : 0;
                         float current = subSectionHeights.getOrDefault(sub.getId(), target);
-                        if (Math.abs(current - target) > 0.5f) {
-                            current += (target - current) * 0.2f;
-                        } else {
+                        current = current + (target - current) * 15f * com.x4yi.x4ui.client.gui.base.GuiBaseScreen.deltaTime;
+                        if (Math.abs(current - target) < 0.5f) {
                             current = target;
                         }
                         subSectionHeights.put(sub.getId(), current);
                         this.setHeight(Math.round(current));
                     }
                     @Override
-                    public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+                    public boolean onMouseClick(int mouseX, int mouseY, int mouseButton) {
                         if (this.getHeight() <= 0) return false;
                         int absY = getAbsoluteY();
                         if (mouseY < absY || mouseY > absY + this.getHeight()) return false;
-                        return super.mouseClicked(mouseX, mouseY, mouseButton);
+                        return super.onMouseClick(mouseX, mouseY, mouseButton);
                     }
                     @Override
-                    public boolean mouseReleased(int mouseX, int mouseY, int state) {
+                    public boolean onMouseRelease(int mouseX, int mouseY, int state) {
                         if (this.getHeight() <= 0) return false;
-                        return super.mouseReleased(mouseX, mouseY, state);
+                        return super.onMouseRelease(mouseX, mouseY, state);
                     }
                     @Override
-                    public void drawComponent(int mouseX, int mouseY, float partialTicks) {
+                    public void render(int mouseX, int mouseY, float partialTicks) {
                         if (this.getHeight() <= 0) return;
-                        java.nio.IntBuffer box = org.lwjgl.BufferUtils.createIntBuffer(16);
-                        org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL11.GL_SCISSOR_BOX, box);
-                        int px = box.get(0);
-                        int py = box.get(1);
-                        int pw = box.get(2);
-                        int ph = box.get(3);
                         int scaleFactor = com.x4yi.x4ui.client.gui.base.GuiBaseScreen.currentScaleFactor;
                         int absX = getAbsoluteX();
                         int absY = getAbsoluteY();
@@ -371,15 +381,9 @@ public class GuiConfigScreen extends GuiBaseScreen {
                         int sy = mc.displayHeight - (absY + getHeight()) * scaleFactor;
                         int sw = getWidth() * scaleFactor;
                         int sh = getHeight() * scaleFactor;
-                        int nx = Math.max(px, sx);
-                        int ny = Math.max(py, sy);
-                        int nw = Math.min(px + pw, sx + sw) - nx;
-                        int nh = Math.min(py + ph, sy + sh) - ny;
-                        if (nw > 0 && nh > 0) {
-                            org.lwjgl.opengl.GL11.glScissor(nx, ny, nw, nh);
-                            super.drawComponent(mouseX, mouseY, partialTicks);
-                        }
-                        org.lwjgl.opengl.GL11.glScissor(px, py, pw, ph);
+                        com.x4yi.x4ui.client.gui.utils.ScissorHelper.pushScissor(sx, sy, sw, sh);
+                        super.render(mouseX, mouseY, partialTicks);
+                        com.x4yi.x4ui.client.gui.utils.ScissorHelper.popScissor();
                     }
                 };
                 fieldsWrapper.setFlexDirection(FlexDirection.VERTICAL);
@@ -393,7 +397,7 @@ public class GuiConfigScreen extends GuiBaseScreen {
             } else {
                 GuiPanel flatHeader = new GuiPanel(0, 0, panelWidth, 14) {
                     @Override
-                    protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                    protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                         int absX = getAbsoluteX();
                         int absY = getAbsoluteY();
                         drawRect(absX + 16, absY + 6, absX + width - 16, absY + 7, 0xFF222228);
@@ -422,10 +426,10 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 GuiConfigScreen.this.savedScrollY = contentScroll.getScrollY();
                 GuiConfigScreen.this.savedTargetScrollY = contentScroll.getTargetScrollY();
             }
-            initComponents();
+            buildContent();
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
@@ -441,8 +445,6 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 playClickSound();
                 field.getAction().run();
             });
-            actBtn.setBgColor(0xFF16161E);
-            actBtn.setHoverBgColor(0xFF2E7D32);
             fieldRow.addChild(actBtn);
         }
         String displayLabel = field.getLabel();
@@ -455,21 +457,10 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 field.setBoolValue(val);
             }) {
                 @Override
-                protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                     int absX = getAbsoluteX();
                     int absY = getAbsoluteY();
                     boolean hovered = isMouseOver(mouseX, mouseY);
-                    if (hovered) {
-                        String t = "";
-                        if (field.getTooltip() != null && !field.getTooltip().isEmpty()) {
-                            t = net.minecraft.client.resources.I18n.format(field.getTooltip());
-                        }
-                        if (field.getRestartReq() != ConfigSection.ConfigField.RequiresRestart.NONE) {
-                            if (!t.isEmpty()) t += "\n\n";
-                            t += net.minecraft.util.text.TextFormatting.RED + net.minecraft.client.resources.I18n.format(field.getRestartReq().getLangKey());
-                        }
-                        if (!t.isEmpty()) GuiConfigScreen.this.hoveredTooltip = t;
-                    }
                     drawString(label, absX, absY + 2, hovered ? 0xFFFFFFFF : 0xFFB0B0BB);
                     int badgeW = 24;
                     int badgeX = absX + width - badgeW;
@@ -478,62 +469,39 @@ public class GuiConfigScreen extends GuiBaseScreen {
                         drawString("ON", badgeX + 6, absY + 2, 0xFFFFFFFF);
                     } else {
                         drawRect(badgeX, absY, badgeX + badgeW, absY + height, 0xFF424248);
-                        drawString("OFF", badgeX + 4, absY + 2, 0xFFA0A0A5);
+                        drawString("OFF", badgeX + 4, absY + 2, 0xFFFFFFFF);
                     }
                 }
             };
+            String t = "";
+            if (field.getTooltip() != null && !field.getTooltip().isEmpty()) {
+                t = net.minecraft.client.resources.I18n.format(field.getTooltip());
+            }
+            if (field.getRestartReq() != ConfigSection.ConfigField.RequiresRestart.NONE) {
+                if (!t.isEmpty()) t += "\n\n";
+                t += net.minecraft.util.text.TextFormatting.RED + net.minecraft.client.resources.I18n.format(field.getRestartReq().getLangKey());
+            }
+            if (!t.isEmpty()) toggle.setTooltip(t);
             fieldRow.addChild(toggle);
         } else {
             GuiSlider slider = new GuiSlider(24, 2, panelWidth - 45, 16, displayLabel, field.getMinValue(), field.getMaxValue(), field.getFloatValue(), field.getType() == ConfigSection.ConfigField.Type.INT, (val) -> {
                 field.setFloatValue(val);
-            }) {
-                @Override
-                protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
-                    super.drawSelf(mouseX, mouseY, partialTicks);
-                    if (isMouseOver(mouseX, mouseY)) {
-                        String t = "";
-                        if (field.getTooltip() != null && !field.getTooltip().isEmpty()) {
-                            t = net.minecraft.client.resources.I18n.format(field.getTooltip());
-                        }
-                        if (field.getRestartReq() != ConfigSection.ConfigField.RequiresRestart.NONE) {
-                            if (!t.isEmpty()) t += "\n\n";
-                            t += net.minecraft.util.text.TextFormatting.RED + net.minecraft.client.resources.I18n.format(field.getRestartReq().getLangKey());
-                        }
-                        if (!t.isEmpty()) GuiConfigScreen.this.hoveredTooltip = t;
-                    }
-                }
-            };
+            });
+            String t = "";
+            if (field.getTooltip() != null && !field.getTooltip().isEmpty()) {
+                t = net.minecraft.client.resources.I18n.format(field.getTooltip());
+            }
+            if (field.getRestartReq() != ConfigSection.ConfigField.RequiresRestart.NONE) {
+                if (!t.isEmpty()) t += "\n\n";
+                t += net.minecraft.util.text.TextFormatting.RED + net.minecraft.client.resources.I18n.format(field.getRestartReq().getLangKey());
+            }
+            if (!t.isEmpty()) slider.setTooltip(t);
             fieldRow.addChild(slider);
         }
         return fieldRow;
     }
-    private void drawBorder(int left, int top, int right, int bottom, int color) {
-        drawRect(left, top, right, top + 1, color);
-        drawRect(left, bottom - 1, right, bottom, color);
-        drawRect(left, top + 1, left + 1, bottom - 1, color);
-        drawRect(right - 1, top + 1, right, bottom - 1, color);
-    }
-    @Override
-    protected void keyTyped(char typedChar, int keyCode) throws java.io.IOException {
-        if (searchBox != null && searchBox.isFocused()) {
-            searchBox.textboxKeyTyped(typedChar, keyCode);
-            if (!searchBox.getText().equals(searchQuery)) {
-                searchQuery = searchBox.getText();
-                savedScrollY = 0;
-                savedTargetScrollY = 0;
-                initComponents();
-            }
-            return;
-        }
-        super.keyTyped(typedChar, keyCode);
-    }
-    @Override
-    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws java.io.IOException {
-        super.mouseClicked(mouseX, mouseY, mouseButton);
-        if (searchBox != null) {
-            searchBox.mouseClicked(mouseX, mouseY, mouseButton);
-        }
-    }
+
+
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         if (this.pendingStructureChange && !org.lwjgl.input.Mouse.isButtonDown(0)) {
@@ -543,9 +511,8 @@ public class GuiConfigScreen extends GuiBaseScreen {
                 this.savedScrollY = contentScroll.getScrollY();
                 this.savedTargetScrollY = contentScroll.getTargetScrollY();
             }
-            initComponents();
+            buildContent();
         }
-        this.hoveredTooltip = null;
         drawDefaultBackground();
         updateAnimation();
         GlStateManager.pushMatrix();
@@ -556,30 +523,8 @@ public class GuiConfigScreen extends GuiBaseScreen {
             GlStateManager.translate(-width / 2.0f, -height / 2.0f, 0);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
-        if (searchBox != null) {
-            searchBox.drawTextBox();
-        }
+
         GlStateManager.popMatrix();
-        if (this.hoveredTooltip != null && !this.hoveredTooltip.isEmpty()) {
-            int padding = 4;
-            int lines = 0;
-            int maxLineW = 0;
-            String[] split = this.hoveredTooltip.split("\\n");
-            for (String s : split) {
-                int w = mc.fontRenderer.getStringWidth(s);
-                if (w > maxLineW) maxLineW = w;
-                lines++;
-            }
-            int boxW = maxLineW + padding*2;
-            int boxH = lines * 10 + padding*2;
-            GlStateManager.disableDepth();
-            drawRect(mouseX + 12, mouseY - 12, mouseX + 12 + boxW, mouseY - 12 + boxH, 0xDD000000);
-            drawBorder(mouseX + 12, mouseY - 12, mouseX + 12 + boxW, mouseY - 12 + boxH, 0xFF00C853);
-            for (int i = 0; i < split.length; i++) {
-                mc.fontRenderer.drawStringWithShadow(split[i], mouseX + 12 + padding, mouseY - 12 + padding + (i * 10), 0xFFFFFFFF);
-            }
-            GlStateManager.enableDepth();
-        }
     }
     private void playClickSound() {
         mc.getSoundHandler().playSound(

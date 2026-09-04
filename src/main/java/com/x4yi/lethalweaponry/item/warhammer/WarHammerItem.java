@@ -35,7 +35,7 @@ public class WarHammerItem extends ItemHammer {
     @Override
     public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand handIn) {
         ItemStack itemstack = playerIn.getHeldItem(handIn);
-        if (playerIn.isSneaking() && playerIn.rotationPitch < -45.0f) {
+        if (playerIn.isSneaking() && playerIn.rotationPitch > 45.0f) {
             NBTTagCompound nbt = itemstack.getTagCompound();
             if (nbt == null) {
                 nbt = new NBTTagCompound();
@@ -112,11 +112,7 @@ public class WarHammerItem extends ItemHammer {
             player.fallDistance = 0;
             player.getEntityData().setBoolean("SkybreakerImmunity", true);
         }
-        int severanceLevel = 0;
-        if (com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE != null) {
-            severanceLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE, stack);
-        }
-        applySeverance(target, severanceLevel);
+        applyMinorSeverance(target);
         if (ServerConfig.warhammerEnableStun) {
             int stunDuration = (int) (entry.abilities.stunDuration * ServerConfig.warhammerStunDurationMultiplier) + extraStun;
             applyStunToTarget(target, stunDuration, entry.abilities.stunAmplifier);
@@ -164,14 +160,7 @@ public class WarHammerItem extends ItemHammer {
                     entity.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.STUN, aoeStunDuration, aoeStunAmplifier));
                 }
             }
-            int severanceLevel = 0;
-            if (com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE != null) {
-                ItemStack stack = attacker.getHeldItemMainhand();
-                if (stack.getItem() instanceof WarHammerItem) {
-                    severanceLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE, stack);
-                }
-            }
-            applySeverance(entity, severanceLevel);
+            applyMinorSeverance(entity);
         }
     }
     private void spawnAOEParticles(EntityPlayer player, EntityLivingBase target, float radius) {
@@ -187,7 +176,7 @@ public class WarHammerItem extends ItemHammer {
                     breakSound, net.minecraft.util.SoundCategory.BLOCKS,
                     2.0F, 0.8F + player.world.rand.nextFloat() * 0.2F);
         }
-        int particleCount = (int) (radius * radius * 15.0f);
+        int particleCount = (int) (radius * radius * (player == target ? 15.0f : 30.0f));
         particleCount = Math.max(48, particleCount);
         particleCount = Math.min(particleCount, 200);
         PacketAOEParticleSpawn packet = new PacketAOEParticleSpawn(
@@ -221,11 +210,8 @@ public class WarHammerItem extends ItemHammer {
         }
         spawnAOEParticles(player, player, slamRadius);
     }
-    private void applySeverance(EntityLivingBase entity, int severanceLevel) {
-        if (severanceLevel > 0 && com.x4yi.lethalweaponry.init.ModPotions.SEVERED != null) {
-            int sevDur = (int)(com.x4yi.lethalweaponry.config.EnchantmentConfig.getSeveranceDurationForLevel(severanceLevel) * 20);
-            entity.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.SEVERED, sevDur, severanceLevel - 1));
-        } else if (severanceLevel == 0 && com.x4yi.lethalweaponry.init.ModPotions.MINOR_SEVERED != null) {
+    private void applyMinorSeverance(EntityLivingBase entity) {
+        if (com.x4yi.lethalweaponry.init.ModPotions.MINOR_SEVERED != null) {
             if (com.x4yi.lethalweaponry.init.ModPotions.SEVERED == null || !entity.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.SEVERED)) {
                 entity.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.MINOR_SEVERED, 30, 0));
             }
@@ -234,5 +220,145 @@ public class WarHammerItem extends ItemHammer {
     @Override
     public String getHammerType() {
         return "warhammer";
+    }
+
+    @Override
+    public void onLivingAttack(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (event.getSource().getTrueSource() instanceof EntityPlayer && event.getEntityLiving() instanceof EntityPlayer) {
+            EntityPlayer attacker = (EntityPlayer) event.getSource().getTrueSource();
+            EntityPlayer target = (EntityPlayer) event.getEntityLiving();
+            ItemStack heldItem = attacker.getHeldItemMainhand();
+            if (!heldItem.isEmpty() && heldItem.getItem() == this) {
+                if (target.isActiveItemStackBlocking() && !target.getActiveItemStack().isEmpty() && target.getActiveItemStack().getItem() instanceof net.minecraft.item.ItemShield) {
+                    float efficiency = 0.25f + (float)net.minecraft.enchantment.EnchantmentHelper.getEfficiencyModifier(attacker) * 0.05f;
+                    if (attacker.isSprinting()) {
+                        efficiency += 0.75f;
+                    }
+                    if (attacker.getRNG().nextFloat() < efficiency) {
+                        target.getCooldownTracker().setCooldown(target.getActiveItemStack().getItem(), 100);
+                        attacker.world.setEntityState(target, (byte)30);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onLivingHurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+        if (event.getSource().getTrueSource() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
+            ItemStack stack = player.getHeldItemMainhand();
+            if (!stack.isEmpty() && stack.getItem() == this) {
+                float expectedSweep = 1.0F + net.minecraft.enchantment.EnchantmentHelper.getSweepingDamageRatio(player) * (float)player.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
+                if (Math.abs(event.getAmount() - expectedSweep) < 0.1F) {
+                    event.setCanceled(true);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onCriticalHit(net.minecraftforge.event.entity.player.CriticalHitEvent event) {
+        EntityPlayer player = event.getEntityPlayer();
+        net.minecraft.entity.Entity target = event.getTarget();
+        if (player == null || target == null || !(target instanceof net.minecraft.entity.EntityLivingBase)) return;
+        ItemStack stack = player.getHeldItemMainhand();
+        if (stack.isEmpty() || stack.getItem() != this) return;
+        
+        boolean isFalling = player.fallDistance > 0.0F && !player.onGround && !player.isOnLadder() && !player.isInWater() && !player.isPotionActive(net.minecraft.init.MobEffects.BLINDNESS) && !player.isRiding();
+        if (isFalling) {
+            event.setResult(net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW);
+            if (event.getDamageModifier() <= 1.0f) event.setDamageModifier(1.5f);
+        } else {
+            event.setResult(net.minecraftforge.fml.common.eventhandler.Event.Result.DENY);
+        }
+        boolean isCrit = (event.isVanillaCritical() && event.getResult() != net.minecraftforge.fml.common.eventhandler.Event.Result.DENY) || event.getResult() == net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
+        if (isCrit) {
+            this.onCriticalHit((net.minecraft.entity.EntityLivingBase) target, player, stack);
+        }
+    }
+
+    @Override
+    public void onLivingKnockBack(net.minecraftforge.event.entity.living.LivingKnockBackEvent event) {
+        if (event.getEntityLiving() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getEntityLiving();
+            if (player.hasCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null)) {
+                com.x4yi.lethalweaponry.capability.ICombatStateCapability cap = player.getCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null);
+                if (cap != null && cap.hasSkybreakerImmunity()) {
+                    event.setCanceled(true);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onLivingJump(net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent event) {
+        if (event.getEntityLiving() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getEntityLiving();
+            if (player.hasCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null)) {
+                com.x4yi.lethalweaponry.capability.ICombatStateCapability cap = player.getCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null);
+                if (cap != null && cap.hasSkybreakerJumpBuff()) {
+                    net.minecraft.util.math.Vec3d look = player.getLookVec();
+                    player.motionX = look.x * 1.5;
+                    player.motionY = 2.0;
+                    player.motionZ = look.z * 1.5;
+                    player.isAirBorne = true;
+                    cap.setSkybreakerJumpBuff(false);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onPlayerTick(net.minecraftforge.fml.common.gameevent.TickEvent.PlayerTickEvent event) {
+        if (event.phase == net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) {
+            if (event.player.hasCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null)) {
+                com.x4yi.lethalweaponry.capability.ICombatStateCapability cap = event.player.getCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null);
+                if (cap != null && cap.hasSkybreakerJumpBuff()) {
+                    int ticks = cap.getSkybreakerJumpTicks();
+                    if (ticks > 10) {
+                        cap.setSkybreakerJumpBuff(false);
+                        cap.setSkybreakerJumpTicks(0);
+                    } else {
+                        cap.setSkybreakerJumpTicks(ticks + 1);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onLivingFall(net.minecraftforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntityLiving() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getEntityLiving();
+            boolean hasImmunity = false;
+            com.x4yi.lethalweaponry.capability.ICombatStateCapability cap = null;
+            if (player.hasCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null)) {
+                cap = player.getCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null);
+                if (cap != null && cap.hasSkybreakerImmunity()) {
+                    hasImmunity = true;
+                }
+            }
+            boolean isGroundSlam = player.isSneaking();
+            
+            float f = 0.0F;
+            if (player.isPotionActive(net.minecraft.init.MobEffects.JUMP_BOOST)) {
+                f = (float)(player.getActivePotionEffect(net.minecraft.init.MobEffects.JUMP_BOOST).getAmplifier() + 1);
+            }
+            int expectedDamage = net.minecraft.util.math.MathHelper.ceil((event.getDistance() - 3.0F - f) * event.getDamageMultiplier());
+            boolean wouldTakeDamage = expectedDamage > 0;
+            boolean canSlam = isGroundSlam && wouldTakeDamage;
+            if (hasImmunity || canSlam) {
+                if (wouldTakeDamage) {
+                    event.setCanceled(true);
+                }
+                if (hasImmunity && cap != null) {
+                    cap.setSkybreakerImmunity(false);
+                }
+                if (canSlam) {
+                    this.performGroundSlam(player, event.getDistance());
+                }
+            }
+        }
     }
 }

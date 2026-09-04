@@ -44,7 +44,7 @@ public class ClientTooltipHandler {
                         ench instanceof com.x4yi.lethalweaponry.enchantment.EnchantmentHemophilia ||
                         ench instanceof com.x4yi.lethalweaponry.enchantment.EnchantmentSoulHarvest ||
                         ench instanceof com.x4yi.lethalweaponry.enchantment.EnchantmentSeverance) {
-                        boolean showDesc = stack.getItem() == net.minecraft.init.Items.ENCHANTED_BOOK || net.minecraft.client.gui.GuiScreen.isShiftKeyDown();
+                        boolean showDesc = stack.getItem() == net.minecraft.init.Items.ENCHANTED_BOOK || org.lwjgl.input.Keyboard.isKeyDown(org.lwjgl.input.Keyboard.KEY_LSHIFT) || org.lwjgl.input.Keyboard.isKeyDown(org.lwjgl.input.Keyboard.KEY_RSHIFT);
                         if (showDesc) {
                             String desc = net.minecraft.client.resources.I18n.format(ench.getName() + ".desc");
                             tooltip.add(i + 1, TextFormatting.DARK_GRAY + "" + TextFormatting.ITALIC + desc);

@@ -9,8 +9,8 @@ public class KatanaConfig {
     }
     public static void parse(JsonObject json) {
         materials.clear();
+        loadFromAssets();
         if (json == null) {
-            loadFromAssets();
             return;
         }
         JsonObject katana = json.getAsJsonObject("katana");
@@ -18,8 +18,6 @@ public class KatanaConfig {
             JsonObject mats = json.getAsJsonObject("materials");
             if (mats != null) {
                 parseMaterials(json);
-            } else {
-                loadFromAssets();
             }
             return;
         }

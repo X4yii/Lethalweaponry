@@ -33,27 +33,17 @@ public class MainMenuHandler {
     @SubscribeEvent
     public void onInitGui(GuiScreenEvent.InitGuiEvent.Post event) {
         if (event.getGui() instanceof GuiMainMenu && ClientConfig.showGuideButton) {
-            GuiButton guideBtn = new GuiButton(9999, 6, 6, 84, 16, "Guide") {
+            GuiButton guideBtn = new GuiButton(9999, 6, 6, 84, 16, "LW Guide") {
+                private final com.x4yi.x4ui.client.gui.component.GuiButton x4Btn = new com.x4yi.x4ui.client.gui.component.GuiButton(0, 0, 84, 16, "LW Guide", () -> {});
                 @Override
                 public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
                     if (!this.visible) return;
-                    this.hovered = mouseX >= this.x && mouseY >= this.y
-                            && mouseX < this.x + this.width && mouseY < this.y + this.height;
-                    int bg     = this.hovered ? 0xEE16161E : 0xCC0B0B0D;
-                    int border = this.hovered ? 0xFF00C853 : 0xFF2C2C36;
-                    int accent = this.hovered ? 0xFF00E676 : 0xFF00A846;
-                    int text   = this.hovered ? 0xFFFFFFFF : 0xFFE0E0E6;
-                    GlStateManager.disableTexture2D();
-                    drawRect(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, 0x66000000);
-                    drawRect(this.x, this.y, this.x + this.width, this.y + this.height, bg);
-                    drawRect(this.x, this.y, this.x + 2, this.y + this.height, accent);
-                    drawRect(this.x, this.y, this.x + this.width, this.y + 1, border);
-                    drawRect(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, border);
-                    drawRect(this.x, this.y, this.x + 1, this.y + this.height, border);
-                    drawRect(this.x + this.width - 1, this.y, this.x + this.width, this.y + this.height, border);
-                    GlStateManager.enableTexture2D();
-                    mc.fontRenderer.drawString("\u00A7lLW", this.x + 7, this.y + 4, accent);
-                    mc.fontRenderer.drawString("Guide", this.x + 30, this.y + 4, text);
+                    x4Btn.setX(this.x);
+                    x4Btn.setY(this.y);
+                    x4Btn.setWidth(this.width);
+                    x4Btn.setHeight(this.height);
+                    x4Btn.tick(0f);
+                    x4Btn.render(mouseX, mouseY, partialTicks);
                 }
                 @Override
                 public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {

@@ -13,7 +13,6 @@ public class ModPotions {
     public static Potion TORN;
     public static Potion SEVERED;
     public static Potion MINOR_SEVERED;
-
     @SubscribeEvent
     public static void onPotionRegister(RegistryEvent.Register<Potion> event) {
         IForgeRegistry<Potion> registry = event.getRegistry();

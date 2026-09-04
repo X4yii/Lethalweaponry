@@ -9,8 +9,8 @@ public class ScytheConfig {
     }
     public static void parse(JsonObject json) {
         materials.clear();
+        loadFromAssets();
         if (json == null) {
-            loadFromAssets();
             return;
         }
         JsonObject scythe = json.getAsJsonObject("scythe");
@@ -18,8 +18,6 @@ public class ScytheConfig {
             JsonObject mats = json.getAsJsonObject("materials");
             if (mats != null) {
                 parseMaterials(json);
-            } else {
-                loadFromAssets();
             }
             return;
         }
@@ -59,7 +57,8 @@ public class ScytheConfig {
         public float knockbackMultiplier;
         public float eDashDamageMultiplier;
         public int eDashBleedLevel;
-        public ScytheSpecificConfig(int maxEssence, int essencePerKill, int essencePerHit, float executeThreshold, int slownessDurationTicks, int slownessLevel, float knockbackMultiplier, float eDashDamageMultiplier, int eDashBleedLevel) {
+        public int eDashInvulnerabilityTicks;
+        public ScytheSpecificConfig(int maxEssence, int essencePerKill, int essencePerHit, float executeThreshold, int slownessDurationTicks, int slownessLevel, float knockbackMultiplier, float eDashDamageMultiplier, int eDashBleedLevel, int eDashInvulnerabilityTicks) {
             this.maxEssence = maxEssence;
             this.essencePerKill = essencePerKill;
             this.essencePerHit = essencePerHit;
@@ -69,9 +68,10 @@ public class ScytheConfig {
             this.knockbackMultiplier = knockbackMultiplier;
             this.eDashDamageMultiplier = eDashDamageMultiplier;
             this.eDashBleedLevel = eDashBleedLevel;
+            this.eDashInvulnerabilityTicks = eDashInvulnerabilityTicks;
         }
         public static ScytheSpecificConfig fromJson(JsonObject json) {
-            if (json == null) return new ScytheSpecificConfig(100, 20, 5, 0.35f, 20, 0, 0.0f, 2.0f, 3);
+            if (json == null) return new ScytheSpecificConfig(100, 20, 5, 0.35f, 20, 0, 0.0f, 2.0f, 3, 40);
             return new ScytheSpecificConfig(
                     json.has("maxEssence") ? json.get("maxEssence").getAsInt() : 100,
                     json.has("essencePerKill") ? json.get("essencePerKill").getAsInt() : 20,
@@ -81,7 +81,8 @@ public class ScytheConfig {
                     json.has("slownessLevel") ? json.get("slownessLevel").getAsInt() : 0,
                     json.has("knockbackMultiplier") ? json.get("knockbackMultiplier").getAsFloat() : 0.0f,
                     json.has("eDashDamageMultiplier") ? json.get("eDashDamageMultiplier").getAsFloat() : 2.0f,
-                    json.has("eDashBleedLevel") ? json.get("eDashBleedLevel").getAsInt() : 3
+                    json.has("eDashBleedLevel") ? json.get("eDashBleedLevel").getAsInt() : 3,
+                    json.has("eDashInvulnerabilityTicks") ? json.get("eDashInvulnerabilityTicks").getAsInt() : 40
             );
         }
         public JsonObject toJson() {
@@ -95,6 +96,7 @@ public class ScytheConfig {
             json.addProperty("knockbackMultiplier", knockbackMultiplier);
             json.addProperty("eDashDamageMultiplier", eDashDamageMultiplier);
             json.addProperty("eDashBleedLevel", eDashBleedLevel);
+            json.addProperty("eDashInvulnerabilityTicks", eDashInvulnerabilityTicks);
             return json;
         }
     }

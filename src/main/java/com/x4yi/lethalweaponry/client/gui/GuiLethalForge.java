@@ -70,6 +70,13 @@ public class GuiLethalForge extends GuiBaseContainer {
         }
         return true;
     }
+
+    @Override
+    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+        if (rootPanel != null) {
+            rootPanel.render(mouseX, mouseY, partialTicks);
+        }
+    }
     private ItemStack getMaterialDisplayItem(String mat) {
         switch(mat) {
             case "diamond": return new ItemStack(Items.DIAMOND);
@@ -102,7 +109,7 @@ public class GuiLethalForge extends GuiBaseContainer {
         int startY = (height - ySize) / 2;
         GuiPanel windowPanel = new GuiPanel(startX, startY, xSize, ySize) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
                 drawRect(absX - 2, absY - 2, absX + width + 2, absY + height + 2, 0x55000000);
@@ -195,7 +202,7 @@ public class GuiLethalForge extends GuiBaseContainer {
                 }
             }) {
                 @Override
-                protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                     boolean active = finalType.equals(currentType);
                     boolean hovered = isMouseOver(mouseX, mouseY);
                     int absX = getAbsoluteX();
@@ -230,7 +237,7 @@ public class GuiLethalForge extends GuiBaseContainer {
                 }
             }) {
                 @Override
-                protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                     boolean active = finalMat.equals(currentMaterial);
                     boolean hovered = isMouseOver(mouseX, mouseY);
                     int absX = getAbsoluteX();
@@ -265,7 +272,7 @@ public class GuiLethalForge extends GuiBaseContainer {
             }
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean craftable = canCraft(getCurrentRecipe());
                 boolean hovered = craftable && isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX();
@@ -295,12 +302,6 @@ public class GuiLethalForge extends GuiBaseContainer {
             drawHoveringText(this.hoveredTooltip, mouseX, mouseY);
         } else if (this.hoveredIngredient != null) {
             renderToolTip(this.hoveredIngredient, mouseX, mouseY);
-        }
-    }
-    @Override
-    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        if (rootPanel != null) {
-            rootPanel.drawComponent(mouseX, mouseY, partialTicks);
         }
     }
 }

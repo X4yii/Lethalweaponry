@@ -27,8 +27,9 @@ public class KatanaItem extends ItemKatanaBase {
     }
     @Override
     public boolean onEntitySwing(EntityLivingBase entityLiving, net.minecraft.item.ItemStack stack) {
-        if (!entityLiving.world.isRemote && entityLiving instanceof EntityPlayer) {
-            EntityPlayer player = (EntityPlayer) entityLiving;
+        if (entityLiving.world.isRemote && entityLiving instanceof EntityPlayer) {
+            boolean isOffhand = entityLiving.getHeldItemOffhand() == stack;
+            com.x4yi.lethalweaponry.network.ModNetworkHandler.INSTANCE.sendToServer(new com.x4yi.lethalweaponry.network.PacketHitSlash(isOffhand));
         }
         return super.onEntitySwing(entityLiving, stack);
     }
@@ -46,16 +47,6 @@ public class KatanaItem extends ItemKatanaBase {
         }
         stack.damageItem(1, attacker);
         return true;
-    }
-    @Override
-    public void onCriticalHit(EntityLivingBase target, EntityLivingBase attacker, ItemStack stack) {
-        if (com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE != null) {
-            int severanceLevel = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(com.x4yi.lethalweaponry.init.ModEnchantments.SEVERANCE, stack);
-            if (severanceLevel > 0 && com.x4yi.lethalweaponry.init.ModPotions.SEVERED != null) {
-                int sevDur = (int)(com.x4yi.lethalweaponry.config.EnchantmentConfig.getSeveranceDurationForLevel(severanceLevel) * 20);
-                target.addPotionEffect(new PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.SEVERED, sevDur, severanceLevel - 1));
-            }
-        }
     }
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
@@ -140,7 +131,6 @@ public class KatanaItem extends ItemKatanaBase {
                         }
                     }
                     cap.getBleedingEffect().apply(target, katanaBleeding, hemophiliaLevel);
-                    com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBleedingEntities.add(target);
                 }
             }
         }
@@ -169,7 +159,69 @@ public class KatanaItem extends ItemKatanaBase {
         }
     }
     @Override
+    public void onCriticalHit(EntityLivingBase target, EntityLivingBase attacker, ItemStack stack) {
+    }
+    @Override
     public String getWeaponType() {
         return "katana";
+    }
+
+    @Override
+    public void onLivingHurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+        EntityLivingBase target = event.getEntityLiving();
+        if (target == null || target.isDead) return;
+        if (event.getSource().getTrueSource() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
+            net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
+            if (!stack.isEmpty() && stack.getItem() == this) {
+                if (com.x4yi.lethalweaponry.config.ServerConfig.katanaIgnoresAdaptation && com.x4yi.lethalweaponry.util.SRPDamageHelper.isParasite(target)) {
+                    if (target.getEntityData().getBoolean("katana_srp_bypass")) {
+                        return;
+                    }
+                    if (!com.x4yi.lethalweaponry.util.SRPDamageHelper.isSRPDamage(event.getSource())) {
+                        event.setCanceled(true);
+                        try {
+                            target.getEntityData().setBoolean("katana_srp_bypass", true);
+                            target.attackEntityFrom(com.x4yi.lethalweaponry.util.SRPDamageHelper.getKatanaDamageSource(player, target), event.getAmount());
+                        } finally {
+                            target.getEntityData().removeTag("katana_srp_bypass");
+                        }
+                        return;
+                    }
+                }
+                float baseDmg = getAttackDamage();
+                float expectedSweep = 1.0F + net.minecraft.enchantment.EnchantmentHelper.getSweepingDamageRatio(player) * (float)player.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
+                if (Math.abs(event.getAmount() - expectedSweep) < 0.1F) {
+                    event.setCanceled(true);
+                } else {
+                    boolean isCrit = player.fallDistance > 0.0F && !player.onGround && !player.isOnLadder() && !player.isInWater() && !player.isPotionActive(net.minecraft.init.MobEffects.BLINDNESS) && !player.isRiding();
+                    boolean isSprint = player.isSprinting();
+                    if (!isCrit && !isSprint) {
+                        event.setAmount(event.getAmount() + baseDmg);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onCriticalHit(net.minecraftforge.event.entity.player.CriticalHitEvent event) {
+        EntityPlayer player = event.getEntityPlayer();
+        net.minecraft.entity.Entity target = event.getTarget();
+        if (player == null || target == null || !(target instanceof EntityLivingBase)) return;
+        net.minecraft.item.ItemStack stack = player.getHeldItemMainhand();
+        if (stack.isEmpty() || stack.getItem() != this) return;
+        
+        boolean isCrit = (event.isVanillaCritical() && event.getResult() != net.minecraftforge.fml.common.eventhandler.Event.Result.DENY) || event.getResult() == net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
+        if (isCrit) {
+            this.onCriticalHit((EntityLivingBase) target, player, stack);
+            event.setDamageModifier(1.5f);
+            if (!target.world.isRemote) {
+                target.addVelocity(-net.minecraft.util.math.MathHelper.sin(player.rotationYaw * (float)Math.PI / 180.0F) * 1.5F,
+                                   0.2D,
+                                   net.minecraft.util.math.MathHelper.cos(player.rotationYaw * (float)Math.PI / 180.0F) * 1.5F);
+                target.velocityChanged = true;
+            }
+        }
     }
 }

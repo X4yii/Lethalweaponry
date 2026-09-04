@@ -191,7 +191,13 @@ public class ConfigSection {
         }
         for (String material : orderedMaterials) {
             ScytheConfig.ScytheMaterialEntry entry = ScytheConfig.getMaterial(material);
-            if (entry == null) continue;
+            if (entry == null) {
+                System.out.println("[DEBUG] SCYTHE ENTRY NULL FOR: " + material);
+                continue;
+            } else {
+                System.out.println("[DEBUG] SCYTHE ENTRY FOUND FOR: " + material);
+            }
+            System.out.println("[DEBUG] Scythe material found: " + material);
             com.google.gson.JsonObject matJson = defaultSc != null ? defaultSc.getAsJsonObject("materials").getAsJsonObject(material) : null;
             HammerMaterialData defData = matJson != null ? HammerMaterialData.fromJson(material, matJson) : entry.data;
             ScytheConfig.ScytheSpecificConfig defScythe = matJson != null ? ScytheConfig.ScytheSpecificConfig.fromJson(matJson.getAsJsonObject("scythe")) : entry.scythe;
@@ -205,12 +211,21 @@ public class ConfigSection {
             fields.add(ConfigField.intField("slownessAmp", "Slowness Amplifier", 0, 10, () -> entry.scythe.slownessLevel, v -> entry.scythe.slownessLevel = v, () -> entry.scythe.slownessLevel = defScythe.slownessLevel));
             fields.add(ConfigField.floatField("eDashDamageMult", "E-Dash Damage Mult", 0.1f, 10.0f, () -> entry.scythe.eDashDamageMultiplier, v -> entry.scythe.eDashDamageMultiplier = v, () -> entry.scythe.eDashDamageMultiplier = defScythe.eDashDamageMultiplier));
             fields.add(ConfigField.intField("eDashBleedLevel", "E-Dash Bleed Level", 0, 10, () -> entry.scythe.eDashBleedLevel, v -> entry.scythe.eDashBleedLevel = v, () -> entry.scythe.eDashBleedLevel = defScythe.eDashBleedLevel));
+            fields.add(ConfigField.intField("eDashInvulnTicks", "E-Dash Invuln Ticks", 0, 1000, () -> entry.scythe.eDashInvulnerabilityTicks, v -> entry.scythe.eDashInvulnerabilityTicks = v, () -> entry.scythe.eDashInvulnerabilityTicks = defScythe.eDashInvulnerabilityTicks));
             fields.add(ConfigField.floatField("eDashThreshold", "E-Dash Threshold", 0.0f, 1.0f, () -> entry.scythe.executeThreshold, v -> entry.scythe.executeThreshold = v, () -> entry.scythe.executeThreshold = defScythe.executeThreshold));
+            fields.add(ConfigField.intField("maxEssence", "Max Essence", 0, 1000, () -> entry.scythe.maxEssence, v -> entry.scythe.maxEssence = v, () -> entry.scythe.maxEssence = defScythe.maxEssence));
+            fields.add(ConfigField.intField("essencePerKill", "Essence Per Kill", 0, 500, () -> entry.scythe.essencePerKill, v -> entry.scythe.essencePerKill = v, () -> entry.scythe.essencePerKill = defScythe.essencePerKill));
+            fields.add(ConfigField.intField("essencePerHit", "Essence Per Hit", 0, 200, () -> entry.scythe.essencePerHit, v -> entry.scythe.essencePerHit = v, () -> entry.scythe.essencePerHit = defScythe.essencePerHit));
             itemSubs.add(new SubSection("scythe_" + material, "Scythe " + capitalize(material), Section.ITEMS, java.util.Collections.singletonList(new ConfigGroup("General", fields))));
         }
         for (String material : orderedMaterials) {
             ChainBladeConfig.ChainBladeMaterialEntry entry = ChainBladeConfig.getMaterial(material);
-            if (entry == null) continue;
+            if (entry == null) {
+                System.out.println("[DEBUG] CHAINBLADE ENTRY NULL FOR: " + material);
+                continue;
+            } else {
+                System.out.println("[DEBUG] CHAINBLADE ENTRY FOUND FOR: " + material);
+            }
             com.google.gson.JsonObject matJson = defaultCb != null ? defaultCb.getAsJsonObject("materials").getAsJsonObject(material) : null;
             HammerMaterialData defData = matJson != null ? HammerMaterialData.fromJson(material, matJson) : entry.data;
             ChainBladeConfig.ChainBladeSpecificConfig defCb = matJson != null ? ChainBladeConfig.ChainBladeSpecificConfig.fromJson(matJson.getAsJsonObject("chainblade")) : entry.chainblade;
@@ -233,7 +248,7 @@ public class ConfigSection {
         whServerFields.add(ConfigField.floatField("stunDurationMult", "Stun Duration Multiplier", 0.1f, 5, () -> ServerConfig.warhammerStunDurationMultiplier, v -> ServerConfig.warhammerStunDurationMultiplier = v, () -> ServerConfig.warhammerStunDurationMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.stun_duration_mult"));
         whServerFields.add(ConfigField.boolField("enableAOE", "Enable AOE", () -> ServerConfig.warhammerEnableAOE, v -> ServerConfig.warhammerEnableAOE = v, () -> ServerConfig.warhammerEnableAOE = true).withTooltip("gui.lethalweaponry.tooltip.enable_aoe"));
         whServerFields.add(ConfigField.boolField("enableStun", "Enable Stun", () -> ServerConfig.warhammerEnableStun, v -> ServerConfig.warhammerEnableStun = v, () -> ServerConfig.warhammerEnableStun = true).withTooltip("gui.lethalweaponry.tooltip.enable_stun"));
-        whServerFields.add(ConfigField.floatField("serverAoeParticleSyncDistance", "AOE Particle Sync Distance", 1.0f, 256.0f, () -> (float)ServerConfig.serverAoeParticleSyncDistance, v -> ServerConfig.serverAoeParticleSyncDistance = (double)v, () -> ServerConfig.serverAoeParticleSyncDistance = 64.0).withTooltip("gui.lethalweaponry.tooltip.server_aoe_particle_sync_distance"));
+        whServerFields.add(ConfigField.floatField("serverAoeParticleSyncDistance", "AOE Particle Sync Distance", 1.0f, 256.0f, () -> (float)ServerConfig.serverAoeParticleSyncDistance, v -> ServerConfig.serverAoeParticleSyncDistance = v, () -> ServerConfig.serverAoeParticleSyncDistance = 64.0).withTooltip("gui.lethalweaponry.tooltip.server_aoe_particle_sync_distance"));
         serverSubs.add(new SubSection("server_warhammer", "WarHammer (Server)", Section.SERVER, java.util.Collections.singletonList(new ConfigGroup("WarHammer Settings", whServerFields))));
         List<ConfigField> shServerFields = new ArrayList<>();
         shServerFields.add(ConfigField.floatField("bleedDamageMult", "Bleed Damage Multiplier", 0.1f, 5, () -> ServerConfig.katanaBleedingDamageMultiplier, v -> ServerConfig.katanaBleedingDamageMultiplier = v, () -> ServerConfig.katanaBleedingDamageMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.bleed_damage_mult"));
@@ -246,12 +261,12 @@ public class ConfigSection {
         shServerFields.add(ConfigField.boolField("ignoresAdaptation", "Ignores SRP Adaptation", () -> ServerConfig.katanaIgnoresAdaptation, v -> ServerConfig.katanaIgnoresAdaptation = v, () -> ServerConfig.katanaIgnoresAdaptation = true).withTooltip("gui.lethalweaponry.tooltip.ignores_adaptation"));
         serverSubs.add(new SubSection("server_katana", "Katana (Server)", Section.SERVER, java.util.Collections.singletonList(new ConfigGroup("Katana Settings", shServerFields))));
         List<ConfigField> scServerFields = new ArrayList<>();
-        scServerFields.add(ConfigField.boolField("enableExecution", "Enable Execution", () -> ServerConfig.scytheEnableExecution, v -> ServerConfig.scytheEnableExecution = v, () -> ServerConfig.scytheEnableExecution = true));
-        scServerFields.add(ConfigField.boolField("enableEssence", "Enable Essence", () -> ServerConfig.scytheEnableEssence, v -> ServerConfig.scytheEnableEssence = v, () -> ServerConfig.scytheEnableEssence = true));
-        scServerFields.add(ConfigField.floatField("scytheKnockbackMult", "Global Knockback Multiplier", 0.0f, 5.0f, () -> ServerConfig.scytheKnockbackMultiplier, v -> ServerConfig.scytheKnockbackMultiplier = v, () -> ServerConfig.scytheKnockbackMultiplier = 1.0f));
+        scServerFields.add(ConfigField.boolField("enableExecution", "Enable Execution", () -> ServerConfig.scytheEnableExecution, v -> ServerConfig.scytheEnableExecution = v, () -> ServerConfig.scytheEnableExecution = true).withTooltip("gui.lethalweaponry.tooltip.scythe_enable_execution"));
+        scServerFields.add(ConfigField.boolField("enableEssence", "Enable Essence", () -> ServerConfig.scytheEnableEssence, v -> ServerConfig.scytheEnableEssence = v, () -> ServerConfig.scytheEnableEssence = true).withTooltip("gui.lethalweaponry.tooltip.scythe_enable_essence"));
+        scServerFields.add(ConfigField.floatField("scytheKnockbackMult", "Global Knockback Multiplier", 0.0f, 5.0f, () -> ServerConfig.scytheKnockbackMultiplier, v -> ServerConfig.scytheKnockbackMultiplier = v, () -> ServerConfig.scytheKnockbackMultiplier = 1.0f).withTooltip("gui.lethalweaponry.tooltip.scythe_knockback_mult"));
         serverSubs.add(new SubSection("server_scythe", "Scythe (Server)", Section.SERVER, java.util.Collections.singletonList(new ConfigGroup("Scythe Settings", scServerFields))));
         List<ConfigField> cbServerFields = new ArrayList<>();
-        cbServerFields.add(ConfigField.boolField("enableJumpHit", "Enable JumpHit", () -> ServerConfig.chainBladeEnableJumpHit, v -> ServerConfig.chainBladeEnableJumpHit = v, () -> ServerConfig.chainBladeEnableJumpHit = true));
+        cbServerFields.add(ConfigField.boolField("enableJumpHit", "Enable JumpHit", () -> ServerConfig.chainBladeEnableJumpHit, v -> ServerConfig.chainBladeEnableJumpHit = v, () -> ServerConfig.chainBladeEnableJumpHit = true).withTooltip("gui.lethalweaponry.tooltip.chainblade_enable_jumphit"));
         serverSubs.add(new SubSection("server_chainblade", "ChainBlade (Server)", Section.SERVER, java.util.Collections.singletonList(new ConfigGroup("ChainBlade Settings", cbServerFields))));
         sections.put(Section.SERVER, serverSubs);
         List<SubSection> enchantsSubs = new ArrayList<>();

@@ -16,11 +16,14 @@ public interface ICombatStateCapability {
     void setSkybreakerJumpTicks(int val);
     long getLastKatanaAoETick();
     void setLastKatanaAoETick(long val);
+    int getInvulnerabilityTicks();
+    void setInvulnerabilityTicks(int val);
     class CombatStateCapability implements ICombatStateCapability {
         private boolean jumpBuff;
         private boolean immunity;
         private int jumpTicks;
         private long lastAoETick;
+        private int invulnerabilityTicks;
         @Override public boolean hasSkybreakerJumpBuff() { return jumpBuff; }
         @Override public void setSkybreakerJumpBuff(boolean val) { this.jumpBuff = val; }
         @Override public boolean hasSkybreakerImmunity() { return immunity; }
@@ -29,6 +32,8 @@ public interface ICombatStateCapability {
         @Override public void setSkybreakerJumpTicks(int val) { this.jumpTicks = val; }
         @Override public long getLastKatanaAoETick() { return lastAoETick; }
         @Override public void setLastKatanaAoETick(long val) { this.lastAoETick = val; }
+        @Override public int getInvulnerabilityTicks() { return invulnerabilityTicks; }
+        @Override public void setInvulnerabilityTicks(int val) { this.invulnerabilityTicks = val; }
     }
     class CombatStateCapabilityStorage implements Capability.IStorage<ICombatStateCapability> {
         @Override
@@ -39,6 +44,7 @@ public interface ICombatStateCapability {
                 nbt.setBoolean("Immunity", instance.hasSkybreakerImmunity());
                 nbt.setInteger("JumpTicks", instance.getSkybreakerJumpTicks());
                 nbt.setLong("LastAoETick", instance.getLastKatanaAoETick());
+                nbt.setInteger("InvulnerabilityTicks", instance.getInvulnerabilityTicks());
             }
             return nbt;
         }
@@ -50,6 +56,7 @@ public interface ICombatStateCapability {
                 instance.setSkybreakerImmunity(tag.getBoolean("Immunity"));
                 instance.setSkybreakerJumpTicks(tag.getInteger("JumpTicks"));
                 instance.setLastKatanaAoETick(tag.getLong("LastAoETick"));
+                instance.setInvulnerabilityTicks(tag.getInteger("InvulnerabilityTicks"));
             }
         }
     }

@@ -85,7 +85,8 @@ Escanea todos los bloques dentro del área de efecto de la onda. Si encuentra bl
 Generados en `onLivingDeath` de un objetivo asesinado con la Scythe. Son atraídos hacia el jugador a un radio de 8 bloques, otorgando esencia.
 
 ### E-Dash y Ejecución
-Impulso direccional `motion = look * 2.0`. Si $\text{saludActual} / \text{saludMax} \le \text{executeThreshold}$, aplica daño absoluto ignorando armaduras:
+Impulso direccional `motion = look * 2.0`. Otorga invulnerabilidad absoluta (`ICombatStateCapability`) por una cantidad de ticks configurable según el material.
+Si $\text{saludActual} / \text{saludMax} \le \text{executeThreshold}$, aplica daño absoluto ignorando armaduras:
 $$\text{Daño Ejecución} = \text{saludMax} \times 10.0$$
 De lo contrario, aplica $\text{baseDamage} \times \text{eDashDamageMultiplier}$ e inyecta Sangrado.
 

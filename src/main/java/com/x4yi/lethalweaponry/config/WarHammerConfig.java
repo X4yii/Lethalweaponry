@@ -9,8 +9,8 @@ public class WarHammerConfig {
     }
     public static void parse(JsonObject json) {
         materials.clear();
+        loadFromAssets();
         if (json == null) {
-            loadFromAssets();
             return;
         }
         JsonObject warhammer = json.getAsJsonObject("warhammer");
@@ -18,8 +18,6 @@ public class WarHammerConfig {
             JsonObject mats = json.getAsJsonObject("materials");
             if (mats != null) {
                 parseMaterials(json);
-            } else {
-                loadFromAssets();
             }
             return;
         }

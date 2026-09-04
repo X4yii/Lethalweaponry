@@ -66,10 +66,10 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         int initialTotalWidth = 480;
         int initialTotalHeight = 260;
         if (scale == 0 || scale >= 4) {
-            initialTotalWidth = width - 8;
+            initialTotalWidth = width - 40;
             initialTotalHeight = height - 8;
         } else if (scale <= 3) {
-            initialTotalWidth = width - 40;
+            initialTotalWidth = width - 80;
             initialTotalHeight = height - 40;
         }
         final int totalWidth = Math.max(300, initialTotalWidth);
@@ -90,7 +90,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
             initComponents();
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 langPillProgress += (hovered ? 0.15f : -0.15f);
                 if (langPillProgress > 1f) langPillProgress = 1f;
@@ -104,9 +104,9 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                 drawRect(pillX, pillY, pillX + width, pillY + height, hovered ? 0xFF2C2C36 : 0xFF1E1E24);
                 drawBorder(pillX, pillY, pillX + width, pillY + height, 0xFF2C2C36);
                 boolean isES = currentLanguage.equals("es");
-                mc.getTextureManager().bindTexture(isES ? FLAG_MX : FLAG_US);
-                GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-                drawModalRectWithCustomSizedTexture(pillX + 3, pillY + 4, 0, 0, 29, 14, 64, 44);
+                com.x4yi.x4ui.client.gui.component.GuiImage img = new com.x4yi.x4ui.client.gui.component.GuiImage(pillX + 3, pillY + 4, 29, 14);
+                img.setResource(isES ? FLAG_MX : FLAG_US);
+                img.render(mouseX, mouseY, partialTicks);
             }
             protected void drawBorder(int left, int top, int right, int bottom, int color) {
                 drawRect(left, top, right, top + 1, color);
@@ -127,7 +127,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         rootPanel.addChild(langPill);
         GuiPanel windowPanel = new GuiPanel(startX, startY, totalWidth, totalHeight) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
                 drawRect(absX - 2, absY - 2, absX + width + 2, absY + height + 2, 0x55000000);
@@ -191,7 +191,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
             closeScreen();
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 mc.fontRenderer.drawString(getText(), getAbsoluteX() + 4, getAbsoluteY() + 2, hovered ? 0xFFFF3D00 : 0xFF888892);
             }
@@ -200,7 +200,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         int btnY = totalHeight - footerHeight + 4;
         GuiButton backBtn = new GuiButton(8, btnY, 70, 18, "Back", () -> { if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return; playClickSound(); closeScreen(); }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX(); int absY = getAbsoluteY();
                 drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF00C853 : 0xFF16161E);
@@ -216,7 +216,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
             UpdateChecker.check();
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX(); int absY = getAbsoluteY();
                 drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF1E88E5 : 0xFF16161E);
@@ -227,7 +227,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         windowPanel.addChild(refreshBtn);
         GuiButton configBtn = new GuiButton(totalWidth - 78, btnY, 70, 18, "Config", () -> { if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return; playClickSound(); mc.displayGuiScreen(new GuiConfigScreen(parentScreen)); }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX(); int absY = getAbsoluteY();
                 drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF1565C0 : 0xFF16161E);
@@ -238,7 +238,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
         windowPanel.addChild(configBtn);
         GuiButton guideBtn = new GuiButton(totalWidth - 155, btnY, 70, 18, "Guide", () -> { if (UpdateChecker.isChecking && UpdateChecker.totalToDownload > 0) return; playClickSound(); mc.displayGuiScreen(new GuiGuideScreen(parentScreen)); }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX(); int absY = getAbsoluteY();
                 drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF00796B : 0xFF16161E);
@@ -262,7 +262,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                 }).start();
             }) {
                 @Override
-                protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                     boolean hovered = isMouseOver(mouseX, mouseY);
                     int absX = getAbsoluteX(); int absY = getAbsoluteY();
                     drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFFFF8F00 : 0xFFFFB300);
@@ -306,7 +306,7 @@ public class GuiChangelogScreen extends GuiBaseScreen {
                     }
                 }) {
                     @Override
-                    protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                    protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                         int absX = getAbsoluteX();
                         int absY = getAbsoluteY();
                         boolean hovered = isMouseOver(mouseX, mouseY);
@@ -334,9 +334,9 @@ public class GuiChangelogScreen extends GuiBaseScreen {
             GuiMarkdown md = new GuiMarkdown(12, 6, panelWidth - 24, text);
             GuiPanel mdWrap = new GuiPanel(0, 0, panelWidth, panelHeight) {
                 @Override
-                public void update() {
-                    super.update();
-                    this.height = md.getHeight() + 12;
+                public void tick(float deltaTime) {
+                    super.tick(deltaTime);
+                    this.setHeight(md.getHeight() + 12);
                 }
             };
             mdWrap.setFlexDirection(FlexDirection.ABSOLUTE);

@@ -10,10 +10,7 @@ public class CommonProxy {
     }
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new StatusEffectHandler());
-        MinecraftForge.EVENT_BUS.register(new ScytheCombatHandler());
-        MinecraftForge.EVENT_BUS.register(new ChainBladeCombatHandler());
-        MinecraftForge.EVENT_BUS.register(new SkybreakerCombatHandler());
-        MinecraftForge.EVENT_BUS.register(new KatanaCombatHandler());
+        MinecraftForge.EVENT_BUS.register(new GlobalCombatHandler());
         MinecraftForge.EVENT_BUS.register(new com.x4yi.lethalweaponry.event.handler.EnchantmentClampHandler());
         if (net.minecraftforge.fml.common.Loader.isModLoaded("srparasites")) {
             MinecraftForge.EVENT_BUS.register(new EnchantmentCombatHandler());

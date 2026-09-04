@@ -14,15 +14,15 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 public class StatusEffectHandler {
-    public static final Set<EntityLivingBase> activeBleedingEntities = Collections.newSetFromMap(new WeakHashMap<>());
-    public static final Set<EntityPlayer> activeBloodPactPlayers = Collections.newSetFromMap(new WeakHashMap<>());
     @SubscribeEvent
     public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
         if (entity == null || entity.isDead) return;
         boolean hasStun = entity.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.STUN) ||
                           entity.isPotionActive(com.x4yi.lethalweaponry.init.ModPotions.TORN);
-        boolean isBleeding = activeBleedingEntities.contains(entity);
+        boolean isBleeding = entity.hasCapability(IBleedingCapability.CAPABILITY, null) && 
+                             entity.getCapability(IBleedingCapability.CAPABILITY, null).getBleedingEffect() != null &&
+                             entity.getCapability(IBleedingCapability.CAPABILITY, null).getBleedingEffect().isActive();
         boolean isBloodPact = false;
         if (entity instanceof EntityPlayer && IBloodPactCapability.CAPABILITY != null) {
             IBloodPactCapability pactCap = entity.getCapability(IBloodPactCapability.CAPABILITY, null);

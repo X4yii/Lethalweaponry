@@ -48,15 +48,16 @@ public class BloodPactFatalityHandler {
             if (!target.isDead && target.getHealth() > 0) {
                 target.addPotionEffect(new PotionEffect(
                         com.x4yi.lethalweaponry.init.ModPotions.TORN, effect.getRemainingTicks(), 0, false, true));
-                target.addPotionEffect(new PotionEffect(
-                        com.x4yi.lethalweaponry.init.ModPotions.STUN, 20, 0, false, true));
             }
             net.minecraft.util.math.Vec3d dashDir = target.getPositionVector().subtract(player.getPositionVector()).normalize();
             player.motionX = dashDir.x * 1.5;
             player.motionY = 0.2;
             player.motionZ = dashDir.z * 1.5;
             player.velocityChanged = true;
-            player.addPotionEffect(new PotionEffect(net.minecraft.init.MobEffects.RESISTANCE, 20, 4, false, false));
+            if (player.hasCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null)) {
+                com.x4yi.lethalweaponry.capability.ICombatStateCapability cap = player.getCapability(com.x4yi.lethalweaponry.capability.ICombatStateCapability.CAPABILITY, null);
+                if (cap != null) cap.setInvulnerabilityTicks(40);
+            }
             effect.syncToTrackingAndSelf();
         } else {
             target.hurtResistantTime = 0;

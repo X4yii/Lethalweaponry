@@ -28,9 +28,9 @@ public class TetherRenderer {
     private final List<TetherNode> nodes = new ArrayList<>();
     private int numSegments = 0;
     private float time = 0;
+    private float prevTime = 0;
     public void updatePhysics(Entity player, Entity target, float maxDist, int madness) {
         World world = player.world;
-        time += 1.0f + (madness / 50.0f);
         Minecraft mc = net.minecraftforge.fml.client.FMLClientHandler.instance().getClient();
         Vec3d pPos = new Vec3d(player.posX, player.posY + player.height / 2.0, player.posZ);
         if (player == mc.player && mc.gameSettings.thirdPersonView == 0) {
@@ -40,6 +40,9 @@ public class TetherRenderer {
         }
         Vec3d tPos = new Vec3d(target.posX, target.posY + target.height / 2.0, target.posZ);
         double currentDist = pPos.distanceTo(tPos);
+        prevTime = time;
+        float speed = 1.0f + (madness / 50.0f) + (float)(currentDist * 0.15);
+        time += speed;
         int targetSegments = Math.max(5, (int)(currentDist * 1.5));
         if (targetSegments > 40) targetSegments = 40;
         if (nodes.isEmpty()) {
@@ -82,14 +85,15 @@ public class TetherRenderer {
             node.velocity = node.velocity.add(new Vec3d(0, -0.05, 0));
             node.velocity = node.velocity.scale(0.7);
             node.pos = node.pos.add(node.velocity);
-            BlockPos bp = new BlockPos(node.pos);
-            net.minecraft.block.state.IBlockState state = world.getBlockState(bp);
-            net.minecraft.util.math.AxisAlignedBB aabb = state.getCollisionBoundingBox(world, bp);
-            if (aabb != net.minecraft.block.Block.NULL_AABB && aabb != null) {
-                double topY = bp.getY() + aabb.maxY;
-                if (node.pos.y < topY) {
-                    node.pos = new Vec3d(node.pos.x, topY, node.pos.z);
-                    node.velocity = new Vec3d(node.velocity.x * 0.5, 0, node.velocity.z * 0.5);
+            net.minecraft.util.math.RayTraceResult result = world.rayTraceBlocks(node.prevPos, node.pos, false, true, false);
+            if (result != null && result.typeOfHit == net.minecraft.util.math.RayTraceResult.Type.BLOCK) {
+                node.pos = result.hitVec;
+                net.minecraft.util.EnumFacing side = result.sideHit;
+                if (side.getAxis() == net.minecraft.util.EnumFacing.Axis.X) node.velocity = new Vec3d(0, node.velocity.y, node.velocity.z);
+                if (side.getAxis() == net.minecraft.util.EnumFacing.Axis.Y) node.velocity = new Vec3d(node.velocity.x, 0, node.velocity.z);
+                if (side.getAxis() == net.minecraft.util.EnumFacing.Axis.Z) node.velocity = new Vec3d(node.velocity.x, node.velocity.y, 0);
+                node.velocity = node.velocity.scale(0.8);
+                if (side == net.minecraft.util.EnumFacing.UP) {
                     node.onGround = true;
                 } else {
                     node.onGround = false;
@@ -160,7 +164,8 @@ public class TetherRenderer {
             up = right.crossProduct(dir).normalize();
             rights[i] = right;
             ups[i] = up;
-            float pulse = (float) Math.sin((time + i * 5) * 0.1f) * 0.5f + 0.5f;
+            float renderTime = prevTime + (time - prevTime) * partialTicks;
+            float pulse = (float) Math.sin((renderTime + i * 5) * 0.1f) * 0.5f + 0.5f;
             float w = 0.08f + pulse * 0.05f;
             if (tension > 0.8f) w *= (1.0f - (tension - 0.8f) * 2.0f);
             radii[i] = Math.max(0.02f, w);

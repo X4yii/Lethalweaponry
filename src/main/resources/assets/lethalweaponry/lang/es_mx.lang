@@ -97,15 +97,25 @@ enchantment.lethalweaponry.hemophilia.desc=Aumenta enormemente el daño de sangr
 enchantment.lethalweaponry.soul_harvest=Soul Harvest
 enchantment.lethalweaponry.soul_harvest.desc=Matar enemigos otorga orbes de curación según su HP máximo.
 enchantment.lethalweaponry.severance=Severance
-enchantment.lethalweaponry.severance.desc=Los golpes críticos reducen drásticamente la armadura y dureza enemiga.
+enchantment.lethalweaponry.severance.desc=Los ataques reducen drásticamente la armadura y dureza enemiga.
 
 tooltip.lethalweaponry.weapon.damage=Daño: %s
 tooltip.lethalweaponry.weapon.speed=Velocidad: %s
 tooltip.lethalweaponry.weapon.durability=Durabilidad: %s/%s
 tooltip.lethalweaponry.hold_shift=Mantén SHIFT para más detalles
-tooltip.lethalweaponry.desc.warhammer=Ataque Pesado: Aturde.\nGolpe Crítico: Onda de choque en área.\nMirar abajo + Clic Derecho: Salto Skybreaker.
-tooltip.lethalweaponry.desc.katana=Ataques: Sangrado continuo.\nClic Derecho: Establecer Blood Pact (drena salud).
-tooltip.lethalweaponry.desc.scythe=Clic Derecho + Movimiento lateral: E-Dash.\nEjecuta enemigos bajo un umbral de salud.
+tooltip.lethalweaponry.desc.warhammer=Golpe Crítico: Aturde y Onda de choque en área.\nShift + Mirar abajo + Clic Derecho: Salto Skybreaker.
+tooltip.lethalweaponry.desc.katana=Ataques: Sangrado continuo.\nShift + Clic Derecho: Establecer Blood Pact (drena salud).
+tooltip.lethalweaponry.desc.scythe=Shift + Clic Derecho: E-Dash.\nEjecuta enemigos bajo un umbral de salud.
+tooltip.lethalweaponry.desc.chainblade=Clic Derecho: Lanza la hoja para atraer enemigos.\nShift + Clic Derecho (Arma doble): Jump Hit.
+gui.lethalweaponry.tooltip.scythe_enable_execution=Habilita la mecánica de ejecución
+gui.lethalweaponry.tooltip.scythe_enable_essence=Habilita la mecánica de esencia
+gui.lethalweaponry.tooltip.scythe_knockback_mult=Multiplicador global de empuje
+gui.lethalweaponry.tooltip.chainblade_enable_jumphit=Habilita la mecánica de Jump Hit
 tooltip.lethalweaponry.desc.chainblade=Clic Derecho: Lanza la hoja para atraer enemigos.\nShift + Clic Derecho (Arma doble): Jump Hit.
 item.lethalweaponry.chainblade_projectile.name=Proyectil de Espada Cadena
 tile.lethalweaponry.lethal_forge.name=Lethal Forge
+
+gui.lethalweaponry.warning.understand=Entendido
+gui.lethalweaponry.warning.exit=Salir del juego
+
+gui.lethalweaponry.warning.title=Aviso de desarrollo

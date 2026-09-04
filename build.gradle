@@ -34,7 +34,7 @@ group = "com.x4yi.lethalweaponry"
 archivesBaseName = "lethalweaponry"
 sourceCompatibility = targetCompatibility = '1.8'
 minecraft {
-    version = '1.12.2-14.23.5.2864'
+    version = '1.12.2-14.23.5.2847'
     if (project.hasProperty('runDir2')) {
         runDir = 'run2'
         clientRunArgs += ['--username', 'Player2']
@@ -48,7 +48,7 @@ minecraft {
 dependencies {
     provided "mezz.jei:jei_1.12.2:4.16.1.302:api"
     runtime "mezz.jei:jei_1.12.2:4.16.1.302"
-    deobfCompile "com.x4yi.x4ui:x4ui:r1.0b3"
+    deobfCompile "com.x4yi.x4ui:x4ui:r1.0b4"
     compile files("SRParasites-1.10.8.jar")
     compileOnly "curse.maven:rlcombat-711714:4167312"
 }

@@ -24,6 +24,7 @@ public class DevWarningOverlay extends GuiBaseScreen {
     private String currentLanguage = "en";
     private GuiButton btnOk;
     private GuiButton btnExit;
+    private GuiMarkdown markdownPanel;
     public DevWarningOverlay(GuiScreen parent) {
         super(parent, "LethalWeaponry");
     }
@@ -37,32 +38,71 @@ public class DevWarningOverlay extends GuiBaseScreen {
         }
         contentLines.clear();
         contentLines.addAll(loadLocalizedLines(currentLanguage));
-        int maxW = 380 - 24;
-        String fullText = String.join("\n", contentLines);
-        GuiMarkdown markdownPanel = new GuiMarkdown(width / 2 - 380 / 2 + 10, height / 2 - 200 / 2 + 34, maxW, fullText);
-        addComponent(markdownPanel);
         int boxW = 380;
         int boxH = 200;
         int x1 = width / 2 - boxW / 2;
-        int y1 = height / 2 - boxH / 2;
+        int y1 = height / 2 - boxH / 2 + 10;
+        
+        com.x4yi.x4ui.client.gui.component.GuiPanel windowPanel = new com.x4yi.x4ui.client.gui.component.GuiPanel(x1, y1, boxW, boxH) {
+            @Override
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
+                int absX = getAbsoluteX();
+                int absY = getAbsoluteY();
+                drawRect(absX - 2, absY - 2, absX + width + 2, absY + height + 2, 0x55000000);
+                drawRect(absX, absY, absX + width, absY + height, 0xFF0B0B0D);
+                drawRect(absX, absY, absX + width, absY + 24, 0xFF08080A);
+                drawRect(absX, absY + 23, absX + width, absY + 24, 0xFF222228);
+                String title = currentLanguage.equals("es") ? "Aviso de desarrollo" : "Development Notice";
+                drawString(title, absX + 8, absY + 8, 0xFFFFFFFF);
+            }
+        };
+        addComponent(windowPanel);
+        
+        int maxW = boxW - 24;
+        String fullText = String.join("\n", contentLines);
+        markdownPanel = new GuiMarkdown(10, 34, maxW, fullText);
+        windowPanel.addChild(markdownPanel);
+        
         int x2 = x1 + boxW;
         int y2 = y1 + boxH;
-        int btnY1 = y2 - 34;
+        int btnY1 = boxH - 34;
         int btnH = 24;
         String hideText = currentLanguage.equals("es") ? "No volver a mostrar" : "Don't show again";
         String okText = currentLanguage.equals("es") ? "Aceptar" : "OK";
-        btnOk = new GuiButton(x2 - 212, btnY1, 128, btnH, hideText, () -> {
+        btnOk = new GuiButton(boxW - 212, btnY1, 128, btnH, hideText, () -> {
             ClientConfig.showDevWarning = false;
             ConfigManager.save();
             closeScreen();
         });
-        btnOk.setBgColor(0xFF16161E);
-        btnOk.setHoverBgColor(0xFFE53935);
-        btnExit = new GuiButton(x2 - 78, btnY1, 68, btnH, okText, this::closeScreen);
-        btnExit.setBgColor(0xFF16161E);
-        btnExit.setHoverBgColor(0xFF00C853);
-        addComponent(btnOk);
-        addComponent(btnExit);
+        btnExit = new GuiButton(boxW - 78, btnY1, 68, btnH, okText, this::closeScreen);
+        windowPanel.addChild(btnOk);
+        windowPanel.addChild(btnExit);
+        
+        com.x4yi.x4ui.client.gui.component.GuiComponent flagSelector = new com.x4yi.x4ui.client.gui.component.GuiComponent(x1 + 10, y2 + 4, 52, 16) {
+            @Override
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
+                boolean hovered = isMouseOver(mouseX, mouseY);
+                ResourceLocation flagTex = currentLanguage.equals("es") ? FLAG_ES : FLAG_US;
+                String langLabel = currentLanguage.equals("es") ? "ES" : "EN";
+                
+                com.x4yi.x4ui.client.gui.component.GuiImage flagImg = new com.x4yi.x4ui.client.gui.component.GuiImage(getAbsoluteX(), getAbsoluteY(), 22, 16);
+                flagImg.setResource(flagTex);
+                flagImg.render(mouseX, mouseY, partialTicks);
+                
+                drawString(langLabel, getAbsoluteX() + 26, getAbsoluteY() + 4, hovered ? 0xFFFFFFFF : 0xFF888892);
+            }
+            
+            @Override
+            public boolean onMouseClick(int mouseX, int mouseY, int mouseButton) {
+                if (isMouseOver(mouseX, mouseY)) {
+                    toggleLanguage();
+                    return true;
+                }
+                return false;
+            }
+        };
+        addComponent(flagSelector);
+
     }
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
@@ -80,26 +120,12 @@ public class DevWarningOverlay extends GuiBaseScreen {
         int y1 = height / 2 - boxH / 2 + 10;
         int x2 = x1 + boxW;
         int y2 = y1 + boxH;
-        drawRect(x1 - 2, y1 - 2, x2 + 2, y2 + 2, 0x55000000);
-        drawRect(x1, y1, x2, y2, 0xFF0B0B0D);
-        drawRect(x1, y1, x2, y1 + 24, 0xFF08080A);
-        drawRect(x1, y1 + 23, x2, y1 + 24, 0xFF222228);
-        fontRenderer.drawString("Development Notice", x1 + 8, y1 + 8, 0xFFFFFFFF);
+
         int linkY = y2 - 54;
         boolean linkHovered = mouseX >= x1 + 10 && mouseX <= x2 - 10 && mouseY >= linkY && mouseY <= linkY + 10;
         String linkText = "GitHub Issues: " + ISSUES_URL;
         fontRenderer.drawString(linkText, x1 + 10, linkY, linkHovered ? 0xFF4FC3F7 : 0xFF90CAF9);
         super.drawScreen(mouseX, mouseY, partialTicks);
-        int flagX = x1 + 10;
-        int flagY = y2 + 4;
-        int flagSize = 16;
-        boolean flagHovered = mouseX >= flagX && mouseX <= flagX + 22 && mouseY >= flagY && mouseY <= flagY + flagSize;
-        ResourceLocation flagTex = currentLanguage.equals("es") ? FLAG_ES : FLAG_US;
-        mc.getTextureManager().bindTexture(flagTex);
-        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        drawModalRectWithCustomSizedTexture(flagX, flagY, 0, 0, 22, flagSize, 32, 22);
-        String langLabel = currentLanguage.equals("es") ? "ES" : "EN";
-        fontRenderer.drawString(langLabel, flagX + 26, flagY + 4, flagHovered ? 0xFFFFFFFF : 0xFF888892);
     }
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
@@ -115,11 +141,10 @@ public class DevWarningOverlay extends GuiBaseScreen {
             openBrowser(ISSUES_URL);
             return;
         }
+        
         int flagX = x1 + 10;
         int flagY = y2 + 4;
-        int flagSize = 16;
-        if (mouseX >= flagX && mouseX <= flagX + 22 + 30 && mouseY >= flagY && mouseY <= flagY + flagSize) {
-            toggleLanguage();
+        if (mouseX >= flagX && mouseX <= flagX + 52 && mouseY >= flagY && mouseY <= flagY + 16) {
             return;
         }
         if (!isWithin(mouseX, mouseY, x1, y1, x2, y2)) {
@@ -144,10 +169,12 @@ public class DevWarningOverlay extends GuiBaseScreen {
         ConfigManager.save();
         contentLines.clear();
         contentLines.addAll(loadLocalizedLines(currentLanguage));
-        String hideText = currentLanguage.equals("es") ? "No volver a mostrar" : "Don't show again";
-        String okText = currentLanguage.equals("es") ? "Aceptar" : "OK";
-        btnOk.setText(hideText);
-        btnExit.setText(okText);
+        String fullText = String.join("\n", contentLines);
+        if (markdownPanel != null) {
+            markdownPanel.setText(fullText);
+        }
+        btnOk.setText(currentLanguage.equals("es") ? "No volver a mostrar" : "Don't show again");
+        btnExit.setText(currentLanguage.equals("es") ? "Aceptar" : "OK");
     }
     private boolean isWithin(int mouseX, int mouseY, int x1, int y1, int x2, int y2) {
         return mouseX >= x1 && mouseX <= x2 && mouseY >= y1 && mouseY <= y2;

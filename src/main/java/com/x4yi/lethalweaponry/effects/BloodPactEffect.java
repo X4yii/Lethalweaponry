@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-public class BloodPactEffect {
+public class BloodPactEffect implements IEffect<EntityPlayer> {
     private static final UUID BLOOD_PACT_SPEED_UUID = UUID.fromString("6d7f022b-2a71-46ab-a021-e0e56b4685ff");
     private static final UUID BLOOD_PACT_ATTACK_SPEED_UUID = UUID.fromString("a1b6a7b3-c15c-4d57-b088-348f9fa4ea88");
     private static final UUID BLOOD_PACT_REACH_UUID = UUID.fromString("2d7d8e6a-5a91-4d37-88cc-f5e94b26715f");
@@ -119,13 +119,11 @@ public class BloodPactEffect {
                 }
             }
         }
-        com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBloodPactPlayers.add(player);
         syncToTrackingAndSelf();
     }
     public void deactivate() {
         this.active = false;
         if (player != null) {
-            com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBloodPactPlayers.remove(player);
         }
         removeModifiers();
         this.targetEntities.clear();

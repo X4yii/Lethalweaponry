@@ -102,7 +102,7 @@ public class GuiHUDEditor extends GuiBaseScreen {
         }
         sidebar = new GuiPanel(sbLeft, 0, sidebarWidth, height) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 drawRect(getAbsoluteX(), getAbsoluteY(), getAbsoluteX() + width, getAbsoluteY() + height, 0xDD0B0B0D);
                 drawRect(getAbsoluteX(), getAbsoluteY(), getAbsoluteX() + 1, getAbsoluteY() + height, 0xFF00C853);
                 drawString("HUD Editor", getAbsoluteX() + 10, 10, 0xFFFFFFFF);
@@ -112,21 +112,20 @@ public class GuiHUDEditor extends GuiBaseScreen {
         rootPanel.addChild(sidebar);
         SidebarResizer resizer = new SidebarResizer();
         resizer.setLayer(11);
-        resizer.setDraggable(true);
         rootPanel.addChild(resizer);
         GuiButton btnReset = new GuiButton(10, 30, sidebarWidth - 20, 20, "Reset Positions", () -> {
             playClickSound();
-            ClientConfig.hudChainBladeX = 25;
-            ClientConfig.hudChainBladeY = -15;
-            ClientConfig.hudBloodPactX = -25;
-            ClientConfig.hudBloodPactY = -15;
-            ClientConfig.hudWarHammerX = 50;
-            ClientConfig.hudWarHammerY = 50;
-            ClientConfig.hudScytheX = 0;
-            ClientConfig.hudScytheY = 50;
+            ClientConfig.hudChainBladeX = 14;
+            ClientConfig.hudChainBladeY = 5;
+            ClientConfig.hudBloodPactX = -151;
+            ClientConfig.hudBloodPactY = 108;
+            ClientConfig.hudWarHammerX = 208;
+            ClientConfig.hudWarHammerY = 119;
+            ClientConfig.hudScytheX = -4;
+            ClientConfig.hudScytheY = 80;
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX(); int absY = getAbsoluteY();
                 drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFFFF3D00 : 0xFF16161E);
@@ -161,14 +160,14 @@ public class GuiHUDEditor extends GuiBaseScreen {
         if (selectedElement != null) {
             GuiPanel title = new GuiPanel(0, 0, propertiesPanel.getWidth(), 12) {
                 @Override
-                protected void drawSelf(int mx, int my, float pt) {
+                protected void renderSelf(int mx, int my, float pt) {
                     drawString("Selected: " + selectedElement.name, getAbsoluteX(), getAbsoluteY(), 0xFF00C853);
                 }
             };
             propertiesPanel.addChild(title);
             GuiPanel coords = new GuiPanel(0, 0, propertiesPanel.getWidth(), 12) {
                 @Override
-                protected void drawSelf(int mx, int my, float pt) {
+                protected void renderSelf(int mx, int my, float pt) {
                     ScaledResolution res = new ScaledResolution(mc);
                     int cx = res.getScaledWidth() / 2;
                     int cy = res.getScaledHeight() / 2;
@@ -182,7 +181,7 @@ public class GuiHUDEditor extends GuiBaseScreen {
         } else {
             GuiPanel title = new GuiPanel(0, 0, propertiesPanel.getWidth(), 12) {
                 @Override
-                protected void drawSelf(int mx, int my, float pt) {
+                protected void renderSelf(int mx, int my, float pt) {
                     drawString("No element selected", getAbsoluteX(), getAbsoluteY(), 0xFFAAAAAA);
                 }
             };
@@ -192,17 +191,49 @@ public class GuiHUDEditor extends GuiBaseScreen {
     private void addContextualTweaks() {
         int w = propertiesPanel.getWidth();
         if (selectedElement.name.contains("Blood Pact")) {
-            GuiToggle togglePact = new GuiToggle(0, 0, w, 14, "Enabled", ClientConfig.bloodPactEnabled, (val) -> {
+            GuiToggle togglePact = new GuiToggle(0, 0, w, 12, "Enabled", ClientConfig.bloodPactEnabled, (val) -> {
                 playClickSound(); ClientConfig.bloodPactEnabled = val;
             }) {
                 @Override
-                protected void drawSelf(int mx, int my, float pt) {
-                    drawString(label, getAbsoluteX(), getAbsoluteY() + 3, isMouseOver(mx,my) ? 0xFFFFFFFF : 0xFFB0B0BB);
-                    drawRect(getAbsoluteX() + width - 20, getAbsoluteY(), getAbsoluteX() + width, getAbsoluteY() + height, state ? 0xFF00C853 : 0xFF424248);
-                    drawString(state ? "ON" : "OFF", getAbsoluteX() + width - 18, getAbsoluteY() + 3, state ? 0xFFFFFFFF : 0xFFA0A0A5);
+                protected void renderSelf(int mx, int my, float pt) {
+                    int absX = getAbsoluteX();
+                    int absY = getAbsoluteY();
+                    boolean hovered = isMouseOver(mx, my);
+                    drawString(label, absX, absY + 2, hovered ? 0xFFFFFFFF : 0xFFB0B0BB);
+                    int badgeW = 24;
+                    int badgeX = absX + width - badgeW;
+                    if (state) {
+                        drawRect(badgeX, absY, badgeX + badgeW, absY + height, 0xFF00C853);
+                        drawString("ON", badgeX + 6, absY + 2, 0xFFFFFFFF);
+                    } else {
+                        drawRect(badgeX, absY, badgeX + badgeW, absY + height, 0xFF424248);
+                        drawString("OFF", badgeX + 4, absY + 2, 0xFFFFFFFF);
+                    }
                 }
             };
             propertiesPanel.addChild(togglePact);
+        } else if (selectedElement.name.contains("Scythe")) {
+            GuiToggle toggleSkull = new GuiToggle(0, 0, w, 12, "Skull Indicator", ClientConfig.scytheEnableSkullIndicator, (val) -> {
+                playClickSound(); ClientConfig.scytheEnableSkullIndicator = val;
+            }) {
+                @Override
+                protected void renderSelf(int mx, int my, float pt) {
+                    int absX = getAbsoluteX();
+                    int absY = getAbsoluteY();
+                    boolean hovered = isMouseOver(mx, my);
+                    drawString(label, absX, absY + 2, hovered ? 0xFFFFFFFF : 0xFFB0B0BB);
+                    int badgeW = 24;
+                    int badgeX = absX + width - badgeW;
+                    if (state) {
+                        drawRect(badgeX, absY, badgeX + badgeW, absY + height, 0xFF00C853);
+                        drawString("ON", badgeX + 6, absY + 2, 0xFFFFFFFF);
+                    } else {
+                        drawRect(badgeX, absY, badgeX + badgeW, absY + height, 0xFF424248);
+                        drawString("OFF", badgeX + 4, absY + 2, 0xFFFFFFFF);
+                    }
+                }
+            };
+            propertiesPanel.addChild(toggleSkull);
         }
     }
     private void drawBorder(int left, int top, int right, int bottom, int color) {
@@ -248,19 +279,37 @@ public class GuiHUDEditor extends GuiBaseScreen {
         ConfigManager.save();
     }
     public class SidebarResizer extends GuiComponent {
+        private boolean isDragging = false;
+        private int dragOffsetX = 0;
         public SidebarResizer() {
             super(GuiHUDEditor.this.width - sidebarWidth - 4, 0, 8, GuiHUDEditor.this.height);
         }
         @Override
-        public void update() {
-            super.update();
+        public boolean onMouseClick(int mouseX, int mouseY, int mouseButton) {
+            if (mouseButton == 0 && isMouseOver(mouseX, mouseY)) {
+                isDragging = true;
+                dragOffsetX = mouseX - getAbsoluteX();
+                return true;
+            }
+            return super.onMouseClick(mouseX, mouseY, mouseButton);
+        }
+        @Override
+        public boolean onMouseRelease(int mouseX, int mouseY, int state) {
+            if (state == 0) {
+                isDragging = false;
+            }
+            return super.onMouseRelease(mouseX, mouseY, state);
+        }
+        @Override
+        public void tick(float deltaTime) {
+            super.tick(deltaTime);
             this.height = GuiHUDEditor.this.height;
             if (!isDragging) {
                 this.setX(GuiHUDEditor.this.width - sidebarWidth - 4);
             }
         }
         @Override
-        public boolean mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+        public boolean onMouseDrag(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
             if (isDragging) {
                 int newWidth = GuiHUDEditor.this.width - (mouseX - dragOffsetX) - 4;
                 if (newWidth < 120) newWidth = 120;
@@ -281,10 +330,10 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 }
                 return true;
             }
-            return super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+            return super.onMouseDrag(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
         }
         @Override
-        protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+        protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
             boolean hovered = isMouseOver(mouseX, mouseY);
             if (hovered || isDragging) {
                 drawRect(getAbsoluteX() + 3, getAbsoluteY(), getAbsoluteX() + 5, getAbsoluteY() + height, 0x88FFFFFF);
@@ -293,6 +342,9 @@ public class GuiHUDEditor extends GuiBaseScreen {
     }
     public abstract class HudElementComponent extends GuiComponent {
         private String name;
+        private boolean isDragging = false;
+        private int dragOffsetX = 0;
+        private int dragOffsetY = 0;
         private java.util.function.Supplier<Integer> getX;
         private java.util.function.Supplier<Integer> getY;
         private java.util.function.BiConsumer<Integer, Integer> setXY;
@@ -302,8 +354,6 @@ public class GuiHUDEditor extends GuiBaseScreen {
             this.getX = getX;
             this.getY = getY;
             this.setXY = setXY;
-            this.setDraggable(true);
-            this.setDragConstraint(DragConstraint.NONE);
         }
         public abstract void drawPreview(int x, int y);
         public void setPos(int nx, int ny) {
@@ -311,15 +361,15 @@ public class GuiHUDEditor extends GuiBaseScreen {
             updatePropertiesPanel();
         }
         @Override
-        public void update() {
-            super.update();
+        public void tick(float deltaTime) {
+            super.tick(deltaTime);
             if (!isDragging) {
                 this.x = getX.get();
                 this.y = getY.get();
             }
         }
         @Override
-        public boolean mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+        public boolean onMouseDrag(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
             if (isDragging) {
                 int nx = mouseX - dragOffsetX;
                 int ny = mouseY - dragOffsetY;
@@ -347,11 +397,17 @@ public class GuiHUDEditor extends GuiBaseScreen {
                 this.y = getY.get();
                 return true;
             }
-            return super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+            return super.onMouseDrag(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
         }
         @Override
-        public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
-            boolean handled = super.mouseClicked(mouseX, mouseY, mouseButton);
+        public boolean onMouseClick(int mouseX, int mouseY, int mouseButton) {
+            boolean handled = super.onMouseClick(mouseX, mouseY, mouseButton);
+            if (!handled && mouseButton == 0 && isMouseOver(mouseX, mouseY)) {
+                isDragging = true;
+                dragOffsetX = mouseX - getAbsoluteX();
+                dragOffsetY = mouseY - getAbsoluteY();
+                handled = true;
+            }
             if (handled && isDragging) {
                 selectedElement = this;
                 updatePropertiesPanel();
@@ -359,7 +415,14 @@ public class GuiHUDEditor extends GuiBaseScreen {
             return handled;
         }
         @Override
-        protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+        public boolean onMouseRelease(int mouseX, int mouseY, int state) {
+            if (state == 0) {
+                isDragging = false;
+            }
+            return super.onMouseRelease(mouseX, mouseY, state);
+        }
+        @Override
+        protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
             boolean showPreview = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT);
             int ax = getAbsoluteX();
             int ay = getAbsoluteY();

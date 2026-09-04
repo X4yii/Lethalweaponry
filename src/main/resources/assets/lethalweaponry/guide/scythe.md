@@ -19,6 +19,7 @@
 - **Activation:** `Shift + Right Click` when the Essence meter is full.
 - **Effect:** Dashes the player forward at high speed, consuming all Essence.
 - **Execution:** Enemies caught in the dash with HP below the critical threshold (e.g. 35%) are instantly executed (ignores armor).
+- **Invulnerability:** During the E-Dash, the player gains brief, true invulnerability (configurable per material).
 - Enemies above the threshold take heavy multiplied damage and severe Bleeding.
 - The weapon has reduced knockback to keep enemies grouped.
 [/EN]
@@ -43,6 +44,7 @@
 - **Activación:** `Shift + Clic Derecho` con el medidor de Esencia lleno.
 - **Efecto:** Proyecta al jugador hacia adelante a gran velocidad, consumiendo toda la Esencia.
 - **Ejecución:** Los enemigos atrapados en el dash con vida por debajo del umbral crítico (ej. 35%) son ejecutados instantáneamente (daño absoluto).
+- **Invulnerabilidad:** Durante el E-Dash, el jugador obtiene invulnerabilidad real y absoluta brevemente (configurable por material).
 - Los enemigos por encima del umbral reciben daño masivo y sangrado severo.
 - El arma tiene un knockback reducido para mantener a los objetivos agrupados.
 [/ES]

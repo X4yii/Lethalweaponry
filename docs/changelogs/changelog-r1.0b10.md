@@ -4,32 +4,63 @@ date: TBD
 [ES]
 
 ## Bug Fixes
+- **UI / Flags:** Texturas actualizadas a RGBA puro para mejorar su calidad y renderizado.
+- **Changelog UI:** Reposicionado el indicador de nueva versión y corregido el renderizado de tooltips.
+- **Config Menu:** Solucionado el problema al editar o borrar valores en los sliders numéricos.
+- **HUD Cooldowns:** Sincronización correcta de porcentajes basados en la configuración dinámica.
+- **HUD Essence (Scythe):** Cálculo visual dinámico para soportar límites de esencia variables.
+- **HitscanSlash (Air):** Solucionado error en el ataque de área al golpear al aire con Scythe/Katana. (creo, espero)
+- **Scythe Exploit:** Eliminada la obtención de esencia mediante ataques a distancia.
+- **ChainBlade:** Prevenida la sobreescritura accidental del aturdimiento largo del WarHammer.
+- **GUI / Scroll:** Corregido error de renderizado que ocultaba elementos de configuración (Scythe, Chainblade).
+- **Scythe GUI:** Agregadas las configuraciones de esencia faltantes (`maxEssence`, `essencePerKill`, `essencePerHit`).
+- **Config GUI:** Solucionado el problema donde la barra de búsqueda perdía el foco al escribir debido a la recreación innecesaria de la interfaz.
 
-- **UI / Banderas:** Corregido el problema de flags cortadas y baja calidad en el selector de idioma de todas las pantallas del mod. Las texturas ahora son RGBA puro (sin paleta indexada).
-- **Changelog UI:** El indicador de nueva versión disponible se movió al footer, a la izquierda del botón "Guide". El tooltip ahora se renderiza correctamente usando el sistema nativo de X4UI.
-- **Config / Sliders:** Corregida la edición directa de valores mediante el campo de texto del slider (precisión). El hit-test del campo de texto fallaba antes del primer frame renderizado; ahora las coordenadas se sincronizan en el momento del click.
-- **Partículas AOE (WarHammer):** Aumentada la densidad de partículas por defecto de `x1.0` a `x2.0` para que el efecto sea claramente visible sin necesidad de configuración adicional.
 ## Balance & Features
+- **WarHammer:** El ataque de área ahora reduce armadura levemente, o aplica Severance en su totalidad si está encantado.
+- **WarHammer:** Multiplicadores del Ground Slam ajustados al 50% del daño directo y caída.
+- **WarHammer:** Densidad de partículas AOE aumentada por defecto (x2.0).
+- **Severance:** Escala hasta Nivel III y funciona con todas las armas cuerpo a cuerpo (excepto proyectiles).
+- **Scythe:** El E-Dash aplica invulnerabilidad nativa configurable (40 ticks por defecto), eliminando efectos de poción.
+- **Compatibilidad:** Nueva configuración (`compat.json`) para soporte dinámico con variantes de BetterCombat.
 
-- **WarHammer / Ground Slam:** El ataque en área ahora aplica un efecto nativo de reducción de armadura leve a los enemigos. Si el arma tiene el encantamiento *Severance*, se aplicará el efecto completo de Severance a todos los objetivos en el área.
-- **Severance:** El encantamiento ahora puede escalar hasta **Nivel III**, aumentando su duración (configurable).
-- **Compatibilidad:** Añadida nueva configuración (`compat.json`) con la opción `enableBetterCombat` para sincronizar y gestionar fácilmente la compatibilidad con todas las variantes del mod BetterCombat.
+## Audit & QoL
+- **GUI Config:** Agregados tooltips descriptivos para Scythe y ChainBlade, y correcciones internas de sincronización.
+- **Tooltips & Manuales:**
+  - **Katana:** Aclarado que Blood Pact requiere `Shift + Clic Derecho`.
+  - **WarHammer:** Skybreaker Leap ahora requiere `Shift + Mirar Abajo + Clic Derecho`. Aclaración de Stun en golpes críticos.
+  - **Scythe:** Cambiado "Strafe" por `Shift + Clic Derecho` en E-Dash.
 
 [/ES]
 
 [EN]
 
 ## Bug Fixes
-
-- **UI / Flags:** Fixed the flag switcher rendering cut and low-quality in all mod screens. Textures are now pure RGBA (no indexed palette).
-- **Changelog UI:** The new release indicator has been moved to the footer, to the left of the "Guide" button. Tooltip now renders correctly using the native X4UI tooltip system.
-- **Config / Sliders:** Fixed direct value editing via the slider's text field (precision input). The text field hit-test was failing before the first rendered frame; coordinates are now synced at click time.
-- **AOE Particles (WarHammer):** Increased default particle density from `x1.0` to `x2.0` so the ground slam effect is clearly visible without any configuration needed.
+- **UI / Flags:** Updated textures to pure RGBA for better quality and rendering.
+- **Changelog UI:** Repositioned the new release indicator and fixed tooltip rendering.
+- **Config Menu:** Fixed issues when editing or deleting values in numeric sliders.
+- **HUD Cooldowns:** Corrected percentage synchronization based on dynamic skill configuration.
+- **HUD Essence (Scythe):** Dynamic visual calculation to support variable essence limits.
+- **HitscanSlash (Air):** Fixed area attack execution when swinging Scythe/Katana in the air. (I think, I hope)
+- **Scythe Exploit:** Prevented essence gain from ranged attacks.
+- **ChainBlade:** Prevented accidental overwriting of WarHammer's long stun duration.
+- **GUI / Scroll:** Fixed rendering bug that hid long configuration elements (Scythe, Chainblade).
+- **Scythe GUI:** Added missing essence configurations (`maxEssence`, `essencePerKill`, `essencePerHit`).
+- **Config GUI:** Fixed search box losing focus while typing caused by unnecessary screen-wide component reconstruction.
 
 ## Balance & Features
+- **WarHammer:** AOE attack applies minor armor reduction, or full Severance if enchanted.
+- **WarHammer:** Ground Slam multipliers adjusted to 50% of direct hit damage and fall distance.
+- **WarHammer:** Default AOE particle density increased (x2.0).
+- **Severance:** Now scales up to Level III and works with all melee weapons (excluding projectiles).
+- **Scythe:** E-Dash applies configurable native invulnerability (default 40 ticks), replacing potion effects.
+- **Compatibility:** Added `compat.json` for dynamic support with BetterCombat forks.
 
-- **WarHammer / Ground Slam:** The AOE attack now natively applies a minor armor reduction effect. If the weapon is enchanted with *Severance*, the stronger Severance effect is applied to all targets in the area instead.
-- **Severance:** The enchantment can now scale up to **Level III**, increasing its duration (configurable).
-- **Compatibility:** Added a new configuration file (`compat.json`) with an `enableBetterCombat` option to easily manage and sync compatibility with all BetterCombat mod forks.
+## Audit & QoL
+- **GUI Config:** Added missing descriptive tooltips for Scythe and ChainBlade, plus internal sync fixes.
+- **Tooltips & Manuals:**
+  - **Katana:** Clarified Blood Pact requires `Shift + Right-Click`.
+  - **WarHammer:** Skybreaker Leap now requires `Shift + Look Down + Right-Click`. Stun only triggers on critical hits.
+  - **Scythe:** Changed "Strafe" to `Shift + Right-Click` for E-Dash.
 
 [/EN]

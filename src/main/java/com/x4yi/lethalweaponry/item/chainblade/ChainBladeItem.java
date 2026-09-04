@@ -37,16 +37,14 @@ public class ChainBladeItem extends ItemChainBladeBase {
         this.addPropertyOverride(new ResourceLocation("thrown"), new net.minecraft.item.IItemPropertyGetter() {
             @SideOnly(Side.CLIENT)
             public float apply(ItemStack stack, @Nullable World worldIn, @Nullable EntityLivingBase entityIn) {
-                if (stack.hasTagCompound()) {
-                    long lastThrowTime = stack.getTagCompound().getLong("LastThrowTime");
-                    if (lastThrowTime > 0) {
-                        World w = worldIn != null ? worldIn : (entityIn != null ? entityIn.world : null);
-                        if (w == null) w = net.minecraft.client.Minecraft.getMinecraft().world;
-                        if (w != null) {
-                            long currentTime = w.getTotalWorldTime();
-                            if (currentTime - lastThrowTime < 100) {
-                                return 1.0F;
-                            }
+                long lastThrowTime = getLastThrowTime(stack);
+                if (lastThrowTime > 0) {
+                    World w = worldIn != null ? worldIn : (entityIn != null ? entityIn.world : null);
+                    if (w == null) w = net.minecraft.client.Minecraft.getMinecraft().world;
+                    if (w != null) {
+                        long currentTime = w.getTotalWorldTime();
+                        if (currentTime - lastThrowTime < 100) {
+                            return 1.0F;
                         }
                     }
                 }
@@ -65,13 +63,10 @@ public class ChainBladeItem extends ItemChainBladeBase {
             EntityPlayer player = (EntityPlayer) entityLiving;
             if (!player.world.isRemote && !player.isSneaking()) {
                 long currentTime = player.world.getTotalWorldTime();
-                long lastThrowTime = stack.hasTagCompound() ? stack.getTagCompound().getLong("LastThrowTime") : 0;
+                long lastThrowTime = getLastThrowTime(stack);
                 if (currentTime >= lastThrowTime + 100 || lastThrowTime == 0) {
                     throwBlade(player.world, player, stack, false);
-                    if (!stack.hasTagCompound()) {
-                        stack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
-                    }
-                    stack.getTagCompound().setLong("LastThrowTime", currentTime);
+                    setLastThrowTime(stack, currentTime);
                 }
             }
         }
@@ -87,14 +82,12 @@ public class ChainBladeItem extends ItemChainBladeBase {
                 long currentTime = world.getTotalWorldTime();
                 ItemStack mainStack = player.getHeldItemMainhand();
                 ItemStack offStack = player.getHeldItemOffhand();
-                long lastThrowMain = mainStack.hasTagCompound() ? mainStack.getTagCompound().getLong("LastThrowTime") : 0;
-                long lastThrowOff = offStack.hasTagCompound() ? offStack.getTagCompound().getLong("LastThrowTime") : 0;
+                long lastThrowMain = getLastThrowTime(mainStack);
+                long lastThrowOff = getLastThrowTime(offStack);
                 if ((currentTime >= lastThrowMain + 100 || lastThrowMain == 0) && (currentTime >= lastThrowOff + 100 || lastThrowOff == 0)) {
                     performJumpHit(world, player);
-                    if (!mainStack.hasTagCompound()) mainStack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
-                    if (!offStack.hasTagCompound()) offStack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
-                    mainStack.getTagCompound().setLong("LastThrowTime", currentTime);
-                    offStack.getTagCompound().setLong("LastThrowTime", currentTime);
+                    setLastThrowTime(mainStack, currentTime);
+                    setLastThrowTime(offStack, currentTime);
                     player.swingArm(EnumHand.MAIN_HAND);
                     player.swingArm(EnumHand.OFF_HAND);
                 }
@@ -106,14 +99,11 @@ public class ChainBladeItem extends ItemChainBladeBase {
         }
         if (!player.isSneaking()) {
             long currentTime = world.getTotalWorldTime();
-            long lastThrowTime = stack.hasTagCompound() ? stack.getTagCompound().getLong("LastThrowTime") : 0;
+            long lastThrowTime = getLastThrowTime(stack);
             if (currentTime >= lastThrowTime + 100 || lastThrowTime == 0) {
                 if (!world.isRemote) {
                     throwBlade(world, player, stack, hand == EnumHand.OFF_HAND);
-                    if (!stack.hasTagCompound()) {
-                        stack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
-                    }
-                    stack.getTagCompound().setLong("LastThrowTime", currentTime);
+                    setLastThrowTime(stack, currentTime);
                 }
                 player.swingArm(hand);
             }
@@ -151,5 +141,106 @@ public class ChainBladeItem extends ItemChainBladeBase {
     @Override
     public Multimap<String, AttributeModifier> getItemAttributeModifiers(EntityEquipmentSlot equipmentSlot) {
         return super.getItemAttributeModifiers(equipmentSlot);
+    }
+
+    @Override
+    public void onLivingJump(net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent event) {
+        if (event.getEntityLiving() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getEntityLiving();
+            ChainBladeConfig.ChainBladeSpecificConfig bestStats = ChainBladeConfig.getBestDualWieldStats(player);
+            if (bestStats != null) {
+                player.motionY = Math.sqrt(0.16 * (1.25 + bestStats.jumpHeightBonus));
+            }
+        }
+    }
+
+    @Override
+    public void onPlayerTick(net.minecraftforge.fml.common.gameevent.TickEvent.PlayerTickEvent event) {
+        EntityPlayer player = event.player;
+        ChainBladeConfig.ChainBladeSpecificConfig bestStats = ChainBladeConfig.getBestDualWieldStats(player);
+        java.util.UUID oldModId = java.util.UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33CB5CF");
+        net.minecraft.entity.ai.attributes.IAttributeInstance speedAttr = player.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.MOVEMENT_SPEED);
+        if (speedAttr != null && speedAttr.getModifier(oldModId) != null) {
+            speedAttr.removeModifier(oldModId);
+        }
+        if (bestStats != null && player.world.isRemote) {
+            float strafe = player.moveStrafing;
+            if (strafe != 0.0F) {
+                float yaw = player.rotationYaw * ((float)Math.PI / 180F);
+                float baseBoost = player.onGround ? 0.075F : 0.045F;
+                float boost = baseBoost * bestStats.lateralSpeedBonus;
+                player.motionX += strafe * net.minecraft.util.math.MathHelper.cos(yaw) * boost;
+                player.motionZ += strafe * net.minecraft.util.math.MathHelper.sin(yaw) * boost;
+                double speedSq = player.motionX * player.motionX + player.motionZ * player.motionZ;
+                if (speedSq > 0.25) {
+                    double factor = Math.sqrt(0.25 / speedSq);
+                    player.motionX *= factor;
+                    player.motionZ *= factor;
+                }
+            }
+            if (player.motionY < 0 && !player.onGround && !player.isRiding()) {
+                net.minecraft.util.math.AxisAlignedBB box = player.getEntityBoundingBox().offset(0, -0.4, 0).grow(1.0, 0.5, 1.0);
+                java.util.List<net.minecraft.entity.EntityLivingBase> entities = player.world.getEntitiesWithinAABB(net.minecraft.entity.EntityLivingBase.class, box);
+                for (net.minecraft.entity.EntityLivingBase e : entities) {
+                    if (e != player && !e.isDead && e.height > 0) {
+                        if (player.posY >= e.posY + e.height * 0.5) {
+                            player.motionY = 0.65;
+                            player.fallDistance = 0.0F;
+                            player.onGround = true;
+                            player.velocityChanged = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onLivingAttack(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (event.getEntityLiving() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getEntityLiving();
+            ChainBladeConfig.ChainBladeSpecificConfig bestStats = ChainBladeConfig.getBestDualWieldStats(player);
+            if (bestStats != null && !player.onGround && !event.getSource().isProjectile()) {
+                net.minecraft.entity.Entity attacker = event.getSource().getTrueSource();
+                if (attacker instanceof EntityLivingBase) {
+                    EntityLivingBase livingAttacker = (EntityLivingBase) attacker;
+                    if (livingAttacker.posY + livingAttacker.height < player.posY - 0.3125) {
+                        event.setCanceled(true);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onLivingFall(net.minecraftforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntityLiving() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.getEntityLiving();
+            boolean hasDualBlades = !player.getHeldItemMainhand().isEmpty() && player.getHeldItemMainhand().getItem() instanceof ChainBladeItem &&
+                                    !player.getHeldItemOffhand().isEmpty() && player.getHeldItemOffhand().getItem() instanceof ChainBladeItem;
+            if (hasDualBlades) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    @Override
+    public boolean isDualWieldWeapon() {
+        return true;
+    }
+
+    private long getLastThrowTime(ItemStack stack) {
+        if (stack.hasTagCompound()) {
+            return stack.getTagCompound().getLong("LastThrowTime");
+        }
+        return 0;
+    }
+
+    private void setLastThrowTime(ItemStack stack, long time) {
+        if (!stack.hasTagCompound()) {
+            stack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+        }
+        stack.getTagCompound().setLong("LastThrowTime", time);
     }
 }

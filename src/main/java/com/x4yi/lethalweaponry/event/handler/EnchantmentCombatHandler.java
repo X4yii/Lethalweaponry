@@ -46,6 +46,14 @@ public class EnchantmentCombatHandler {
                     }
                 }
             }
+            if (!weapon.isEmpty() && ModEnchantments.SEVERANCE != null && !event.getSource().isProjectile()) {
+                int level = EnchantmentHelper.getEnchantmentLevel(ModEnchantments.SEVERANCE, weapon);
+                if (level > 0 && com.x4yi.lethalweaponry.init.ModPotions.SEVERED != null) {
+                    EntityLivingBase target = event.getEntityLiving();
+                    int sevDur = (int)(com.x4yi.lethalweaponry.config.EnchantmentConfig.getSeveranceDurationForLevel(level) * 20);
+                    target.addPotionEffect(new net.minecraft.potion.PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.SEVERED, sevDur, level - 1));
+                }
+            }
         }
     }
     @SubscribeEvent

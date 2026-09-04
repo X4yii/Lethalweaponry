@@ -33,7 +33,7 @@ Attacking an enemy while falling (critical hit) triggers two simultaneous effect
 Landing while holding the WarHammer and pressing **Shift** negates all fall damage and generates a Ground Slam around you.
 
 ### Skybreaker
-Holding **Shift** + **Right Click** while looking up (camera pitch > 45°) launches you into the air. The resulting fall damage is automatically canceled. Landing with **Shift** held generates a Ground Slam.
+Holding **Shift** + Look down + **Right Click** launches you into the air (requires full cooldown). The resulting fall damage is automatically canceled. Landing with **Shift** held generates a massive Ground Slam.
 
 ---
 
@@ -47,9 +47,8 @@ Any impact with the Katana applies bleeding stacks to the target, dealing period
 ### Scythe Slash (Wave Attack)
 Fully charged attacks (100% cooldown) project a physical horizontal wave. It slashes multiple enemies in front of you, dealing full weapon damage and applying bleeding stacks.
 
-### BloodPact
-Pressing **Right Click** on an enemy establishes a link between the player and nearby targets.
-- Grants lifesteal (percentage of damage dealt).
+### Blood Pact
+Pressing **Shift** + **Right Click** on an enemy establishes a link between the player and nearby targets. The player will gain movement speed and attack speed while the pact is active.
 - Increases movement and attack speed.
 - Taking damage from a linked enemy drastically reduces the remaining pact time.
 
@@ -68,9 +67,9 @@ Like the Katana, fully charged attacks launch a piercing horizontal projectile. 
 ### Essence & Slowness
 Every hit applies slowness to the enemy. Killing enemies drops Essence Orbs that the player absorbs to fill the weapon's meter.
 
-### E-Dash & Execution
-With a full Essence meter, holding **Shift** + **Right Click** consumes all essence to dash forward.
-Any enemy in the path below the execution threshold (default 35% health) is instantly killed. If above the threshold, they receive multiplied damage that ignores resistance.
+### E-Dash and Execution
+With a full Essence meter, holding **Shift** + **Right Click** consumes all essence to dash forward, granting temporary damage immunity.
+If you impact entities during this dash: any enemy below the execution threshold (default 35% health) is instantly killed. If above the threshold, they receive multiplied damage that ignores armor resistance.
 
 ---
 

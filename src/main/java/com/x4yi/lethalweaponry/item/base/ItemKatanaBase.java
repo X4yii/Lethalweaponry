@@ -21,7 +21,9 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-public abstract class ItemKatanaBase extends net.minecraft.item.ItemSword {
+import com.x4yi.lethalweaponry.api.ICombatWeapon;
+
+public abstract class ItemKatanaBase extends net.minecraft.item.ItemSword implements ICombatWeapon {
     protected static final UUID ATTACK_DAMAGE_MODIFIER = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     protected final String materialName;
@@ -123,7 +125,7 @@ public abstract class ItemKatanaBase extends net.minecraft.item.ItemSword {
         int maxDur = getMaxDamage(stack);
         int currentDurability = maxDur - stack.getItemDamage();
         tooltip.add(TextFormatting.GRAY + net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.weapon.durability", currentDurability, maxDur));
-        if (net.minecraft.client.gui.GuiScreen.isShiftKeyDown()) {
+        if (org.lwjgl.input.Keyboard.isKeyDown(org.lwjgl.input.Keyboard.KEY_LSHIFT) || org.lwjgl.input.Keyboard.isKeyDown(org.lwjgl.input.Keyboard.KEY_RSHIFT)) {
             String desc = net.minecraft.client.resources.I18n.format("tooltip.lethalweaponry.desc.katana");
             for (String line : desc.split("\\\\n")) {
                 tooltip.add(TextFormatting.DARK_AQUA + line);

@@ -85,7 +85,8 @@ Scans all blocks within the wave's area of effect. If it finds fragile blocks (v
 Generated on `onLivingDeath` of a target killed with the Scythe. Attracted towards the player within an 8-block radius, granting essence.
 
 ### E-Dash and Execution
-Directional impulse `motion = look * 2.0`. If $\text{currentHealth} / \text{maxHealth} \le \text{executeThreshold}$, applies absolute damage ignoring armor:
+Directional impulse `motion = look * 2.0`. Grants true invulnerability (`ICombatStateCapability`) for a material-configurable amount of ticks.
+If $\text{currentHealth} / \text{maxHealth} \le \text{executeThreshold}$, applies absolute damage ignoring armor:
 $$\text{Execution Damage} = \text{maxHealth} \times 10.0$$
 Otherwise, applies $\text{baseDamage} \times \text{eDashDamageMultiplier}$ and injects Bleeding.
 

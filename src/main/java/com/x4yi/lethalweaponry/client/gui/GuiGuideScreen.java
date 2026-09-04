@@ -95,14 +95,14 @@ public class GuiGuideScreen extends GuiBaseScreen {
         components.clear();
         if (rootPanel != null) rootPanel.clearChildren();
         int scale = mc.gameSettings.guiScale;
-        int initialTotalWidth = 520;
-        int initialTotalHeight = 320;
+        int initialTotalWidth = 460;
+        int initialTotalHeight = 280;
         if (scale == 0 || scale >= 4) {
-            initialTotalWidth = width - 8;
-            initialTotalHeight = height - 8;
+            initialTotalWidth = width - 60;
+            initialTotalHeight = height - 60;
         } else if (scale <= 3) {
-            initialTotalWidth = width - 40;
-            initialTotalHeight = height - 40;
+            initialTotalWidth = width - 120;
+            initialTotalHeight = height - 120;
         }
         final int totalWidth = Math.max(300, initialTotalWidth);
         final int totalHeight = Math.max(200, initialTotalHeight);
@@ -113,7 +113,7 @@ public class GuiGuideScreen extends GuiBaseScreen {
         int sidebarWidth = 140;
         int panelWidth = totalWidth - sidebarWidth;
         int panelHeight = totalHeight - headerHeight - footerHeight;
-        GuiButton langPill = new GuiButton(startX + totalWidth - 35, startY - 22, 35, 22, "", () -> {
+        GuiButton langPill = new GuiButton(startX + totalWidth - 35, startY + 20, 35, 22, "", () -> {
             playClickSound();
             ClientConfig.language = ClientConfig.language.equals("es") ? "en" : "es";
             try { ConfigManager.save(); } catch (Exception ignored) {}
@@ -121,22 +121,38 @@ public class GuiGuideScreen extends GuiBaseScreen {
             initComponents();
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
-                int absX = getAbsoluteX();
-                int absY = getAbsoluteY();
-                drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF2C2C36 : 0xFF1E1E24);
-                drawBorder(absX, absY, absX + width, absY + height, 0xFF101014);
+                langPillProgress += (hovered ? 0.15f : -0.15f);
+                if (langPillProgress > 1f) langPillProgress = 1f;
+                if (langPillProgress < 0f) langPillProgress = 0f;
+                int maxExtrusion = width;
+                int minExtrusion = 8;
+                int currentExtrusion = minExtrusion + (int)(langPillProgress * (maxExtrusion - minExtrusion));
+                int rightEdge = startX + totalWidth;
+                int pillX = rightEdge + currentExtrusion - maxExtrusion;
+                int pillY = getAbsoluteY();
+                drawRect(pillX, pillY, pillX + width, pillY + height, hovered ? 0xFF2C2C36 : 0xFF1E1E24);
+                drawBorder(pillX, pillY, pillX + width, pillY + height, 0xFF101014);
                 boolean isES = ClientConfig.language.equals("es");
-                mc.getTextureManager().bindTexture(isES ? FLAG_MX : FLAG_US);
-                GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-                drawModalRectWithCustomSizedTexture(absX + 3, absY + 4, 0, 0, 29, 14, 64, 44);
+                com.x4yi.x4ui.client.gui.component.GuiImage img = new com.x4yi.x4ui.client.gui.component.GuiImage(pillX + 3, pillY + 4, 29, 14);
+                img.setResource(isES ? FLAG_MX : FLAG_US);
+                img.render(mouseX, mouseY, partialTicks);
+            }
+            @Override
+            public boolean isMouseOver(int mouseX, int mouseY) {
+                int rightEdge = startX + totalWidth;
+                int maxExtrusion = width;
+                int minExtrusion = 8;
+                int currentExtrusion = minExtrusion + (int)(langPillProgress * (maxExtrusion - minExtrusion));
+                return mouseX >= rightEdge && mouseX <= rightEdge + currentExtrusion &&
+                       mouseY >= getAbsoluteY() && mouseY <= getAbsoluteY() + height;
             }
         };
         rootPanel.addChild(langPill);
         GuiPanel windowPanel = new GuiPanel(startX, startY, totalWidth, totalHeight) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 int absX = getAbsoluteX();
                 int absY = getAbsoluteY();
                 drawRect(absX, absY, absX + width, absY + height, 0xFF0E0E12);
@@ -152,7 +168,7 @@ public class GuiGuideScreen extends GuiBaseScreen {
             closeScreen();
         }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 mc.fontRenderer.drawString(getText(), getAbsoluteX() + 4, getAbsoluteY() + 2, hovered ? 0xFFFF3333 : 0xFF555566);
             }
@@ -161,7 +177,7 @@ public class GuiGuideScreen extends GuiBaseScreen {
         int btnY = totalHeight - footerHeight + 4;
         GuiButton configBtn = new GuiButton(sidebarWidth + 10, btnY, 70, 18, "Config", () -> { playClickSound(); mc.displayGuiScreen(new GuiConfigScreen(parentScreen)); }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX(); int absY = getAbsoluteY();
                 drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF1A1A24 : 0xFF111116);
@@ -172,7 +188,7 @@ public class GuiGuideScreen extends GuiBaseScreen {
         windowPanel.addChild(configBtn);
         GuiButton changelogBtn = new GuiButton(sidebarWidth + 90, btnY, 70, 18, "Changelog", () -> { playClickSound(); mc.displayGuiScreen(new GuiChangelogScreen(parentScreen)); }) {
             @Override
-            protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+            protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                 boolean hovered = isMouseOver(mouseX, mouseY);
                 int absX = getAbsoluteX(); int absY = getAbsoluteY();
                 drawRect(absX, absY, absX + width, absY + height, hovered ? 0xFF1A1A24 : 0xFF111116);
@@ -195,7 +211,7 @@ public class GuiGuideScreen extends GuiBaseScreen {
                 }
             }) {
                 @Override
-                protected void drawSelf(int mouseX, int mouseY, float partialTicks) {
+                protected void renderSelf(int mouseX, int mouseY, float partialTicks) {
                     int absX = getAbsoluteX();
                     int absY = getAbsoluteY();
                     boolean hovered = isMouseOver(mouseX, mouseY);
@@ -230,9 +246,9 @@ public class GuiGuideScreen extends GuiBaseScreen {
         };
         GuiPanel mdWrap = new GuiPanel(0, 0, panelWidth, panelHeight) {
             @Override
-            public void update() {
-                super.update();
-                this.height = md.getHeight() + 20;
+            public void tick(float deltaTime) {
+                super.tick(deltaTime);
+                this.setHeight(md.getHeight() + 20);
             }
         };
         mdWrap.setFlexDirection(FlexDirection.ABSOLUTE);

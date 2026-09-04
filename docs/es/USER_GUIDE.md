@@ -33,7 +33,7 @@ Al atacar a un enemigo mientras caes (golpe crítico), se activan dos efectos si
 Caer al suelo sosteniendo el WarHammer mientras mantienes presionado **Shift** anula todo el daño de caída y genera un Ground Slam alrededor de ti.
 
 ### Skybreaker
-Mantener **Shift** + **Clic Derecho** mirando hacia arriba (cámara a más de 45°) te lanza al aire. El daño de caída resultante se cancela automáticamente. Aterrizar con **Shift** genera un Ground Slam.
+Mantener **Shift** + Mirar hacia abajo + **Clic Derecho** te lanza al aire (requiere enfriamiento completo). El daño de caída resultante se cancela automáticamente. Aterrizar con **Shift** genera un Ground Slam masivo.
 
 ---
 
@@ -47,10 +47,8 @@ Cualquier impacto con la Katana aplica cargas de sangrado al objetivo, infligien
 ### Scythe Slash (Onda de Corte)
 Los ataques completamente cargados (cooldown al 100%) proyectan una onda horizontal física. Corta a múltiples enemigos frente a ti aplicando el daño completo del arma y las cargas de sangrado correspondientes.
 
-### BloodPact (Pacto de Sangre)
-Al presionar **Clic Derecho** sobre un enemigo, se establece un vínculo entre el jugador y los objetivos cercanos.
-- Otorga robo de vida (porcentaje del daño infligido).
-- Aumenta la velocidad de movimiento y ataque.
+### Blood Pact
+Al presionar **Shift** + **Clic Derecho** sobre un enemigo, se establece un vínculo entre el jugador y los objetivos cercanos. El jugador obtendrá velocidad de movimiento y de ataque mientras el pacto esté activo.
 - Recibir daño de un enemigo vinculado reduce drásticamente el tiempo restante del pacto.
 
 ### Fatality
@@ -69,8 +67,7 @@ Al igual que la Katana, ataques completamente cargados lanzan un proyectil horiz
 Cada golpe aplica lentitud al enemigo. Eliminar enemigos genera orbes de Esencia que el jugador absorbe para llenar el medidor del arma.
 
 ### E-Dash y Ejecución
-Con el medidor de Esencia lleno, mantener **Shift** + **Clic Derecho** consume toda la esencia para impulsar al jugador hacia adelante.
-Todo enemigo en la trayectoria que esté por debajo del umbral de ejecución (por defecto 35% de salud) muere instantáneamente. Si están por encima del umbral, reciben daño multiplicado e ignoran resistencia.
+Con el medidor de Esencia lleno, mantener **Shift** + **Clic Derecho** consume toda la esencia para impulsar al jugador hacia adelante, otorgándole inmunidad al daño temporalmente. Si impactas a entidades durante este desplazamiento, todo enemigo que esté por debajo del umbral de ejecución (por defecto 35% de salud) muere instantáneamente. Si están por encima del umbral, reciben daño multiplicado e ignoran resistencia.
 
 ---
 

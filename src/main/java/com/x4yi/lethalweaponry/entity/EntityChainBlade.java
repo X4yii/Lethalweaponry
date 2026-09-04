@@ -97,7 +97,10 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                     if (thrower instanceof EntityPlayer) bestStats = ChainBladeConfig.getBestDualWieldStats((EntityPlayer) thrower);
                     int stunTicks = bestStats != null ? bestStats.stunDurationTicks : 20;
                     if (com.x4yi.lethalweaponry.init.ModPotions.STUN != null) {
-                        this.hookedTarget.addPotionEffect(new net.minecraft.potion.PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.STUN, stunTicks, 0));
+                        net.minecraft.potion.PotionEffect currentStun = this.hookedTarget.getActivePotionEffect(com.x4yi.lethalweaponry.init.ModPotions.STUN);
+                        if (currentStun == null || currentStun.getDuration() < stunTicks) {
+                            this.hookedTarget.addPotionEffect(new net.minecraft.potion.PotionEffect(com.x4yi.lethalweaponry.init.ModPotions.STUN, stunTicks, 0));
+                        }
                     }
                 }
                 this.hookedTarget = null;
@@ -347,7 +350,6 @@ public class EntityChainBlade extends EntityThrowable implements IEntityAddition
                     hits = 0;
                     com.x4yi.lethalweaponry.config.BleedingConfig bc = new com.x4yi.lethalweaponry.config.BleedingConfig(3, 4, 1.0f, 20, 100);
                     cap.getBleedingEffect().apply(target, bc);
-                    com.x4yi.lethalweaponry.event.handler.StatusEffectHandler.activeBleedingEntities.add(target);
                 }
                 target.getEntityData().setInteger("ChainBladeHits", hits);
             }

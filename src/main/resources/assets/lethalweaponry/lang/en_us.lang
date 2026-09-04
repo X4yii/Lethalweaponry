@@ -80,10 +80,14 @@ tooltip.lethalweaponry.weapon.damage=Damage: %s
 tooltip.lethalweaponry.weapon.speed=Speed: %s
 tooltip.lethalweaponry.weapon.durability=Durability: %s/%s
 tooltip.lethalweaponry.hold_shift=Hold SHIFT for details
-tooltip.lethalweaponry.desc.warhammer=Heavy Attack: Stuns.\nCritical Hit: AoE Shockwave.\nLook Down + Right-Click: Skybreaker leap.
-tooltip.lethalweaponry.desc.katana=Attacks: Continuous Bleeding.\nRight-Click: Establish Blood Pact (drains health).
-tooltip.lethalweaponry.desc.scythe=Right-Click + Strafe: E-Dash.\nExecutes enemies below health threshold.
+tooltip.lethalweaponry.desc.warhammer=Critical Hit: Stuns & AoE Shockwave.\nShift + Look Down + Right-Click: Skybreaker leap.
+tooltip.lethalweaponry.desc.katana=Attacks: Continuous Bleeding.\nShift + Right-Click: Establish Blood Pact (drains health).
+tooltip.lethalweaponry.desc.scythe=Shift + Right-Click: E-Dash.\nExecutes enemies below health threshold.
 tooltip.lethalweaponry.desc.chainblade=Right-Click: Throw blade to pull enemies.\nShift + Right-Click (Dual Wield): Jump Hit.
+gui.lethalweaponry.tooltip.scythe_enable_execution=Enables execution mechanic
+gui.lethalweaponry.tooltip.scythe_enable_essence=Enables essence mechanic
+gui.lethalweaponry.tooltip.scythe_knockback_mult=Global knockback multiplier
+gui.lethalweaponry.tooltip.chainblade_enable_jumphit=Enables Jump Hit mechanic
 
 gui.lethalweaponry.section.enchants=Enchants
 gui.lethalweaponry.tooltip.devolution_max_level=Maximum obtainable level for Devolution
@@ -105,10 +109,15 @@ enchantment.lethalweaponry.hemophilia.desc=Greatly increases bleed damage based 
 enchantment.lethalweaponry.soul_harvest=Soul Harvest
 enchantment.lethalweaponry.soul_harvest.desc=Killing enemies grants healing orbs based on their max HP.
 enchantment.lethalweaponry.severance=Severance
-enchantment.lethalweaponry.severance.desc=Critical hits drastically reduce enemy armor and toughness.
+enchantment.lethalweaponry.severance.desc=Attacks drastically reduce enemy armor and toughness.
 item.lethalweaponry.chainblade_projectile.name=Chain Blade Projectile
 tile.lethalweaponry.lethal_forge.name=Lethal Forge
 
 gui.lethalweaponry.restart.game=Requires Game Restart
 gui.lethalweaponry.restart.world=Requires World Restart
 gui.lethalweaponry.restart.server=Requires Server Restart
+
+gui.lethalweaponry.warning.understand=I understand
+gui.lethalweaponry.warning.exit=Exit game
+
+gui.lethalweaponry.warning.title=Development Notice
